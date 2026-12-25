@@ -15,6 +15,7 @@ import { playerKey } from '@/lib/slug';
 import type { Franchise, Player } from '@/lib/types';
 import { useGame } from '@/store/game';
 import type { HallBoard } from './Hall3D';
+import LiveXIPitch from './LiveXI';
 import PlayerPhoto, { usePlayerPhoto } from './media/PlayerPhoto';
 import { iplSides, playerBio, statCells } from './media/player-facts';
 import { initials, roleText, SquadList, TeamChip, textOn } from './ui';
@@ -158,6 +159,8 @@ function useAuctionShortcuts(paused: boolean, onDrawer?: (d: DrawerKind) => void
         onDrawer('bids');
       } else if (onDrawer && key === 'q') {
         onDrawer('squad');
+      } else if (onDrawer && key === 'x') {
+        onDrawer('xi');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -165,7 +168,7 @@ function useAuctionShortcuts(paused: boolean, onDrawer?: (d: DrawerKind) => void
   }, [paused, onDrawer, onToggleWings]);
 }
 
-type DrawerKind = 'lots' | 'teams' | 'bids' | 'squad' | null;
+type DrawerKind = 'lots' | 'teams' | 'bids' | 'squad' | 'xi' | null;
 
 function StageNote({ children }: { children: ReactNode }) {
   return (
@@ -483,7 +486,7 @@ export const PlayerCard = memo(function PlayerCard({ player, compact = false }: 
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 14, transition: { duration: 0.14 } }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="sheen-sweep relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-xl border border-white/10 bg-[#070d1b]/78 p-2 backdrop-blur-md"
+        className="liquid-glass sheen-sweep relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-[18px] p-2"
         aria-label={`On the block: ${player.name}`}
       >
         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: `linear-gradient(${accent}, #e8b84b)` }} />
@@ -643,7 +646,7 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-        className={compact ? 'flex w-full flex-col justify-center rounded-xl border border-gold/40 bg-[#070d1b]/80 p-2 backdrop-blur-md lg:w-[320px]' : 'glass rounded-2xl p-2'}
+        className={compact ? 'liquid-glass flex w-full flex-col justify-center rounded-[18px] border-gold/45 p-2 lg:w-[320px]' : 'glass rounded-2xl p-2'}
         style={compact ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         aria-label="Lot settled"
       >
@@ -662,7 +665,7 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
 
   return (
     <section
-      className={compact ? 'w-full rounded-xl border border-white/10 bg-[#070d1b]/80 p-1.5 backdrop-blur-md lg:w-[340px]' : 'glass rounded-2xl p-2'}
+      className={compact ? 'liquid-glass w-full rounded-[18px] p-1.5 lg:w-[340px]' : 'glass rounded-2xl p-2'}
       style={compact ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       aria-label="Bidding controls"
     >
@@ -889,19 +892,19 @@ const CategorySchedule = memo(function CategorySchedule({
             const done = lotIndex >= cat.startIndex + cat.count;
             const live = lotIndex >= cat.startIndex && lotIndex < cat.startIndex + cat.count;
             const isUncapped = cat.set.startsWith('Uncapped');
-            const isAcc = cat.set.startsWith('Accelerated');
-            const isMarquee = cat.set.startsWith('Marquee');
+            const isForeign = cat.set.startsWith('Foreign');
+            const isIndian = cat.set.startsWith('Indian');
             return (
               <li
                 key={`${cat.startIndex}-${cat.set}`}
                 className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
-                  live ? 'border-gold/70 bg-gold/12' : done ? 'border-white/5 bg-white/[0.02] opacity-65' : 'border-white/8 bg-white/[0.04]'
+                  live ? 'border-gold/70 bg-gold/14' : done ? 'border-white/5 bg-white/[0.02] opacity-60' : 'border-white/10 bg-white/[0.04]'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2">
                   {cat.setCode && (
-                    <span className={`display w-11 shrink-0 rounded px-1 py-0.5 text-center text-[10px] font-bold uppercase tracking-wider ${
-                      isMarquee ? 'bg-gold/25 text-gold' : isAcc ? 'bg-stop/25 text-stop' : isUncapped ? 'bg-sky-500/20 text-sky-300' : 'bg-white/10 text-text'
+                    <span className={`display w-12 shrink-0 rounded px-1 py-0.5 text-center text-[10px] font-bold uppercase tracking-wider ${
+                      isUncapped ? 'bg-sky-500/20 text-sky-300' : isForeign ? 'bg-fuchsia-500/20 text-fuchsia-300' : isIndian ? 'bg-gold/22 text-gold' : 'bg-stop/25 text-stop'
                     }`}>
                       {cat.setCode}
                     </span>
@@ -927,7 +930,7 @@ const CategorySchedule = memo(function CategorySchedule({
   );
 });
 
-const WING_CARD = 'pointer-events-auto rounded-2xl border border-white/10 bg-[#060c19]/58 p-2.5 shadow-[0_18px_40px_-20px_rgba(0,0,0,.92)] backdrop-blur-md';
+const WING_CARD = 'liquid-glass pointer-events-auto rounded-[20px] p-2.5';
 
 /** Left peripheral display over the full-bleed FPP hall: all 10 purses + active category radar. */
 const LeftWing = memo(function LeftWing({
@@ -1147,6 +1150,8 @@ const RightWing = memo(function RightWing({
         )}
       </section>
 
+      <LiveXIPitch team={team} compact onExpand={() => onOpenDrawer('xi')} />
+
       <section className={WING_CARD}>
         <div className="mb-1.5 flex items-center justify-between gap-1">
           <h2 className="display text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Live Bids</h2>
@@ -1303,6 +1308,7 @@ function AuctionView() {
   const done = useGame((s) => s.auction!.done);
 
   const [drawer, setDrawer] = useState<DrawerKind>(null);
+  const [xiTeamId, setXiTeamId] = useState<string>(userId);
   const [showWings, setShowWings] = useState(true);
   const [confirmSim, setConfirmSim] = useState(false);
   const [credits, setCredits] = useState(false);
@@ -1384,10 +1390,11 @@ function AuctionView() {
 
   if (!team) return null;
 
-  const toolButton = 'pointer-events-auto flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#070d1b]/72 px-2 text-xs font-semibold backdrop-blur-md transition hover:bg-white/15';
-  const drawerActive = (kind: DrawerKind) => (drawer === kind ? 'border-gold/70 bg-gold/20 text-gold' : '');
-  const drawerTitle = drawer === 'lots' ? 'Category Lots' : drawer === 'teams' ? 'Franchise Tracker' : drawer === 'bids' ? 'Bids & Room Feed' : drawer === 'squad' ? `${team.name}` : '';
+  const toolButton = 'liquid-pill pointer-events-auto flex min-h-9 min-w-9 items-center justify-center gap-1.5 px-2.5 text-xs font-semibold transition hover:border-white/35 hover:brightness-110';
+  const drawerActive = (kind: DrawerKind) => (drawer === kind ? '!border-gold/75 text-gold' : '');
+  const drawerTitle = drawer === 'lots' ? 'Category Lots' : drawer === 'teams' ? 'Franchise Tracker' : drawer === 'bids' ? 'Bids & Room Feed' : drawer === 'squad' ? `${team.name}` : drawer === 'xi' ? 'Live Playing XI' : '';
   const isLeftDrawer = drawer === 'lots' || drawer === 'teams';
+  const xiTeam = franchises.find((f) => f.id === xiTeamId) ?? team;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -1404,7 +1411,7 @@ function AuctionView() {
               onClick={() => toggleDrawer('lots')}
               aria-expanded={drawer === 'lots'}
               title="Open category lot schedule (L)"
-              className={`display flex min-h-9 max-w-[68vw] items-center gap-2 rounded-xl border px-2.5 text-xs font-semibold uppercase tracking-wider backdrop-blur-md transition hover:bg-white/15 sm:max-w-md sm:text-sm ${drawer === 'lots' ? 'border-gold/70 bg-gold/20' : 'border-white/15 bg-[#070d1b]/72'}`}
+              className={`liquid-pill display flex min-h-9 max-w-[68vw] items-center gap-2 px-3 text-xs font-semibold uppercase tracking-wider transition hover:brightness-110 sm:max-w-md sm:text-sm ${drawer === 'lots' ? '!border-gold/75' : ''}`}
             >
               <span className={`h-2 w-2 shrink-0 rounded-full ${done ? 'bg-muted' : 'urgent bg-stop'}`} aria-hidden />
               {player?.setCode && (
@@ -1431,6 +1438,19 @@ function AuctionView() {
                 <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v16M16 4v16" />
               </svg>
               <span className="hidden xl:inline">{showWings ? 'HUD' : 'Show HUD'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setXiTeamId(userId);
+                toggleDrawer('xi');
+              }}
+              aria-expanded={drawer === 'xi'}
+              title="Open live Playing XI field graphic (X)"
+              className={`${toolButton} ${drawerActive('xi')}`}
+            >
+              <span className="display text-[11px] font-bold uppercase tracking-wider text-gold">XI</span>
+              <span className="num text-[11px]">{Math.min(11, team.squad.length)}/11</span>
             </button>
             <button
               type="button"
@@ -1588,11 +1608,59 @@ function AuctionView() {
           </div>
         )}
 
-        {/* Layer 4: Secondary slide-over drawers (all closed by default) */}
+        {/* Layer 4: Secondary liquid-glass slide-over drawers & full Live Playing XI modal */}
         <AnimatePresence>
-          {drawer && (
+          {drawer === 'xi' && (
             <motion.div
-              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDrawer(null)}
+            >
+              <motion.div
+                role="dialog"
+                aria-label="Live Playing XI"
+                className="liquid-glass scroll-thin max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-4 sm:p-6"
+                initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h2 className="display text-xl font-bold uppercase tracking-wide text-gold">Live Playing XI</h2>
+                  <button
+                    className="liquid-pill min-h-9 px-3 text-xs font-semibold hover:brightness-115"
+                    onClick={() => setDrawer(null)}
+                  >
+                    Close
+                  </button>
+                </div>
+                <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+                  {franchises.map((f) => {
+                    const active = f.id === xiTeam.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setXiTeamId(f.id)}
+                        className={`liquid-pill flex shrink-0 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold transition ${active ? '!border-gold/80 text-gold' : 'opacity-80 hover:opacity-100'}`}
+                        style={active ? { boxShadow: `0 0 0 1px ${f.primaryColor}, 0 8px 20px -8px ${f.primaryColor}` } : undefined}
+                      >
+                        <TeamChip id={f.id} size="sm" decorative />
+                        <span className="display">{f.code}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <LiveXIPitch team={xiTeam} />
+              </motion.div>
+            </motion.div>
+          )}
+          {drawer && drawer !== 'xi' && (
+            <motion.div
+              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -1601,12 +1669,12 @@ function AuctionView() {
               <motion.aside
                 role="dialog"
                 aria-label={drawerTitle}
-                className={`scroll-thin absolute inset-y-0 w-[min(92vw,390px)] overflow-y-auto border-line bg-[#0a1120]/96 p-4 shadow-2xl backdrop-blur-xl ${
-                  isLeftDrawer ? 'left-0 border-r' : 'right-0 border-l'
+                className={`liquid-glass scroll-thin absolute inset-y-2 w-[min(92vw,400px)] overflow-y-auto rounded-[24px] p-4 ${
+                  isLeftDrawer ? 'left-2' : 'right-2'
                 }`}
-                initial={{ x: isLeftDrawer ? '-100%' : '100%' }}
+                initial={{ x: isLeftDrawer ? '-105%' : '105%' }}
                 animate={{ x: 0 }}
-                exit={{ x: isLeftDrawer ? '-100%' : '100%' }}
+                exit={{ x: isLeftDrawer ? '-105%' : '105%' }}
                 transition={{ type: 'spring', stiffness: 340, damping: 32 }}
                 onClick={(e) => e.stopPropagation()}
               >

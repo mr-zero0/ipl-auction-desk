@@ -125,14 +125,32 @@ export function valuationCeiling(profile: FranchiseProfile, team: Franchise, pla
 
   if (roleMult === 0 && !improvesRoleDeficit) return 0;
 
+  // Keep all 10 teams competitive: gently compress raw aggression while preserving distinct franchise affinities.
+  const balancedAggression = 0.94 + (profile.aggression - 0.86) * (0.12 / 0.32);
+  // Parity boost for unfilled roles & early-wave dampening once a team secures a top starter, so every table builds a balanced XI.
+  const counts = roleCounts(team.squad);
+  const key = needKey(player);
+  const haveInRole = counts[key];
+  const bestInRole = team.squad
+    .filter((p) => needKey(p) === key)
+    .reduce((max, p) => Math.max(max, overall(p)), 0);
+  const parityBoost = haveInRole === 0 && !player.isOverseas ? 1.18 : haveInRole === 0 ? 1.1 : 1;
+  const earlyStarterDamp = ctx.progress < 0.45 && haveInRole >= 1 && bestInRole >= 78 && key !== 'BAT' && key !== 'PACE'
+    ? 0.56
+    : ctx.progress < 0.45 && haveInRole >= 2 && key === 'BAT'
+      ? 0.62
+      : 1;
+
   const seedKey = ctx.seed ?? 0;
-  const noise = 0.84 + 0.34 * (hashString(`${seedKey}:${profile.id}:${player.id}`) / 4294967296);
+  const noise = 0.84 + 0.32 * (hashString(`${seedKey}:${profile.id}:${player.id}`) / 4294967296);
   // Subtle per-auction franchise temperament so the same team isn't identically passive/aggressive every run.
-  const mood = 0.92 + 0.16 * (hashString(`${seedKey}:${profile.id}:mood`) / 4294967296);
+  const mood = 0.94 + 0.12 * (hashString(`${seedKey}:${profile.id}:mood`) / 4294967296);
   let ceiling =
     marketValue(player) *
-    (0.56 + attraction(profile, team, player) * 0.95 + profile.affinity(player) * 0.85) *
-    profile.aggression *
+    (0.56 + attraction(profile, team, player) * 0.95 + profile.affinity(player) * 0.8) *
+    balancedAggression *
+    parityBoost *
+    earlyStarterDamp *
     mood *
     noise *
     (improvesRoleDeficit ? Math.max(0.95, roleMult) : roleMult);

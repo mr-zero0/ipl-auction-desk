@@ -282,23 +282,48 @@ function generateProspects(rng: Rng): Player[] {
   return out;
 }
 
-const SET_LABEL: Record<string, string> = {
-  BAT: 'Batters', WK: 'Wicketkeepers', AR: 'All-Rounders', PACE: 'Fast Bowlers', SPIN: 'Spinners',
+const ROLE_LOT_LABEL: Record<string, string> = {
+  WK: 'Wicketkeepers', BAT: 'Batters', AR: 'All-Rounders', PACE: 'Fast Bowlers', SPIN: 'Spinners',
 };
-const SET_CODE: Record<string, string> = {
-  BAT: 'BA', WK: 'WK', AR: 'AL', PACE: 'FA', SPIN: 'SP',
-};
+const LOT_ORDER = ['WK', 'BAT', 'AR', 'PACE', 'SPIN'] as const;
 
 function groupKey(p: Player): string {
   return p.role === 'BOWL' ? (p.bowlingType ?? 'PACE') : p.role;
 }
 
+/** Shuffle players while gently biasing early waves toward marquee quality so LOT 1–10 stay electric yet fresh every run. */
+function jitterSort(players: Player[], rng: Rng): Player[] {
+  return players
+    .map((p) => ({ p, score: overall(p) + (rng() - 0.5) * 20 }))
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.p);
+}
+
+/** Slice a bucket into balanced lots of 5 players (folding a lone leftover player into the previous lot). */
+function chunkIntoFive(players: Player[]): Player[][] {
+  const chunks: Player[][] = [];
+  let i = 0;
+  while (i < players.length) {
+    const left = players.length - i;
+    if (left === 6) {
+      chunks.push(players.slice(i, i + 6));
+      break;
+    }
+    chunks.push(players.slice(i, i + 5));
+    i += 5;
+  }
+  return chunks;
+}
+
 /**
- * Auction order mirroring a real IPL mega auction:
- *   1. Two randomised Marquee sets (M1, M2) mixing top icons with a fresh draw of elite stars.
- *   2. Capped category lots (BA, AL, WK, FA, SP) in a seed-shuffled order.
- *   3. Uncapped category lots (UBA, UAL, UWK, UFA, USP) in an independently seed-shuffled order.
- * Every auction feels genuinely different in both player sequence and category cadence.
+ * Auction order in balanced 5-player lots:
+ *   LOT 1  Indian Wicketkeepers   | LOT 2  Foreign Wicketkeepers
+ *   LOT 3  Indian Batters         | LOT 4  Foreign Batters
+ *   LOT 5  Indian All-Rounders    | LOT 6  Foreign All-Rounders
+ *   LOT 7  Indian Fast Bowlers    | LOT 8  Foreign Fast Bowlers
+ *   LOT 9  Indian Spinners        | LOT 10 Foreign Spinners
+ *   ...remaining Capped Indian & Foreign lots of 5, then Uncapped Indian lots of 5.
+ * Every auction reshuffles inside each category so players & matchups feel fresh every time.
  */
 export function buildAuctionPool(seed: number): Player[] {
   const rng = makeRng(seed);
@@ -306,44 +331,43 @@ export function buildAuctionPool(seed: number): Player[] {
   const prospects = generateProspects(rng);
   const all = [...real, ...prospects];
 
-  const capped = all.filter((p) => p.isCapped);
-  const uncapped = all.filter((p) => !p.isCapped);
-
-  // Pick 10 guaranteed icons + 14 randomly drawn from the next 28 elite capped players so M1/M2 rotate every auction.
-  const rankedCapped = capped.slice().sort((a, b) => overall(b) - overall(a));
-  const icons = rankedCapped.slice(0, 10);
-  const elitePool = shuffle(rankedCapped.slice(10, 38), rng).slice(0, 14);
-  const marquee = shuffle([...icons, ...elitePool], rng);
-  const marqueeIds = new Set(marquee.map((p) => p.id));
   const order: Player[] = [];
+  let lotNum = 0;
 
-  marquee.forEach((p, i) => {
-    const idx = i < 12 ? 1 : 2;
-    order.push({ ...p, set: `Marquee Set ${idx}`, setCode: `M${idx}` });
-  });
-
-  const pushCategorySets = (players: Player[], cappedTag: 'Capped' | 'Uncapped', codePrefix: string, baseChunk: number) => {
-    const groups: Record<string, Player[]> = {};
-    for (const p of shuffle(players, rng)) (groups[groupKey(p)] ??= []).push(p);
-    const baseOrder = shuffle(['BAT', 'AR', 'WK', 'PACE', 'SPIN'], rng);
-    for (let round = 1; baseOrder.some((k) => groups[k]?.length); round++) {
-      // Shuffle category cadence inside each wave too (never the same fixed BAT→AR→WK→PACE→SPIN loop).
-      const keys = round === 1 ? baseOrder : shuffle(baseOrder, rng);
-      for (const k of keys) {
-        const remaining = groups[k]?.length ?? 0;
-        if (!remaining) continue;
-        // Slight organic lot-size variance (6–9) while avoiding tiny 1-2 player leftover sets.
-        const target = Math.max(6, Math.min(9, baseChunk + Math.floor(rng() * 3) - 1));
-        const take = remaining <= target + 3 ? remaining : target;
-        const batch = groups[k].splice(0, take);
-        const set = `${cappedTag} ${SET_LABEL[k]} ${round}`;
-        const setCode = `${codePrefix}${SET_CODE[k]}${round}`;
-        for (const p of batch) order.push({ ...p, set, setCode });
+  const pushBucketWaves = (buckets: Array<{ label: string; chunks: Player[][] }>) => {
+    const maxWaves = Math.max(0, ...buckets.map((b) => b.chunks.length));
+    for (let wave = 0; wave < maxWaves; wave++) {
+      for (const b of buckets) {
+        const batch = b.chunks[wave];
+        if (!batch?.length) continue;
+        lotNum++;
+        const setCode = `LOT ${lotNum}`;
+        const set = b.chunks.length > 1 ? `${b.label} ${wave + 1}` : b.label;
+        for (const p of shuffle(batch, rng)) order.push({ ...p, set, setCode });
       }
     }
   };
 
-  pushCategorySets(capped.filter((p) => !marqueeIds.has(p.id)), 'Capped', '', 8);
-  pushCategorySets(uncapped, 'Uncapped', 'U', 8);
+  // Capped wave: strictly alternating Indian & Foreign 5-player lots in WK → BAT → AR → PACE → SPIN order.
+  const capped = all.filter((p) => p.isCapped);
+  const cappedBuckets: Array<{ label: string; chunks: Player[][] }> = [];
+  for (const role of LOT_ORDER) {
+    const label = ROLE_LOT_LABEL[role];
+    const ind = jitterSort(capped.filter((p) => !p.isOverseas && groupKey(p) === role), rng);
+    const os = jitterSort(capped.filter((p) => p.isOverseas && groupKey(p) === role), rng);
+    if (ind.length) cappedBuckets.push({ label: `Indian ${label}`, chunks: chunkIntoFive(ind) });
+    if (os.length) cappedBuckets.push({ label: `Foreign ${label}`, chunks: chunkIntoFive(os) });
+  }
+  pushBucketWaves(cappedBuckets);
+
+  // Uncapped Indian wave: 5-player lots across WK → BAT → AR → PACE → SPIN.
+  const uncapped = all.filter((p) => !p.isCapped);
+  const uncappedBuckets: Array<{ label: string; chunks: Player[][] }> = [];
+  for (const role of LOT_ORDER) {
+    const list = jitterSort(uncapped.filter((p) => groupKey(p) === role), rng);
+    if (list.length) uncappedBuckets.push({ label: `Uncapped Indian ${ROLE_LOT_LABEL[role]}`, chunks: chunkIntoFive(list) });
+  }
+  pushBucketWaves(uncappedBuckets);
+
   return order;
 }

@@ -98,7 +98,7 @@ export default function TeamSelect() {
 
         <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
           {HIGHLIGHTS.map(([value, label]) => (
-            <div key={label} className="glass rounded-xl px-3 py-2 text-center sm:text-left">
+            <div key={label} className="liquid-glass rounded-[18px] px-3 py-2 text-center sm:text-left">
               <dt className="text-[10px] uppercase tracking-widest text-muted">{label}</dt>
               <dd className="num text-2xl font-bold leading-tight text-text">{value}</dd>
             </div>
@@ -160,7 +160,7 @@ export default function TeamSelect() {
               whileTap={{ scale: 0.985 }}
               onClick={() => setPicked(f.id)}
               aria-pressed={active}
-              className={`group glass relative overflow-hidden rounded-2xl p-4 text-left transition-colors ${active ? 'ring-1' : ''}`}
+              className={`group liquid-glass relative overflow-hidden rounded-[22px] p-4 text-left transition-all ${active ? 'ring-1' : 'hover:border-white/30'}`}
               style={{
                 borderColor: active ? f.primaryColor : undefined,
                 boxShadow: active ? `0 0 0 1px ${f.primaryColor}, 0 18px 46px -14px ${f.primaryColor}` : undefined,

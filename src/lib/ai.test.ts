@@ -5,42 +5,50 @@ import {
 } from './engine';
 import { makeRng } from './rng';
 import { isSquadValid, MAX_OVERSEAS, MAX_SQUAD, MIN_SQUAD, roleCounts, STARTING_PURSE } from './rules';
+import { pickPlayingXI } from './sim';
 
-describe('real IPL category lots & auction randomness', () => {
-  it('groups players into authentic IPL marquee, capped, and uncapped category lots with codes', () => {
+describe('5-player Indian/Foreign category lots & balanced randomness', () => {
+  it('groups players into LOT 1..N of ~5 players alternating Indian & Foreign roles, then Uncapped Indian', () => {
     const pool = buildAuctionPool(101);
     const cats = lotCategories(pool);
-    const names = cats.map((c) => c.set);
     const codes = cats.map((c) => c.setCode);
+    const names = cats.map((c) => c.set);
 
-    expect(names[0]).toBe('Marquee Set 1');
-    expect(names[1]).toBe('Marquee Set 2');
-    expect(codes[0]).toBe('M1');
-    expect(codes[1]).toBe('M2');
+    expect(codes[0]).toBe('LOT 1');
+    expect(names[0]).toContain('Indian Wicketkeepers');
+    expect(codes[1]).toBe('LOT 2');
+    expect(names[1]).toContain('Foreign Wicketkeepers');
+    expect(codes[2]).toBe('LOT 3');
+    expect(names[2]).toContain('Indian Batters');
+    expect(codes[3]).toBe('LOT 4');
+    expect(names[3]).toContain('Foreign Batters');
+    expect(names[4]).toContain('Indian All-Rounders');
+    expect(names[5]).toContain('Foreign All-Rounders');
+    expect(names[6]).toContain('Indian Fast Bowlers');
+    expect(names[7]).toContain('Foreign Fast Bowlers');
+    expect(names[8]).toContain('Indian Spinners');
+    expect(names[9]).toContain('Foreign Spinners');
 
-    for (const required of [
-      'Capped Batters 1', 'Capped All-Rounders 1', 'Capped Wicketkeepers 1', 'Capped Fast Bowlers 1', 'Capped Spinners 1',
-      'Uncapped Batters 1', 'Uncapped All-Rounders 1', 'Uncapped Wicketkeepers 1', 'Uncapped Fast Bowlers 1', 'Uncapped Spinners 1',
-    ]) {
-      expect(names, required).toContain(required);
-    }
-
-    // All players inside Uncapped sets are genuinely uncapped; all inside Marquee/Capped sets are capped.
-    for (const p of pool) {
-      if (p.set.startsWith('Uncapped ')) expect(p.isCapped, p.name).toBe(false);
-      else expect(p.isCapped, p.name).toBe(true);
+    // First 10 lots each hold 5 players.
+    for (let i = 0; i < 10; i++) expect(cats[i].count, codes[i]).toBe(5);
+    // Uncapped Indian lots appear after all capped lots and hold exclusively uncapped Indian players.
+    const firstUncIdx = pool.findIndex((p) => !p.isCapped);
+    expect(firstUncIdx).toBeGreaterThan(0);
+    for (let i = firstUncIdx; i < pool.length; i++) {
+      expect(pool[i].isCapped, pool[i].name).toBe(false);
+      expect(pool[i].isOverseas, pool[i].name).toBe(false);
+      expect(pool[i].set, pool[i].name).toContain('Uncapped Indian');
     }
     expect(cats.reduce((sum, c) => sum + c.count, 0)).toBe(pool.length);
   });
 
-  it('randomises marquee pool, category order, and final prices across seeds while staying deterministic per seed', () => {
+  it('randomises player order and final sales across seeds while keeping every team balanced and deterministic per seed', () => {
     const p1 = buildAuctionPool(101);
     const p2 = buildAuctionPool(202);
     const p1Again = buildAuctionPool(101);
 
     expect(p1.map((p) => p.id)).toEqual(p1Again.map((p) => p.id));
-    expect(p1.slice(0, 24).map((p) => p.id)).not.toEqual(p2.slice(0, 24).map((p) => p.id));
-    expect(lotCategories(p1).map((c) => c.setCode)).not.toEqual(lotCategories(p2).map((c) => c.setCode));
+    expect(p1.slice(0, 25).map((p) => p.id)).not.toEqual(p2.slice(0, 25).map((p) => p.id));
 
     const a1 = createAuction('rcb', 101);
     const a2 = createAuction('rcb', 202);
@@ -53,6 +61,13 @@ describe('real IPL category lots & auction randomness', () => {
       if (buyers1.has(s.playerId) && buyers1.get(s.playerId) !== `${s.team}:${s.price}`) diff++;
     }
     expect(diff).toBeGreaterThan(80);
+
+    // Every franchise finishes with a competitive, balanced Playing XI.
+    const xiStrengths = a1.franchises.map((f) => {
+      const xi = pickPlayingXI(f.squad);
+      return xi.reduce((sum, p) => sum + overall(p), 0) / xi.length;
+    });
+    expect(Math.max(...xiStrengths) - Math.min(...xiStrengths)).toBeLessThan(12);
   });
 });
 
