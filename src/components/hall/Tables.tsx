@@ -141,8 +141,8 @@ function Chairs({ assets }: { assets: HallAssets }) {
   }, [model, fabric, assets.textures]);
   useEffect(() => () => stand?.forEach(disposeInstanced), [stand]);
   if (model) {
-    const yaw = typeof model.meta.yaw === 'number' ? model.meta.yaw : 0;
-    return <InstancedProp asset={model} fit={{ height: typeof model.meta.height === 'number' ? model.meta.height : 0.92, yaw }} placements={SEAT_PLACEMENTS} />;
+    // chair.glb (dining_chair_02) has its backrest at -Z and faces +Z; turn by PI so it faces -Z (the table & stage).
+    return <InstancedProp asset={model} fit={{ height: typeof model.meta.height === 'number' ? model.meta.height : 0.92, yaw: Math.PI }} placements={SEAT_PLACEMENTS} />;
   }
   return (
     <>
@@ -219,9 +219,8 @@ function Laptops({ assets }: { assets: HallAssets }) {
     [stand],
   );
   if (model) {
-    // The lid's back faces the stage: turn the model so that its screen looks at the delegate.
-    const yaw = typeof model.meta.yaw === 'number' ? model.meta.yaw : 0;
-    return <InstancedProp asset={model} fit={{ width: 0.34, yaw }} placements={placements} />;
+    // laptop.glb (classic_laptop) already has its screen facing +Z (toward the seated delegate); ignore any degree-valued meta.yaw.
+    return <InstancedProp asset={model} fit={{ width: 0.34, yaw: 0 }} placements={placements} />;
   }
   return (
     <>

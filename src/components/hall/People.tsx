@@ -47,12 +47,10 @@ interface Seat {
   seed: number;
 }
 
-function seatsFor(tier: Quality): Seat[] {
+function seatsFor(): Seat[] {
   return TABLES.flatMap((t) =>
-    t.seats
-      // The medium tier animates three people a table.
-      .filter((_, i) => tier === 'high' || i < 3)
-      .map((s, i) => ({ x: s.x, z: s.z, yaw: s.heading + Math.PI, team: t.team.id, table: t.index, lead: s.lead, seed: t.index * 16 + i })),
+    // Seat every chair on both high and medium tiers so no rival chair sits vacant.
+    t.seats.map((s, i) => ({ x: s.x, z: s.z, yaw: s.heading + Math.PI, team: t.team.id, table: t.index, lead: s.lead, seed: t.index * 16 + i })),
   );
 }
 
@@ -557,7 +555,7 @@ function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUs
   const clipList = useMemo(() => [...new Set(clipRefs.map((c) => c.url))], [clipRefs]);
   const avatars = useGLBs(avatarList);
   const clipFiles = useGLBs(clipList);
-  const seats = useMemo(() => seatsFor(tier), [tier]);
+  const seats = useMemo(() => seatsFor(), []);
   const cast = useMemo(() => buildCast(avatars, prepare(clipRefs, clipList, clipFiles, rig), seats, rig), [avatars, clipRefs, clipList, clipFiles, rig, seats]);
   const events = useEvents(holderId, strikeSeq);
   const seen = useRef({ holder: 0, strike: 0, strikeAt: -10, frame: 0 });
@@ -733,8 +731,8 @@ function segmentMatrix(a: Vector3, b: Vector3, out: Matrix4): Matrix4 {
   return out.compose(_mid.addVectors(a, b).multiplyScalar(0.5), _sq.setFromUnitVectors(UP, _v), _one);
 }
 
-function StandInPeople({ tier, holderId, strikeSeq, hideUserLead, manifest }: PeopleProps) {
-  const seats = useMemo(() => seatsFor(tier), [tier]);
+function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest }: PeopleProps) {
+  const seats = useMemo(() => seatsFor(), []);
   const events = useEvents(holderId, strikeSeq);
   const paddles = useRef<Array<Group | null>>([]);
   const gavel = useRef<Group | null>(null);

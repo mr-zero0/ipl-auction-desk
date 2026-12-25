@@ -640,7 +640,7 @@ const PROPS = [
     id: 'chair',
     description: 'Wooden banquet/dining chair',
     fit: { height: 0.90 },
-    meta: { height: 0.90, yaw: 0 },
+    meta: { height: 0.90, yaw: round(Math.PI, 4) },
     source: async () => {
       const local = path.join(CACHE_DIR, 'chair', 'github-mirror', 'dining_chair_02_1k.gltf');
       if (await exists(local)) {
@@ -663,7 +663,7 @@ const PROPS = [
     id: 'laptop',
     description: 'Classic laptop computer',
     fit: { width: 0.34 },
-    meta: { width: 0.34, yaw: 180 },
+    meta: { width: 0.34, yaw: 0 },
     source: () => fetchPolyHavenModel('classic_laptop', 'laptop'),
   },
   {
