@@ -11,7 +11,8 @@ describe('auction engine', () => {
       expect(f.purseRemaining).toBe(STARTING_PURSE);
       expect(f.squad).toHaveLength(0);
     }
-    expect(s.pool.length).toBeGreaterThan(250);
+    expect(s.pool.length).toBeGreaterThanOrEqual(5);
+    expect(s.pool.length + (s.remaining?.length ?? 0)).toBeGreaterThan(250);
   });
 
   it('resets the clock when the user bids and sells at the hammer', () => {

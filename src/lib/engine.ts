@@ -1,5 +1,7 @@
 import { FRANCHISES } from '@/data/franchises';
-import { buildAuctionPool, overall } from '@/data/players';
+import {
+  buildUnassignedPool, LOT_CATEGORY_DEFS, lotCategoryId, OPENING_CATEGORY_IDS, overall, type LotTier,
+} from '@/data/players';
 import { pickAiBidder, type AuctionContext } from './ai';
 import { makeRng, shuffle } from './rng';
 import {
@@ -13,10 +15,24 @@ export type FxKind = 'intro' | 'bid' | 'once' | 'twice' | 'sold' | 'unsold';
 
 export const INTRO_SECONDS = 3;
 export const BID_CLOCK_SECONDS = 10;
+export const LOT_SIZE = 5;
+export const CATEGORY_COOLDOWN = 4;
 const SOLD_HOLD_SECONDS = 2.4;
 const UNSOLD_HOLD_SECONDS = 1.4;
 const MAX_ROUNDS = 3;
 const TICKER_LENGTH = 24;
+
+export interface WheelCategoryOption {
+  id: string;
+  label: string;
+  shortLabel: string;
+  tier: LotTier;
+  color: string;
+  remainingCount: number;
+  /** Number of lots remaining before this category unlocks again (0 = available now). */
+  cooldownLeft: number;
+  disabled: boolean;
+}
 
 export interface SaleRecord {
   playerId: string;
@@ -52,9 +68,21 @@ export interface AuctionState {
   holdResult?: boolean;
   /** Players handed out at the floor price after the hammer fell on the last lot. */
   allocated: SaleRecord[];
+  /** Players not yet drawn onto the floor by the category spin wheel (Round 1). */
+  remaining?: Player[];
+  /** Total players in the initial auction pool (for progress display across dynamic lots). */
+  totalPoolSize?: number;
+  /** Current 1-based category lot number. */
+  lotNumber?: number;
+  /** Ordered list of category IDs already played; the previous 4 are greyed out on the wheel. */
+  recentCategories?: string[];
+  /** True right after a 5-player lot finishes and the player must spin the wheel to pick the next category. */
+  awaitingSpin?: boolean;
 }
 
 export function createAuction(userId: string, seed: number): AuctionState {
+  const rng = makeRng(seed);
+  const unassigned = buildUnassignedPool(seed);
   const state: AuctionState = {
     seed,
     userId,
@@ -62,7 +90,12 @@ export function createAuction(userId: string, seed: number): AuctionState {
       id: f.id, name: f.name, code: f.code, primaryColor: f.primaryColor, secondaryColor: f.secondaryColor,
       purseRemaining: STARTING_PURSE, squad: [], overseasCount: 0, archetype: f.archetype,
     })),
-    pool: buildAuctionPool(seed),
+    pool: [],
+    remaining: unassigned,
+    totalPoolSize: unassigned.length,
+    lotNumber: 0,
+    recentCategories: [],
+    awaitingSpin: false,
     lotIndex: 0,
     round: 1,
     stage: 'intro',
@@ -83,8 +116,91 @@ export function createAuction(userId: string, seed: number): AuctionState {
     done: false,
     allocated: [],
   };
-  openLot(state);
+  // LOT 1 always opens with 5 completely random players from a Capped Indian Bat / Bowl / AR category.
+  const openers = OPENING_CATEGORY_IDS.filter((id) => unassigned.some((p) => lotCategoryId(p) === id));
+  const firstCat = openers[Math.floor(rng() * openers.length)] ?? LOT_CATEGORY_DEFS[0].id;
+  spinNextLot(state, rng, firstCat);
   return state;
+}
+
+/**
+ * Returns all 15 categories with live remaining counts and cooldown lock states.
+ * The last 4 played categories are greyed out (disabled), automatically shrinking the
+ * cooldown gap near the end of the auction only if zero categories would otherwise be eligible.
+ */
+export function wheelCategories(s: AuctionState): WheelCategoryOption[] {
+  const rem = s.remaining ?? [];
+  const counts = new Map<string, number>();
+  for (const p of rem) {
+    const id = lotCategoryId(p);
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const recent = s.recentCategories ?? [];
+  let gap = CATEGORY_COOLDOWN;
+  while (gap > 0) {
+    const blocked = new Set(recent.slice(-gap));
+    const hasEligible = LOT_CATEGORY_DEFS.some((d) => (counts.get(d.id) ?? 0) > 0 && !blocked.has(d.id));
+    if (hasEligible) break;
+    gap--;
+  }
+  const blockedSlice = gap > 0 ? recent.slice(-gap) : [];
+  return LOT_CATEGORY_DEFS.map((d) => {
+    const remainingCount = counts.get(d.id) ?? 0;
+    const idx = blockedSlice.lastIndexOf(d.id);
+    const distFromEnd = blockedSlice.length - 1 - idx;
+    const cooldownLeft = idx === -1 ? 0 : Math.max(1, gap - distFromEnd);
+    return {
+      ...d,
+      remainingCount,
+      cooldownLeft,
+      disabled: remainingCount === 0 || cooldownLeft > 0,
+    };
+  });
+}
+
+/**
+ * Draws the next completely random lot of up to 5 players from an eligible (unlocked, non-empty)
+ * category, appends them to `s.pool`, updates the cooldown history, and opens the first player.
+ */
+export function spinNextLot(
+  s: AuctionState,
+  rng: () => number = Math.random,
+  forcedCategoryId?: string,
+): string | null {
+  if (s.done) return null;
+  const rem = s.remaining ?? [];
+  if (rem.length === 0) return null;
+
+  const options = wheelCategories(s);
+  const eligible = options.filter((o) => !o.disabled);
+  if (eligible.length === 0) return null;
+
+  const chosen =
+    (forcedCategoryId && eligible.find((o) => o.id === forcedCategoryId)) ||
+    eligible[Math.floor(rng() * eligible.length)];
+
+  const matching = shuffle(
+    rem.filter((p) => lotCategoryId(p) === chosen.id),
+    rng,
+  );
+  // Fold a lone leftover (6 left) into this final lot for that category so no 1-player stub lot occurs.
+  const takeCount = matching.length === LOT_SIZE + 1 ? LOT_SIZE + 1 : Math.min(LOT_SIZE, matching.length);
+  const picked = matching.slice(0, takeCount);
+  const pickedIds = new Set(picked.map((p) => p.id));
+
+  const nextLotNo = (s.lotNumber ?? 0) + 1;
+  s.lotNumber = nextLotNo;
+  const setCode = `LOT ${nextLotNo}`;
+  const tagged = shuffle(picked, rng).map((p) => ({ ...p, set: chosen.label, setCode }));
+
+  s.remaining = rem.filter((p) => !pickedIds.has(p.id));
+  s.pool.push(...tagged);
+  s.recentCategories = [...(s.recentCategories ?? []), chosen.id];
+  s.awaitingSpin = false;
+  s.lotIndex = s.pool.length - tagged.length;
+  news(s, `Wheel landed on ${chosen.label} (${setCode}) — ${tagged.length} random players!`);
+  openLot(s);
+  return chosen.id;
 }
 
 export function currentPlayer(s: AuctionState): Player | undefined {
@@ -126,7 +242,7 @@ function context(s: AuctionState): AuctionContext {
     if (id !== s.holderId && !recentBidders.includes(id)) recentBidders.push(id);
   }
   return {
-    progress: s.round > 1 ? 1 : s.lotIndex / Math.max(1, s.pool.length - 1),
+    progress: s.round > 1 ? 1 : s.lotIndex / Math.max(1, (s.totalPoolSize ?? s.pool.length) - 1),
     accelerated: s.round > 1,
     seed: s.seed,
     recentBidders,
@@ -212,12 +328,23 @@ function advance(s: AuctionState, rng: () => number) {
     openLot(s);
     return;
   }
+  if (s.round === 1 && (s.remaining?.length ?? 0) > 0) {
+    // End of the 5-player lot: pause for the player to spin the category wheel!
+    s.awaitingSpin = true;
+    s.bids = [];
+    s.holderId = null;
+    s.currentBid = null;
+    emit(s, 'intro', `LOT ${s.lotNumber ?? 1} complete! Spin the wheel for the next 5-player category.`);
+    news(s, `LOT ${s.lotNumber ?? 1} finished — waiting for category wheel spin`);
+    return;
+  }
   if (s.round < MAX_ROUNDS && s.unsold.length > 0 && someoneStillNeedsPlayers(s)) {
     s.round++;
     const accNo = s.round - 1;
     s.pool = shuffle(s.unsold, rng).map((p) => ({ ...p, set: `Accelerated Round ${accNo}`, setCode: `ACC${accNo}` }));
     s.unsold = [];
     s.lotIndex = 0;
+    s.awaitingSpin = false;
     news(s, `Accelerated round ${accNo}: ${s.pool.length} unsold players return`);
     openLot(s);
     return;
@@ -262,7 +389,7 @@ function finalize(s: AuctionState) {
 
 /** Advances the live auction clock. `dt` is in seconds of auction time. */
 export function tick(s: AuctionState, dt: number, rng: () => number = Math.random) {
-  if (s.done) return;
+  if (s.done || s.awaitingSpin) return;
   const p = currentPlayer(s);
   if (!p) return;
   s.stageTime += dt;
@@ -362,6 +489,10 @@ export function advanceLot(s: AuctionState, rng: () => number = Math.random) {
 
 /** Lets the remaining franchises fight it out for the current lot with no clock, then drops the hammer. */
 function resolveLotInstantly(s: AuctionState, rng: () => number) {
+  if (s.awaitingSpin) {
+    spinNextLot(s, rng);
+    return;
+  }
   const p = currentPlayer(s);
   if (!p) return;
   if (s.stage === 'intro' || s.stage === 'bidding') {

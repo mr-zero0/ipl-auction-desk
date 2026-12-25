@@ -282,21 +282,49 @@ function generateProspects(rng: Rng): Player[] {
   return out;
 }
 
-const ROLE_LOT_LABEL: Record<string, string> = {
-  WK: 'Wicketkeepers', BAT: 'Batters', AR: 'All-Rounders', PACE: 'Fast Bowlers', SPIN: 'Spinners',
-};
-const LOT_ORDER = ['WK', 'BAT', 'AR', 'PACE', 'SPIN'] as const;
+export type LotTier = 'indian' | 'foreign' | 'uncapped';
 
-function groupKey(p: Player): string {
-  return p.role === 'BOWL' ? (p.bowlingType ?? 'PACE') : p.role;
+export interface LotCategoryDef {
+  id: string;
+  label: string;
+  shortLabel: string;
+  tier: LotTier;
+  color: string;
 }
 
-/** Shuffle players while gently biasing early waves toward marquee quality so LOT 1–10 stay electric yet fresh every run. */
-function jitterSort(players: Player[], rng: Rng): Player[] {
-  return players
-    .map((p) => ({ p, score: overall(p) + (rng() - 0.5) * 20 }))
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.p);
+/** All 15 same-category 5-player lot buckets supported by the active 272-player pool. */
+export const LOT_CATEGORY_DEFS: LotCategoryDef[] = [
+  { id: 'ind-bat', label: 'Indian Batters', shortLabel: 'IND BAT', tier: 'indian', color: '#d97706' },
+  { id: 'ind-wk', label: 'Indian Wicketkeepers', shortLabel: 'IND WK', tier: 'indian', color: '#eab308' },
+  { id: 'ind-ar', label: 'Indian All-Rounders', shortLabel: 'IND AR', tier: 'indian', color: '#ea580c' },
+  { id: 'ind-pace', label: 'Indian Fast Bowlers', shortLabel: 'IND PACE', tier: 'indian', color: '#f59e0b' },
+  { id: 'ind-spin', label: 'Indian Spinners', shortLabel: 'IND SPIN', tier: 'indian', color: '#b45309' },
+  { id: 'os-bat', label: 'Foreign Batters', shortLabel: 'OS BAT', tier: 'foreign', color: '#2563eb' },
+  { id: 'os-wk', label: 'Foreign Wicketkeepers', shortLabel: 'OS WK', tier: 'foreign', color: '#0284c7' },
+  { id: 'os-ar', label: 'Foreign All-Rounders', shortLabel: 'OS AR', tier: 'foreign', color: '#7c3aed' },
+  { id: 'os-pace', label: 'Foreign Fast Bowlers', shortLabel: 'OS PACE', tier: 'foreign', color: '#4f46e5' },
+  { id: 'os-spin', label: 'Foreign Spinners', shortLabel: 'OS SPIN', tier: 'foreign', color: '#9333ea' },
+  { id: 'unc-bat', label: 'Uncapped Indian Batters', shortLabel: 'UNC BAT', tier: 'uncapped', color: '#059669' },
+  { id: 'unc-wk', label: 'Uncapped Indian Wicketkeepers', shortLabel: 'UNC WK', tier: 'uncapped', color: '#10b981' },
+  { id: 'unc-ar', label: 'Uncapped Indian All-Rounders', shortLabel: 'UNC AR', tier: 'uncapped', color: '#0d9488' },
+  { id: 'unc-pace', label: 'Uncapped Indian Fast Bowlers', shortLabel: 'UNC PACE', tier: 'uncapped', color: '#0891b2' },
+  { id: 'unc-spin', label: 'Uncapped Indian Spinners', shortLabel: 'UNC SPIN', tier: 'uncapped', color: '#15803d' },
+];
+
+/** LOT 1 always opens randomly with a Capped Indian marquee category (Batters, All-Rounders, Pace, or Spinners). */
+export const OPENING_CATEGORY_IDS = ['ind-bat', 'ind-ar', 'ind-pace', 'ind-spin'] as const;
+
+export function lotCategoryId(p: Pick<Player, 'isCapped' | 'isOverseas' | 'role' | 'bowlingType'>): string {
+  const prefix = !p.isCapped ? 'unc' : p.isOverseas ? 'os' : 'ind';
+  const role = p.role === 'BOWL' ? (p.bowlingType === 'SPIN' ? 'spin' : 'pace') : p.role.toLowerCase();
+  return `${prefix}-${role}`;
+}
+
+/** Builds the full shuffled 272-player pool (182 real + 90 domestic uncapped) for wheel-driven 5-player random lots. */
+export function buildUnassignedPool(seed: number): Player[] {
+  const rng = makeRng(seed);
+  const all = [...parseReal(), ...generateProspects(rng)];
+  return shuffle(all, rng);
 }
 
 /** Slice a bucket into balanced lots of 5 players (folding a lone leftover player into the previous lot). */
@@ -316,58 +344,50 @@ function chunkIntoFive(players: Player[]): Player[][] {
 }
 
 /**
- * Auction order in balanced 5-player lots:
- *   LOT 1  Indian Wicketkeepers   | LOT 2  Foreign Wicketkeepers
- *   LOT 3  Indian Batters         | LOT 4  Foreign Batters
- *   LOT 5  Indian All-Rounders    | LOT 6  Foreign All-Rounders
- *   LOT 7  Indian Fast Bowlers    | LOT 8  Foreign Fast Bowlers
- *   LOT 9  Indian Spinners        | LOT 10 Foreign Spinners
- *   ...remaining Capped Indian & Foreign lots of 5, then Uncapped Indian lots of 5.
- * Every auction reshuffles inside each category so players & matchups feel fresh every time.
+ * Generates a full pre-ordered random 5-player lot sequence starting with a random Capped Indian
+ * marquee category (Bat / Bowl / AR), then shuffled remaining categories with cooldown spacing
+ * and purely random players inside every lot of 5.
  */
 export function buildAuctionPool(seed: number): Player[] {
   const rng = makeRng(seed);
-  const real = parseReal();
-  const prospects = generateProspects(rng);
-  const all = [...real, ...prospects];
+  const unassigned = buildUnassignedPool(seed);
+  const byCat = new Map<string, Player[][]>();
+  for (const def of LOT_CATEGORY_DEFS) {
+    const matching = shuffle(unassigned.filter((p) => lotCategoryId(p) === def.id), rng);
+    if (matching.length) byCat.set(def.id, chunkIntoFive(matching));
+  }
 
   const order: Player[] = [];
+  const recent: string[] = [];
   let lotNum = 0;
 
-  const pushBucketWaves = (buckets: Array<{ label: string; chunks: Player[][] }>) => {
-    const maxWaves = Math.max(0, ...buckets.map((b) => b.chunks.length));
-    for (let wave = 0; wave < maxWaves; wave++) {
-      for (const b of buckets) {
-        const batch = b.chunks[wave];
-        if (!batch?.length) continue;
-        lotNum++;
-        const setCode = `LOT ${lotNum}`;
-        const set = b.chunks.length > 1 ? `${b.label} ${wave + 1}` : b.label;
-        for (const p of shuffle(batch, rng)) order.push({ ...p, set, setCode });
-      }
-    }
+  const takeCat = (catId: string) => {
+    const chunks = byCat.get(catId);
+    const batch = chunks?.shift();
+    if (!batch?.length) return;
+    if (!chunks?.length) byCat.delete(catId);
+    lotNum++;
+    const def = LOT_CATEGORY_DEFS.find((d) => d.id === catId)!;
+    const setCode = `LOT ${lotNum}`;
+    const set = def.label;
+    for (const p of shuffle(batch, rng)) order.push({ ...p, set, setCode });
+    recent.push(catId);
   };
 
-  // Capped wave: strictly alternating Indian & Foreign 5-player lots in WK → BAT → AR → PACE → SPIN order.
-  const capped = all.filter((p) => p.isCapped);
-  const cappedBuckets: Array<{ label: string; chunks: Player[][] }> = [];
-  for (const role of LOT_ORDER) {
-    const label = ROLE_LOT_LABEL[role];
-    const ind = jitterSort(capped.filter((p) => !p.isOverseas && groupKey(p) === role), rng);
-    const os = jitterSort(capped.filter((p) => p.isOverseas && groupKey(p) === role), rng);
-    if (ind.length) cappedBuckets.push({ label: `Indian ${label}`, chunks: chunkIntoFive(ind) });
-    if (os.length) cappedBuckets.push({ label: `Foreign ${label}`, chunks: chunkIntoFive(os) });
-  }
-  pushBucketWaves(cappedBuckets);
+  // Start LOT 1 with a random Capped Indian Batters / All-Rounders / Fast Bowlers / Spinners lot.
+  const openers = OPENING_CATEGORY_IDS.filter((id) => byCat.has(id));
+  if (openers.length) takeCat(openers[Math.floor(rng() * openers.length)]);
 
-  // Uncapped Indian wave: 5-player lots across WK → BAT → AR → PACE → SPIN.
-  const uncapped = all.filter((p) => !p.isCapped);
-  const uncappedBuckets: Array<{ label: string; chunks: Player[][] }> = [];
-  for (const role of LOT_ORDER) {
-    const list = jitterSort(uncapped.filter((p) => groupKey(p) === role), rng);
-    if (list.length) uncappedBuckets.push({ label: `Uncapped Indian ${ROLE_LOT_LABEL[role]}`, chunks: chunkIntoFive(list) });
+  // Remaining lots: random unbiased order honoring a 4-category cooldown (shrinking only when forced).
+  while (byCat.size > 0) {
+    const allLeft = [...byCat.keys()];
+    let eligible: string[] = [];
+    for (let gap = 4; gap >= 0; gap--) {
+      const blocked = new Set(gap > 0 ? recent.slice(-gap) : []);
+      eligible = allLeft.filter((id) => !blocked.has(id));
+      if (eligible.length > 0) break;
+    }
+    takeCat(eligible[Math.floor(rng() * eligible.length)]);
   }
-  pushBucketWaves(uncappedBuckets);
-
   return order;
 }

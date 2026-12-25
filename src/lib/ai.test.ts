@@ -1,45 +1,97 @@
 import { describe, expect, it } from 'vitest';
-import { buildAuctionPool, overall } from '@/data/players';
+import { buildAuctionPool, lotCategoryId, OPENING_CATEGORY_IDS, overall } from '@/data/players';
 import {
-  advanceLot, createAuction, currentPlayer, lotCategories, simulateRemaining, skipCurrentLot, tick,
+  advanceLot, CATEGORY_COOLDOWN, createAuction, currentPlayer, lotCategories, simulateRemaining, skipCurrentLot,
+  spinNextLot, tick, wheelCategories,
 } from './engine';
 import { makeRng } from './rng';
 import { isSquadValid, MAX_OVERSEAS, MAX_SQUAD, MIN_SQUAD, roleCounts, STARTING_PURSE } from './rules';
 import { pickPlayingXI } from './sim';
 
-describe('5-player Indian/Foreign category lots & balanced randomness', () => {
-  it('groups players into LOT 1..N of ~5 players alternating Indian & Foreign roles, then Uncapped Indian', () => {
+describe('random 5-player category lots & spin-wheel cooldown', () => {
+  it('opens LOT 1 with a Capped Indian Bat/Bowl/AR category and enforces 4-category cooldown across random lots', () => {
     const pool = buildAuctionPool(101);
     const cats = lotCategories(pool);
-    const codes = cats.map((c) => c.setCode);
-    const names = cats.map((c) => c.set);
+    expect(cats[0].setCode).toBe('LOT 1');
+    expect(cats[0].count).toBeGreaterThanOrEqual(5);
+    expect(cats[0].count).toBeLessThanOrEqual(6);
 
-    expect(codes[0]).toBe('LOT 1');
-    expect(names[0]).toContain('Indian Wicketkeepers');
-    expect(codes[1]).toBe('LOT 2');
-    expect(names[1]).toContain('Foreign Wicketkeepers');
-    expect(codes[2]).toBe('LOT 3');
-    expect(names[2]).toContain('Indian Batters');
-    expect(codes[3]).toBe('LOT 4');
-    expect(names[3]).toContain('Foreign Batters');
-    expect(names[4]).toContain('Indian All-Rounders');
-    expect(names[5]).toContain('Foreign All-Rounders');
-    expect(names[6]).toContain('Indian Fast Bowlers');
-    expect(names[7]).toContain('Foreign Fast Bowlers');
-    expect(names[8]).toContain('Indian Spinners');
-    expect(names[9]).toContain('Foreign Spinners');
+    // First lot holds exclusively capped Indian Batters / All-Rounders / Fast Bowlers / Spinners.
+    const openingIds = new Set<string>(OPENING_CATEGORY_IDS);
+    const firstLot = pool.slice(0, cats[0].count);
+    const firstCatId = lotCategoryId(firstLot[0]);
+    expect(openingIds.has(firstCatId)).toBe(true);
+    for (const p of firstLot) {
+      expect(lotCategoryId(p)).toBe(firstCatId);
+      expect(p.isCapped).toBe(true);
+      expect(p.isOverseas).toBe(false);
+    }
 
-    // First 10 lots each hold 5 players.
-    for (let i = 0; i < 10; i++) expect(cats[i].count, codes[i]).toBe(5);
-    // Uncapped Indian lots appear after all capped lots and hold exclusively uncapped Indian players.
-    const firstUncIdx = pool.findIndex((p) => !p.isCapped);
-    expect(firstUncIdx).toBeGreaterThan(0);
-    for (let i = firstUncIdx; i < pool.length; i++) {
-      expect(pool[i].isCapped, pool[i].name).toBe(false);
-      expect(pool[i].isOverseas, pool[i].name).toBe(false);
-      expect(pool[i].set, pool[i].name).toContain('Uncapped Indian');
+    // Every single lot consists strictly of one category, and early/mid lots never repeat inside the cooldown window.
+    const catSeq = cats.map((c) => lotCategoryId(pool[c.startIndex]));
+    for (const c of cats) {
+      const id = lotCategoryId(pool[c.startIndex]);
+      for (let i = c.startIndex; i < c.startIndex + c.count; i++) {
+        expect(lotCategoryId(pool[i]), `${c.setCode} ${pool[i].name}`).toBe(id);
+      }
+    }
+    for (let i = 1; i < Math.min(25, catSeq.length); i++) {
+      const prevWindow = catSeq.slice(Math.max(0, i - CATEGORY_COOLDOWN), i);
+      expect(prevWindow.includes(catSeq[i]), `LOT ${i + 1} repeated too soon`).toBe(false);
     }
     expect(cats.reduce((sum, c) => sum + c.count, 0)).toBe(pool.length);
+  });
+
+  it('pauses on awaitingSpin after each 5-player lot, greys out last 4 categories, and spins a fresh random lot', () => {
+    const s = createAuction('csk', 42);
+    const firstLotLen = s.pool.length;
+    const firstCat = s.recentCategories![0];
+    expect(s.awaitingSpin).toBe(false);
+    expect(firstLotLen).toBeGreaterThanOrEqual(5);
+
+    // Settle every player in LOT 1
+    for (let i = 0; i < firstLotLen; i++) {
+      skipCurrentLot(s, makeRng(100 + i));
+      advanceLot(s, makeRng(200 + i));
+    }
+
+    expect(s.awaitingSpin).toBe(true);
+    expect(currentPlayer(s)).toBeUndefined();
+    const opts = wheelCategories(s);
+    const played = opts.find((o) => o.id === firstCat)!;
+    expect(played.disabled).toBe(true);
+    expect(played.cooldownLeft).toBe(CATEGORY_COOLDOWN);
+
+    // Clock stays paused while awaiting the spin wheel.
+    const fxBefore = s.fx.seq;
+    tick(s, 10, makeRng(300));
+    expect(s.awaitingSpin).toBe(true);
+    expect(s.fx.seq).toBe(fxBefore);
+
+    // Trying to force a locked category safely falls back to an eligible category.
+    const pickedCat = spinNextLot(s, makeRng(400), firstCat);
+    expect(pickedCat).not.toBeNull();
+    expect(pickedCat).not.toBe(firstCat);
+    expect(s.awaitingSpin).toBe(false);
+    expect(s.lotNumber).toBe(2);
+    expect(currentPlayer(s)?.setCode).toBe('LOT 2');
+
+    // Run 3 more lots and verify all 4 most recent categories are locked on the wheel.
+    for (let lot = 0; lot < 3; lot++) {
+      const len = s.pool.length - s.lotIndex;
+      for (let i = 0; i < len; i++) {
+        skipCurrentLot(s, makeRng(500 + lot * 10 + i));
+        advanceLot(s, makeRng(600 + lot * 10 + i));
+      }
+      if (lot < 2) spinNextLot(s, makeRng(700 + lot));
+    }
+    const optsAfter5 = wheelCategories(s);
+    const last4 = s.recentCategories!.slice(-CATEGORY_COOLDOWN);
+    for (const id of last4) {
+      const o = optsAfter5.find((x) => x.id === id)!;
+      expect(o.disabled, id).toBe(true);
+      expect(o.cooldownLeft, id).toBeGreaterThan(0);
+    }
   });
 
   it('randomises player order and final sales across seeds while keeping every team balanced and deterministic per seed', () => {

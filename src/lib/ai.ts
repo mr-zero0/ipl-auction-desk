@@ -86,7 +86,7 @@ function roleCeilingMultiplier(team: Franchise, player: Player): number {
 
   // Hard logical cap: no franchise buys a 4th wicketkeeper or hordes 7+ all-rounders.
   if (key === 'WK' && have >= MAX_KEEPERS) return 0;
-  if (key === 'AR' && have >= MAX_ALLROUNDERS && ovr < 85) return 0;
+  if (key === 'AR' && have >= MAX_ALLROUNDERS) return 0;
   // Don't spend big on extra specialist batters/bowlers once stocked.
   if (player.role === 'BOWL' && counts.BOWL >= MAX_SPECIALIST_BOWL && ovr < 84) return 0;
   if (key === 'BAT' && have >= MAX_SPECIALIST_BAT && ovr < 84) return 0;

@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import {
-  advanceLot, createAuction, simulateRemaining, skipCurrentLot, tick, userBid, type AuctionState,
+  advanceLot, createAuction, simulateRemaining, skipCurrentLot, spinNextLot, tick, userBid, type AuctionState,
 } from '@/lib/engine';
 import type { SeasonResult } from '@/lib/types';
 import { clearSavedSeason, hasSavedSeason, readSavedSeason } from './season';
@@ -31,6 +31,7 @@ interface GameState {
   pass: () => void;
   skipLot: () => void;
   nextLot: () => void;
+  spinCategory: (categoryId: string) => void;
   simulateRest: () => void;
   setSpeed: (speed: number) => void;
   toggleMuted: () => void;
@@ -139,6 +140,13 @@ export const useGame = create<GameState>()(
     nextLot: () => {
       set((s) => {
         if (s.auction && !s.auction.done) advanceLot(s.auction);
+      });
+      save(get().auction);
+    },
+
+    spinCategory: (categoryId) => {
+      set((s) => {
+        if (s.auction && !s.auction.done) spinNextLot(s.auction, Math.random, categoryId);
       });
       save(get().auction);
     },

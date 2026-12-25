@@ -6,7 +6,9 @@ import { Component, memo, useEffect, useMemo, useState, type ReactNode } from 'r
 import { FRANCHISE_BY_ID } from '@/data/franchises';
 import { assetUrl, findAsset, prefetchImage, useManifest } from '@/lib/assets';
 import { audio, isBigJump } from '@/lib/audio';
-import { BID_CLOCK_SECONDS, currentPlayer, lotCategories, userBidBlock, type AuctionState } from '@/lib/engine';
+import {
+  BID_CLOCK_SECONDS, currentPlayer, lotCategories, userBidBlock, wheelCategories, type AuctionState,
+} from '@/lib/engine';
 import {
   BLOCK_MESSAGE, currentReserve, formatCr, formatMoney, MAX_OVERSEAS, MAX_SQUAD, nextBidAmount, ROLE_MIN,
   roleCounts, STARTING_PURSE,
@@ -14,6 +16,7 @@ import {
 import { playerKey } from '@/lib/slug';
 import type { Franchise, Player } from '@/lib/types';
 import { useGame } from '@/store/game';
+import CategoryWheel from './CategoryWheel';
 import { TABLE_BY_TEAM } from './hall/layout';
 import type { HallBoard } from './Hall3D';
 import LiveXIPitch from './LiveXI';
@@ -1297,13 +1300,19 @@ function AuctionView() {
   const setSpeed = useGame((s) => s.setSpeed);
   const toggleMuted = useGame((s) => s.toggleMuted);
   const toggleVoice = useGame((s) => s.toggleVoice);
+  const spinCategory = useGame((s) => s.spinCategory);
   const simulateRest = useGame((s) => s.simulateRest);
 
   const userId = useGame((s) => s.auction!.userId);
   const franchises = useGame((s) => s.auction!.franchises);
   const pool = useGame((s) => s.auction!.pool);
   const lotIndex = useGame((s) => s.auction!.lotIndex);
-  const poolLen = pool.length;
+  const totalPoolSize = useGame((s) => s.auction!.totalPoolSize ?? s.auction!.pool.length);
+  const remainingLen = useGame((s) => s.auction!.remaining?.length ?? 0);
+  const lotNumber = useGame((s) => s.auction!.lotNumber ?? 1);
+  const awaitingSpin = useGame((s) => !!s.auction!.awaitingSpin);
+  const auctionSnap = useGame((s) => s.auction!);
+  const poolLen = totalPoolSize;
   const player = useGame((s) => (s.auction ? currentPlayer(s.auction) : null));
   const stage = useGame((s) => s.auction!.stage);
   const holderId = useGame((s) => s.auction!.holderId);
@@ -1325,7 +1334,11 @@ function AuctionView() {
   const [confirmSim, setConfirmSim] = useState(false);
   const [credits, setCredits] = useState(false);
   const [catBanner, setCatBanner] = useState<{ set: string; setCode: string; count: number; seq: number } | null>(null);
-  const paused = confirmSim || credits;
+  const paused = confirmSim || credits || awaitingSpin;
+  const wheelOpts = useMemo(
+    () => (awaitingSpin ? wheelCategories(auctionSnap) : []),
+    [awaitingSpin, auctionSnap],
+  );
 
   const toggleDrawer = useMemo(
     () => (kind: DrawerKind) => {
@@ -1368,12 +1381,12 @@ function AuctionView() {
   const unsoldIds = useMemo(() => new Set(unsold.map((u) => u.id)), [unsold]);
   const team = franchises.find((f) => f.id === userId);
   const soldTo = stage === 'sold' && holderId ? FRANCHISE_BY_ID[holderId] : null;
-  const boardStatus: HallBoard['status'] = stage === 'sold' ? 'SOLD' : stage === 'unsold' ? 'UNSOLD' : stage === 'intro' ? 'UP NEXT' : 'LIVE';
+  const boardStatus: HallBoard['status'] = stage === 'sold' ? 'SOLD' : stage === 'unsold' ? 'UNSOLD' : stage === 'intro' || awaitingSpin ? 'UP NEXT' : 'LIVE';
   const boardAmount = player ? formatMoney(currentBid ?? player.basePrice) : '';
   const boardHolder = holderId ? FRANCHISE_BY_ID[holderId].code : null;
   const pKey = player ? playerKey(player) : undefined;
-  const pSet = player ? (player.setCode ? `${player.setCode} · ${player.set}` : player.set) : 'Auction closed';
-  const pName = player?.name ?? 'Squads locked';
+  const pSet = player ? (player.setCode ? `${player.setCode} · ${player.set}` : player.set) : awaitingSpin ? `LOT ${lotNumber + 1}` : 'Auction closed';
+  const pName = player?.name ?? (awaitingSpin ? 'Spin Category Wheel' : 'Squads locked');
   const pRole = player?.role;
   const pCountry = player?.country;
   const pBat = player?.bat;
@@ -1619,7 +1632,7 @@ function AuctionView() {
 
         {/* Layer 1.5: Translucent left & right floating displays around the unobstructed FPP center stage */}
         <AnimatePresence>
-          {showWings && !done && (
+          {showWings && !done && !awaitingSpin && (
             <LeftWing
               key="left-wing"
               franchises={franchises}
@@ -1632,13 +1645,31 @@ function AuctionView() {
               onOpenDrawer={toggleDrawer}
             />
           )}
-          {showWings && !done && (
+          {showWings && !done && !awaitingSpin && (
             <RightWing
               key="right-wing"
               team={team}
               bids={bids}
               sales={sales}
               onOpenDrawer={toggleDrawer}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Interactive Category Spin Wheel after every 5-player lot completes */}
+        <AnimatePresence>
+          {awaitingSpin && !done && (
+            <CategoryWheel
+              key={`wheel-lot-${lotNumber + 1}`}
+              options={wheelOpts}
+              nextLotNumber={lotNumber + 1}
+              remainingPlayers={remainingLen}
+              totalPlayers={totalPoolSize}
+              onConfirmCategory={(catId) => spinCategory(catId)}
+              onSimulateRest={() => {
+                setConfirmSim(false);
+                simulateRest();
+              }}
             />
           )}
         </AnimatePresence>
