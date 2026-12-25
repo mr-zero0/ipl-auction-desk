@@ -19,6 +19,7 @@ import type { HallBoard } from './Hall3D';
 import LiveXIPitch from './LiveXI';
 import PlayerPhoto, { usePlayerPhoto } from './media/PlayerPhoto';
 import { iplSides, playerBio, statCells } from './media/player-facts';
+import { ClickSpark, DecryptedText, ShinyText, StarBorder } from './motion/ReactBits';
 import { initials, roleText, SquadList, TeamChip, textOn } from './ui';
 
 const Hall3D = dynamic(() => import('./Hall3D'), {
@@ -505,7 +506,9 @@ export const PlayerCard = memo(function PlayerCard({ player, compact = false }: 
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h2 className="display truncate text-base font-bold uppercase leading-none tracking-wide sm:text-2xl">{player.name}</h2>
+            <h2 className="display truncate text-base font-bold uppercase leading-none tracking-wide sm:text-2xl">
+              <DecryptedText text={player.name} triggerKey={player.id} />
+            </h2>
             {player.setCode && <span className="display hidden shrink-0 rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold sm:inline">{player.setCode}</span>}
           </div>
           <p className="mt-0.5 truncate text-[11px] text-muted sm:mt-1 sm:text-xs">
@@ -653,14 +656,16 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         aria-label="Lot settled"
       >
         <p className="mb-1.5 truncate text-center text-[11px] text-muted" aria-live="polite">{hint}</p>
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={nextLot}
-          className="cta-shimmer display flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold uppercase tracking-wider text-ink transition hover:brightness-110 sm:text-xl"
-        >
-          Next lot <span aria-hidden>→</span>
-          <kbd className="kbd ml-1 hidden !border-ink/30 !bg-ink/15 !text-ink lg:inline-flex">N</kbd>
-        </motion.button>
+        <ClickSpark color="#e8b84b" sparkCount={10}>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={nextLot}
+            className="cta-shimmer display flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold uppercase tracking-wider text-ink transition hover:brightness-110 sm:text-xl"
+          >
+            Next lot <span aria-hidden>→</span>
+            <kbd className="kbd ml-1 hidden !border-ink/30 !bg-ink/15 !text-ink lg:inline-flex">N</kbd>
+          </motion.button>
+        </ClickSpark>
       </motion.section>
     );
   }
@@ -704,18 +709,20 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
           <kbd className="kbd hidden !border-gold/40 !bg-gold/15 !text-gold lg:inline-flex">S</kbd>
         </button>
       </div>
-      <motion.button
-        whileTap={{ scale: 0.96, y: 2 }}
-        transition={PADDLE_SPRING}
-        disabled={!open || block1 !== null}
-        onClick={() => bid(1)}
-        title={hint}
-        className={`display mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-base font-bold uppercase tracking-wider transition hover:brightness-110 disabled:opacity-40 sm:min-h-10 sm:text-lg ${open && block1 === null ? 'cta-shimmer' : ''}`}
-        style={{ background: `linear-gradient(140deg, ${team.primaryColor}, ${team.secondaryColor})`, color: textOn(team.primaryColor), boxShadow: `0 10px 28px -10px ${team.primaryColor}` }}
-      >
-        {holding ? 'Bid is with you' : <>Raise paddle <span className="num">{formatMoney(amount(1))}</span></>}
-        {!holding && <kbd className="kbd hidden !border-black/25 !bg-black/20 !text-current lg:inline-flex">Space</kbd>}
-      </motion.button>
+      <ClickSpark color={team.primaryColor} sparkCount={10} className="mt-1">
+        <motion.button
+          whileTap={{ scale: 0.96, y: 2 }}
+          transition={PADDLE_SPRING}
+          disabled={!open || block1 !== null}
+          onClick={() => bid(1)}
+          title={hint}
+          className={`display flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-base font-bold uppercase tracking-wider transition hover:brightness-110 disabled:opacity-40 sm:min-h-10 sm:text-lg ${open && block1 === null ? 'cta-shimmer' : ''}`}
+          style={{ background: `linear-gradient(140deg, ${team.primaryColor}, ${team.secondaryColor})`, color: textOn(team.primaryColor), boxShadow: `0 10px 28px -10px ${team.primaryColor}` }}
+        >
+          {holding ? 'Bid is with you' : <>Raise paddle <span className="num">{formatMoney(amount(1))}</span></>}
+          {!holding && <kbd className="kbd hidden !border-black/25 !bg-black/20 !text-current lg:inline-flex">Space</kbd>}
+        </motion.button>
+      </ClickSpark>
     </section>
   );
 }
@@ -1647,12 +1654,16 @@ function AuctionView() {
               transition={{ duration: 0.28 }}
               className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] z-20 max-w-[calc(100vw-1rem)] -translate-x-1/2 sm:top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)]"
             >
-              <div className="flex max-w-full items-center gap-1.5 rounded-full border border-gold/55 bg-[#070d1b]/88 px-3 py-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,.9)] backdrop-blur-md sm:gap-2 sm:px-4">
-                <span className="display hidden text-[10px] font-bold uppercase tracking-[0.22em] text-muted sm:inline">Category Lot</span>
-                {catBanner.setCode && <span className="display shrink-0 rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold text-ink">{catBanner.setCode}</span>}
-                <span className="display truncate text-xs font-bold uppercase tracking-wider text-gold sm:text-sm">{catBanner.set}</span>
-                <span className="num shrink-0 whitespace-nowrap text-[10px] text-muted sm:text-[11px]">· {catBanner.count}</span>
-              </div>
+              <StarBorder color="#e8b84b" secondaryColor="#fff6d6" radius="9999px" speed="4.5s">
+                <div className="flex max-w-full items-center gap-1.5 rounded-full bg-[#070d1b]/92 px-3 py-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,.9)] backdrop-blur-md sm:gap-2 sm:px-4">
+                  <span className="display hidden text-[10px] font-bold uppercase tracking-[0.22em] text-muted sm:inline">Category Lot</span>
+                  {catBanner.setCode && <span className="display shrink-0 rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold text-ink">{catBanner.setCode}</span>}
+                  <span className="display truncate text-xs font-bold uppercase tracking-wider text-gold sm:text-sm">
+                    <ShinyText text={catBanner.set} speed="3.6s" />
+                  </span>
+                  <span className="num shrink-0 whitespace-nowrap text-[10px] text-muted sm:text-[11px]">· {catBanner.count}</span>
+                </div>
+              </StarBorder>
             </motion.div>
           )}
         </AnimatePresence>

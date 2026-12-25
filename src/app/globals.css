@@ -213,6 +213,31 @@ body {
   to { transform: rotate(360deg); }
 }
 
+@keyframes rbSparkOut {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--rb-angle, 0deg)) translateX(2px) scaleX(0.5);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--rb-angle, 0deg)) translateX(36px) scaleX(0.15);
+  }
+}
+
+@keyframes rbShinySweep {
+  0% { background-position: 180% 50%; }
+  100% { background-position: -60% 50%; }
+}
+
+@keyframes rbGlareSweep {
+  0% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+
 @layer components {
   .kbd {
     display: inline-flex;
@@ -297,6 +322,45 @@ body {
   .hero-orbit {
     animation: orbitSpin 42s linear infinite;
   }
+
+  .rb-spark {
+    animation: rbSparkOut 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .rb-star-spin {
+    animation: orbitSpin var(--rb-speed, 4.5s) linear infinite;
+  }
+
+  .rb-shiny-text {
+    background-image: linear-gradient(120deg, rgba(234, 240, 255, 0.72) 34%, #ffffff 48%, #f8d87b 52%, rgba(234, 240, 255, 0.72) 66%);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rbShinySweep var(--rb-shiny-speed, 4.8s) linear infinite;
+  }
+
+  .rb-glare {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rb-glare::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    transform: translateX(-160%) skewX(-24deg);
+  }
+
+  @media (hover: hover) {
+    .rb-glare:hover::before {
+      animation: rbGlareSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+  }
 }
 
 .mask-fade-r {
@@ -340,7 +404,11 @@ body {
   .hero-beam-a,
   .hero-beam-b,
   .hero-spark,
-  .hero-orbit {
+  .hero-orbit,
+  .rb-spark,
+  .rb-star-spin,
+  .rb-shiny-text,
+  .rb-glare:hover::before {
     animation: none;
   }
 }

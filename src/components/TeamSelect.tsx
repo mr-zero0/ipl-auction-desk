@@ -10,6 +10,7 @@ import { assetFile, useManifest } from '@/lib/assets';
 import { audio } from '@/lib/audio';
 import { hasSavedAuction, useGame } from '@/store/game';
 import { VenuePhoto } from './media/PlayerPhoto';
+import { BlurText, ClickSpark, Magnet, ShinyText, StarBorder } from './motion/ReactBits';
 import { TeamChip, textOn } from './ui';
 
 const Credits = dynamic(() => import('./Credits'), {
@@ -136,7 +137,7 @@ function FranchiseCard({
             ? `0 0 0 1.5px ${f.primaryColor}, 0 22px 54px -16px ${f.primaryColor}`
             : undefined,
         }}
-        className={`group liquid-glass relative block w-full overflow-hidden rounded-[22px] p-3 text-left transition-colors sm:rounded-[24px] sm:p-4 ${active ? '' : 'hover:border-white/32'}`}
+        className={`group liquid-glass rb-glare relative block w-full overflow-hidden rounded-[22px] p-3 text-left transition-colors sm:rounded-[24px] sm:p-4 ${active ? '' : 'hover:border-white/32'}`}
       >
         {/* Real home ground photograph tinted in team colours */}
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -337,14 +338,16 @@ export default function TeamSelect() {
                 ) : (
                   <span className="h-2 w-2 rounded-full bg-gold urgent" aria-hidden />
                 )}
-                <span className="display text-xs font-semibold uppercase tracking-[0.22em] text-gold">Season 2026 · Live Sim</span>
+                <span className="display text-xs font-semibold uppercase tracking-[0.22em] text-gold">
+                  <ShinyText text="Season 2026 · Live Sim" speed="5.2s" />
+                </span>
               </div>
             </motion.div>
 
             <motion.h1 variants={HERO_ITEM} className="display mt-6 text-[clamp(2.55rem,11.5vw,5.25rem)] font-bold leading-[0.9] tracking-tight sm:mt-7">
-              Ten tables.
+              <BlurText text="Ten tables." delay={0.08} />
               <br />
-              <span className="gold-liquid-text">₹120 crore each.</span>
+              <BlurText text="₹120 crore each." delay={0.22} highlight />
             </motion.h1>
 
             <motion.p variants={HERO_ITEM} className="mt-4 max-w-2xl text-sm leading-relaxed text-text/80 sm:text-base">
@@ -421,7 +424,9 @@ export default function TeamSelect() {
 
           <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {FRANCHISES.map((f, i) => (
-              <FranchiseCard key={f.id} f={f} index={i} active={picked === f.id} onSelect={() => setPicked(f.id)} />
+              <ClickSpark key={f.id} color={f.primaryColor} sparkCount={8}>
+                <FranchiseCard f={f} index={i} active={picked === f.id} onSelect={() => setPicked(f.id)} />
+              </ClickSpark>
             ))}
           </div>
 
@@ -447,55 +452,71 @@ export default function TeamSelect() {
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28, delay: 0.25 }}
-            className="liquid-glass pointer-events-auto flex w-full max-w-4xl items-center gap-3 rounded-full px-3 py-2 sm:px-4 sm:py-2.5"
-            style={{
-              borderColor: chosen ? `${chosen.primaryColor}88` : undefined,
-              boxShadow: chosen
-                ? `inset 0 1px 1px rgba(255,255,255,.35), 0 22px 54px -18px ${chosen.primaryColor}`
-                : undefined,
-            }}
+            className="pointer-events-auto w-full max-w-4xl"
           >
-            <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
-              {chosen && <TeamChip id={chosen.id} size="md" decorative />}
-              <p className="truncate text-sm text-muted" aria-live="polite">
-                {chosen
-                  ? <>Ready to lead <strong className="text-text">{chosen.name}</strong> · {chosen.venueName}</>
-                  : 'Select a franchise above to take your seat in the 3D auction hall.'}
-              </p>
-            </div>
-            <motion.button
-              whileHover={chosen ? { scale: 1.03 } : undefined}
-              whileTap={chosen ? { scale: 0.96 } : undefined}
-              disabled={!chosen}
-              onClick={() => {
-                if (!chosen) return;
-                audio.unlock();
-                start(chosen.id);
-              }}
-              className={`display flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-lg font-bold uppercase tracking-wider transition disabled:opacity-45 sm:w-auto sm:text-xl ${chosen ? 'cta-shimmer' : ''}`}
-              style={chosen
-                ? {
-                    background: `linear-gradient(135deg, ${chosen.primaryColor}, ${chosen.secondaryColor})`,
-                    color: textOn(chosen.primaryColor),
-                    boxShadow: `0 12px 30px -10px ${chosen.primaryColor}`,
-                  }
-                : { background: '#e8b84b', color: '#060a13' }}
+            <StarBorder
+              active={!!chosen}
+              color={accent}
+              secondaryColor={secondary}
+              radius="9999px"
+              speed="4.2s"
             >
-              {chosen ? (
-                <>
-                  <span>Enter the hall as {chosen.code}</span>
-                  <motion.span
-                    aria-hidden
-                    animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                  >
-                    →
-                  </motion.span>
-                </>
-              ) : (
-                'Pick a franchise'
-              )}
-            </motion.button>
+              <div
+                className="liquid-glass flex w-full items-center gap-3 rounded-full px-3 py-2 sm:px-4 sm:py-2.5"
+                style={{
+                  borderColor: chosen ? `${chosen.primaryColor}66` : undefined,
+                  boxShadow: chosen
+                    ? `inset 0 1px 1px rgba(255,255,255,.35), 0 22px 54px -18px ${chosen.primaryColor}`
+                    : undefined,
+                }}
+              >
+                <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
+                  {chosen && <TeamChip id={chosen.id} size="md" decorative />}
+                  <p className="truncate text-sm text-muted" aria-live="polite">
+                    {chosen
+                      ? <>Ready to lead <strong className="text-text">{chosen.name}</strong> · {chosen.venueName}</>
+                      : 'Select a franchise above to take your seat in the 3D auction hall.'}
+                  </p>
+                </div>
+                <Magnet strength={0.18} className="w-full sm:w-auto">
+                  <ClickSpark color={accent} sparkCount={10} className="w-full sm:w-auto">
+                    <motion.button
+                      whileHover={chosen ? { scale: 1.03 } : undefined}
+                      whileTap={chosen ? { scale: 0.96 } : undefined}
+                      disabled={!chosen}
+                      onClick={() => {
+                        if (!chosen) return;
+                        audio.unlock();
+                        start(chosen.id);
+                      }}
+                      className={`display flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-lg font-bold uppercase tracking-wider transition disabled:opacity-45 sm:w-auto sm:text-xl ${chosen ? 'cta-shimmer' : ''}`}
+                      style={chosen
+                        ? {
+                            background: `linear-gradient(135deg, ${chosen.primaryColor}, ${chosen.secondaryColor})`,
+                            color: textOn(chosen.primaryColor),
+                            boxShadow: `0 12px 30px -10px ${chosen.primaryColor}`,
+                          }
+                        : { background: '#e8b84b', color: '#060a13' }}
+                    >
+                      {chosen ? (
+                        <>
+                          <span>Enter the hall as {chosen.code}</span>
+                          <motion.span
+                            aria-hidden
+                            animate={{ x: [0, 4, 0] }}
+                            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                          >
+                            →
+                          </motion.span>
+                        </>
+                      ) : (
+                        'Pick a franchise'
+                      )}
+                    </motion.button>
+                  </ClickSpark>
+                </Magnet>
+              </div>
+            </StarBorder>
           </motion.div>
         </div>
 
