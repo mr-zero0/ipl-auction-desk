@@ -52,7 +52,7 @@ function seatsFor(tier: Quality): Seat[] {
     t.seats
       // The medium tier animates three people a table.
       .filter((_, i) => tier === 'high' || i < 3)
-      .map((s, i) => ({ x: s.x, z: s.z, yaw: t.angle + Math.PI, team: t.team.id, table: t.index, lead: s.lead, seed: t.index * 16 + i })),
+      .map((s, i) => ({ x: s.x, z: s.z, yaw: s.heading + Math.PI, team: t.team.id, table: t.index, lead: s.lead, seed: t.index * 16 + i })),
   );
 }
 
@@ -86,10 +86,12 @@ function useEvents(holderId: string | null, strikeSeq: number) {
 
 const PADDLE_REST = TABLES.map((t) => {
   const lead = t.seats.find((s) => s.lead) ?? t.seats[0];
-  const [x, z] = tableToWorld(t, lead.lx + 0.27, 0.08);
+  const a = lead.arcAngle + 0.24;
+  const rad = TABLE.radius - 0.34;
+  const [x, z] = tableToWorld(t, Math.sin(a) * rad, Math.cos(a) * rad);
   return {
     pos: new Vector3(x, TABLE.height + 0.016, z),
-    quat: new Quaternion().setFromEuler(new Euler(-Math.PI / 2, t.angle + 0.45, 0, 'YXZ')),
+    quat: new Quaternion().setFromEuler(new Euler(-Math.PI / 2, lead.heading + 0.45, 0, 'YXZ')),
   };
 });
 
@@ -331,7 +333,9 @@ function seatedChoice(clips: Prepared[], seat: Seat): Prepared {
   return pool[pool.length - 1];
 }
 
-function makeActor(gltf: GLTF, x: number, y: number, z: number, yaw: number, seat: Seat | null, seed: number): Actor {
+const SUIT_VARIANTS = ['#d8dde6', '#c5d0e4', '#dbd2cc', '#c9d4d0', '#d6cad6', '#e4dfd9', '#b8c4d8', '#cfd2d8'];
+
+function makeActor(gltf: GLTF, x: number, y: number, z: number, yaw: number, seat: Seat | null, seed: number, variant = 0): Actor {
   const root = cloneSkinned(gltf.scene);
   root.position.set(x, y, z);
   root.rotation.set(0, yaw, 0);
@@ -340,6 +344,21 @@ function makeActor(gltf: GLTF, x: number, y: number, z: number, yaw: number, sea
     if (!(node instanceof SkinnedMesh)) return;
     node.castShadow = true;
     node.receiveShadow = true;
+    // Clone body/suit material only for secondary repeats so every delegate reads distinctly without tinting faces.
+    if (variant > 0 && /body|cloth|suit|outfit/i.test(node.name)) {
+      const tint = new Color(SUIT_VARIANTS[variant % SUIT_VARIANTS.length]);
+      if (Array.isArray(node.material)) {
+        node.material = node.material.map((m) => {
+          const clone = m.clone();
+          if ('color' in clone && clone.color instanceof Color) clone.color.multiply(tint);
+          return clone;
+        });
+      } else if (node.material) {
+        const clone = node.material.clone();
+        if ('color' in clone && clone.color instanceof Color) clone.color.multiply(tint);
+        node.material = clone;
+      }
+    }
     // The bind-pose bounds know nothing of the seated pose: cull against a sphere around the person instead.
     node.boundingSphere = new Sphere(node.worldToLocal(new Vector3(x, y + 0.9, z)), 1.35);
   });
@@ -402,7 +421,9 @@ function buildCast(avatars: GLTF[], clips: Prepared[], seats: Seat[], rig: RigIn
   const lift = seatLift(rig);
 
   const seated = seats.map((seat, i) => {
-    const actor = makeActor(avatars[order[i % order.length]], seat.x, lift, seat.z, seat.yaw, seat, seat.seed);
+    const avatarIdx = order[i % order.length];
+    const variant = Math.floor(i / order.length);
+    const actor = makeActor(avatars[avatarIdx], seat.x, lift, seat.z, seat.yaw, seat, seat.seed, variant);
     const chosen = seatedChoice(seatedClips, seat);
     const rate = 0.9 + hash01(seat.seed * 5 + 2) * 0.2;
     startLoop(actor, chosen.lower, seat.seed * 11 + 7, rate);

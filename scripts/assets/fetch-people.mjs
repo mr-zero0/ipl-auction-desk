@@ -28,13 +28,18 @@ const SELECTED_IDS = [
   'business-male-03',
   'business-male-04',
   'business-male-05',
+  'business-male-06',
+  'business-male-07',
   'business-female-01',
   'business-female-02',
   'business-female-03',
   'business-female-04',
   'male-adult-03',
-  'male-adult-15',
+  'male-adult-07',
+  'male-adult-08',
+  'male-adult-14',
   'female-adult-05',
+  'female-adult-15',
 ];
 
 const ANIMS_DIR = path.join(CACHE, CLASS, 'dl', 'anims');
@@ -86,7 +91,7 @@ async function ensureMotionGlb(take) {
 
 async function main() {
   const maxArg = process.argv.indexOf('--max');
-  const limit = maxArg >= 0 ? Number(process.argv[maxArg + 1]) || 12 : 12;
+  const limit = maxArg >= 0 ? Number(process.argv[maxArg + 1]) || SELECTED_IDS.length : SELECTED_IDS.length;
   const avatars = SELECTED_IDS.slice(0, limit).map((id) => AVATARS.find((a) => a.id === id)).filter(Boolean);
 
   const outRoot = await publicDir(CLASS);
@@ -247,7 +252,7 @@ async function main() {
     blocked,
     notes: [
       'Avatars and motion capture are Microsoft Rocketbox (MIT licence).',
-      '12 business/adult avatars include male-adult-15 (white kurta pyjama).',
+      `${avatars.length} formal/business avatars shipped (no casual/traditional repeats).`,
     ],
   });
   console.log(`people: ${items.length} items shipped (${mb(await items.reduce(async (acc, i) => (await acc) + (await fileBytes(path.join(outRoot, Object.values(i.files)[0].replace(/^people\//, '')))), Promise.resolve(0)))})`);

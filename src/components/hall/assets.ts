@@ -218,12 +218,11 @@ export function useHdr(url: string): DataTexture {
   return texture;
 }
 
-/** Each distinct avatar costs tens of megabytes of textures: a tier only loads as many as it can afford. */
+/** Load all distinct formal avatars available for the tier so tables have zero repetitive faces. */
 export function pickAvatars(assets: HallAssets, tier: Quality): AvatarAsset[] {
-  const limit = tier === 'high' ? 12 : 6;
+  const limit = tier === 'high' ? 17 : 12;
   const all = assets.avatars;
   if (all.length <= limit) return all;
-  // Evenly spaced through the list, which is ordered by type: keeps the mix of people.
   return Array.from({ length: limit }, (_, i) => all[Math.floor((i * all.length) / limit)]);
 }
 

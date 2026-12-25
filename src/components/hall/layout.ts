@@ -26,21 +26,23 @@ export const TRUSS = { y: 6.3, z: -1.9, width: 17.6, towerX: 8.6 };
 /** Carpet radius: beyond it the photographed floor of the backdrop takes over. */
 export const FLOOR_RADIUS = 26;
 
-export const TABLE = { width: 2.6, depth: 0.95, height: 0.74 };
-/** Distance from the table centre to the hip line of a seated delegate. */
-export const SEAT_BACK = TABLE.depth / 2 + 0.3;
+export const TABLE = { width: 2.24, depth: 2.24, radius: 1.12, height: 0.74 };
+/** Radial distance from the round table centre to the hip line of a seated delegate. */
+export const SEAT_BACK = TABLE.radius + 0.34;
 
 const ARC_CENTRE_Z = STAGE_CENTRE_Z;
 const ROWS = [
-  { radius: 9.6, pitch: 0.345 },
-  { radius: 13.0, pitch: 0.262 },
+  { radius: 10.2, pitch: 0.43 },
+  { radius: 14.5, pitch: 0.32 },
 ];
 
 export interface SeatSpot {
   /** Position in the table's own frame: x along the table, z behind it (away from the stage). */
   lx: number;
   lz: number;
-  /** World position and heading. */
+  /** Angular offset (radians) around the rear semicircle of the round table (0 = straight behind, facing stage). */
+  arcAngle: number;
+  /** World position and heading (in world table orientation, turned slightly inward while facing the main screen). */
   x: number;
   z: number;
   heading: number;
@@ -76,13 +78,16 @@ function buildTables(): TableSpot[] {
     const angle = (inRow - (count - 1) / 2) * pitch;
     const x = Math.sin(angle) * radius;
     const z = ARC_CENTRE_Z + Math.cos(angle) * radius;
-    // Alternate delegations of four and three so that the room does not look stamped out.
+    // Round IPL banquet tables: 3 or 4 delegates curved around the rear arc, all facing the main stage & LED wall.
     const people = index % 2 === 0 ? 4 : 3;
-    const gap = people === 4 ? 0.62 : 0.74;
-    const seats: SeatSpot[] = Array.from({ length: people }, (_, i) => {
-      const lx = (i - (people - 1) / 2) * gap;
-      const [sx, sz] = tableToWorld({ x, z, angle }, lx, SEAT_BACK);
-      return { lx, lz: SEAT_BACK, x: sx, z: sz, heading: angle, lead: i === Math.floor((people - 1) / 2) };
+    const arcAngles = people === 4 ? [-1.05, -0.35, 0.35, 1.05] : [-0.82, 0, 0.82];
+    const seats: SeatSpot[] = arcAngles.map((arcAngle, i) => {
+      const lx = Math.sin(arcAngle) * SEAT_BACK;
+      const lz = Math.cos(arcAngle) * SEAT_BACK;
+      const [sx, sz] = tableToWorld({ x, z, angle }, lx, lz);
+      // Slight inward curve toward the table while keeping every delegate looking toward the main screen.
+      const heading = angle + arcAngle * 0.26;
+      return { lx, lz, arcAngle, x: sx, z: sz, heading, lead: i === (people === 4 ? 1 : 1) };
     });
     return { team, index, row, angle, x, z, seats };
   });

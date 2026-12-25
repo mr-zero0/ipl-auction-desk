@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry, CanvasTexture, Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
-  PlaneGeometry, SRGBColorSpace, type BufferGeometry, type Material,
+  PlaneGeometry, SRGBColorSpace, TorusGeometry, type BufferGeometry, type Material,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { AssetManifest } from '@/lib/assets';
@@ -11,7 +11,7 @@ import { tileMaps, type HallAssets } from './assets';
 import { useTableBoards } from './board';
 import { clothColor, hash01, TABLE, TABLES, tableToWorld } from './layout';
 import { InstancedProp, placeAt } from './props';
-import { buildClothGeometry, usePbr } from './surfaces';
+import { usePbr } from './surfaces';
 
 /** The ten delegation tables: cloth in the franchise colour, printed board, chairs, laptops, bottles, papers. */
 
@@ -36,52 +36,71 @@ function disposeInstanced(mesh: InstancedMesh) {
 function Cloths({ assets }: { assets: HallAssets }) {
   const set = assets.textures.tablecloth;
   const maps = usePbr(set);
-  const mesh = useMemo(() => {
-    const tile = set?.tileMeters ?? 0.5;
-    const geometry = buildClothGeometry(TABLE.width, TABLE.depth, TABLE.height, tile);
-    const tiled = tileMaps(maps, 1, 1, 1, 4);
-    // Cloth: no specular highlight to speak of, a soft sheen at grazing angles.
+  const { mesh, rim } = useMemo(() => {
+    const geometry = new CylinderGeometry(TABLE.radius, TABLE.radius + 0.085, TABLE.height, 48, 1, false);
+    geometry.translate(0, TABLE.height / 2, 0);
+    const tiled = tileMaps(maps, set?.tileMeters ?? 0.5, 6, 1.5, 4);
+    // Draped round franchise banquet tablecloth with subtle grazing sheen.
     const material = new MeshPhysicalMaterial({
       color: '#ffffff',
       normalMap: tiled.normalMap,
       roughnessMap: tiled.roughnessMap,
       roughness: tiled.roughnessMap ? 1 : 0.9,
       metalness: 0,
-      sheen: 0.55,
-      sheenRoughness: 0.6,
+      sheen: 0.6,
+      sheenRoughness: 0.58,
       sheenColor: new Color('#ffffff'),
-      envMapIntensity: 0.8,
+      envMapIntensity: 0.85,
     });
     material.normalScale.set(0.7, 0.7);
     const inst = instanced(geometry, material, TABLES.map((t) => placeAt(t.x, 0, t.z, t.angle)));
     const color = new Color();
     TABLES.forEach((t, i) => inst.setColorAt(i, color.set(clothColor(t.team.primaryColor))));
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-    return inst;
+
+    // Gold piped trim around the edge of every round table top.
+    const rimGeo = new TorusGeometry(TABLE.radius + 0.005, 0.014, 10, 48);
+    rimGeo.rotateX(Math.PI / 2);
+    rimGeo.translate(0, TABLE.height - 0.005, 0);
+    const rimMat = new MeshStandardMaterial({ color: '#d4af37', metalness: 0.85, roughness: 0.28 });
+    const rimInst = instanced(rimGeo, rimMat, TABLES.map((t) => placeAt(t.x, 0, t.z, t.angle)), false);
+
+    return { mesh: inst, rim: rimInst };
   }, [maps, set]);
-  useEffect(() => () => disposeInstanced(mesh), [mesh]);
-  return <primitive object={mesh} />;
+  useEffect(
+    () => () => {
+      disposeInstanced(mesh);
+      disposeInstanced(rim);
+    },
+    [mesh, rim],
+  );
+  return (
+    <>
+      <primitive object={mesh} />
+      <primitive object={rim} />
+    </>
+  );
 }
 
 function Boards({ manifest, userId }: { manifest: AssetManifest | null; userId: string }) {
   const textures = useTableBoards(manifest, TEAMS, userId);
+  const arc = 1.72;
+  const thetaStart = Math.PI - arc / 2;
+  const boardR = TABLE.radius + 0.068;
   return (
     <>
       {TABLES.map((t) => (
         <group key={t.team.id} position={[t.x, 0, t.z]} rotation={[0, t.angle, 0]}>
-          <mesh position={[0, 0.4, -(TABLE.depth / 2 + 0.085)]} rotation={[0.035, Math.PI, 0]} castShadow receiveShadow>
-            <boxGeometry args={[1.72, 0.54, 0.008]} />
-            <meshStandardMaterial color="#e9e9e6" roughness={0.6} metalness={0} />
-          </mesh>
-          <mesh position={[0, 0.4, -(TABLE.depth / 2 + 0.0905)]} rotation={[0.035, Math.PI, 0]}>
-            <planeGeometry args={[1.72, 0.54]} />
-            <meshStandardMaterial map={textures[t.team.id]} roughness={0.55} metalness={0} envMapIntensity={0.6} />
+          {/* Curved stage-facing franchise banner wrapping smoothly around the round table skirt */}
+          <mesh position={[0, 0.39, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[boardR, boardR + 0.03, 0.48, 36, 1, true, thetaStart, arc]} />
+            <meshStandardMaterial map={textures[t.team.id]} roughness={0.5} metalness={0} envMapIntensity={0.65} />
           </mesh>
           {t.team.id === userId && (
-            // The user's own table: a thin warm light line on the carpet under the board.
-            <mesh position={[0, 0.02, -(TABLE.depth / 2 + 0.16)]}>
-              <boxGeometry args={[1.72, 0.018, 0.03]} />
-              <meshBasicMaterial color={[2.4, 1.85, 0.75]} />
+            // Warm glowing ring arc on the floor highlighting the user's round table.
+            <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[TABLE.radius + 0.14, TABLE.radius + 0.19, 48]} />
+              <meshBasicMaterial color={[2.2, 1.7, 0.65]} />
             </mesh>
           )}
         </group>
@@ -90,11 +109,14 @@ function Boards({ manifest, userId }: { manifest: AssetManifest | null; userId: 
   );
 }
 
-/** Seat placements: where each chair stands and which way it faces. */
+/** Seat placements: chairs arranged around each round table, facing inward & toward the main screen. */
 const SEAT_PLACEMENTS: Matrix4[] = TABLES.flatMap((t) =>
   t.seats.map((s) => {
-    const [x, z] = tableToWorld(t, s.lx, s.lz + 0.06);
-    return placeAt(x, 0, z, t.angle);
+    const r = Math.hypot(s.lx, s.lz) + 0.06;
+    const lx = Math.sin(s.arcAngle) * r;
+    const lz = Math.cos(s.arcAngle) * r;
+    const [x, z] = tableToWorld(t, lx, lz);
+    return placeAt(x, 0, z, s.heading);
   }),
 );
 
@@ -131,21 +153,22 @@ function Chairs({ assets }: { assets: HallAssets }) {
   );
 }
 
-/** Things on the table tops, in the table frame: x along the table, z towards the delegates. */
+/** Things placed radially on the round table tops directly in front of each seated delegate. */
 function tabletop(kind: 'laptop' | 'bottle' | 'paper'): Matrix4[] {
   const out: Matrix4[] = [];
   TABLES.forEach((t) => {
     t.seats.forEach((s, i) => {
       const seed = t.index * 16 + i;
       const r = (n: number) => hash01(seed * 7 + n);
-      const put = (lx: number, lz: number, turn: number) => {
-        const [x, z] = tableToWorld(t, lx, lz);
-        out.push(placeAt(x, TABLE.height + 0.004, z, t.angle + turn));
+      const put = (rad: number, arcShift: number, turn: number) => {
+        const a = s.arcAngle + arcShift;
+        const [x, z] = tableToWorld(t, Math.sin(a) * rad, Math.cos(a) * rad);
+        out.push(placeAt(x, TABLE.height + 0.004, z, s.heading + turn));
       };
       const hasLaptop = i % 2 === (t.index % 2 === 0 ? 0 : 1) || s.lead;
-      if (kind === 'laptop' && hasLaptop && !s.lead) put(s.lx + (r(1) - 0.5) * 0.06, 0.06 + r(2) * 0.05, (r(3) - 0.5) * 0.25);
-      if (kind === 'bottle') put(s.lx + 0.24 + (r(4) - 0.5) * 0.05, -0.2 + (r(5) - 0.5) * 0.14, r(6) * 6);
-      if (kind === 'paper' && (!hasLaptop || s.lead)) put(s.lx - 0.02 + (r(7) - 0.5) * 0.08, 0.1 + r(8) * 0.06, (r(9) - 0.5) * 0.5);
+      if (kind === 'laptop' && hasLaptop && !s.lead) put(TABLE.radius - 0.34, (r(1) - 0.5) * 0.05, (r(3) - 0.5) * 0.2);
+      if (kind === 'bottle') put(TABLE.radius - 0.56, 0.16 + (r(4) - 0.5) * 0.05, r(6) * 6);
+      if (kind === 'paper' && (!hasLaptop || s.lead)) put(TABLE.radius - 0.34, (r(7) - 0.5) * 0.06, (r(9) - 0.5) * 0.4);
     });
   });
   return out;

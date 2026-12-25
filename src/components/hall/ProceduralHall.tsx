@@ -206,25 +206,26 @@ function Delegation({ f, angle, x, z, raised, isUser, label, index }: {
 
   return (
     <group position={[x, 0, z]} rotation={[0, angle, 0]}>
+      {/* Round banquet table skirt & glossy top */}
       <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.5, 0.72, 0.68]} />
-        <meshStandardMaterial color="#0f1626" roughness={0.9} />
+        <cylinderGeometry args={[0.92, 0.98, 0.72, 36]} />
+        <meshStandardMaterial color={f.primaryColor} roughness={0.82} />
       </mesh>
-      <RoundedBox args={[1.6, 0.06, 0.8]} radius={0.02} position={[0, 0.75, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#171d2b" roughness={0.25} metalness={0.4} />
-      </RoundedBox>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[0, 0.4, side * 0.345]} rotation={[0, side === 1 ? 0 : Math.PI, 0]}>
-          <planeGeometry args={[1.36, 0.34]} />
-          <meshBasicMaterial map={label} toneMapped={false} />
-        </mesh>
-      ))}
+      <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.95, 0.95, 0.05, 36]} />
+        <meshStandardMaterial color="#171d2b" roughness={0.28} metalness={0.4} />
+      </mesh>
+      {/* Curved front franchise banner facing the main stage & LED wall */}
+      <mesh position={[0, 0.4, 0]}>
+        <cylinderGeometry args={[0.985, 1.005, 0.34, 28, 1, true, Math.PI - 0.85, 1.7]} />
+        <meshBasicMaterial map={label} toneMapped={false} />
+      </mesh>
       <mesh position={[0, 0.03, 0]}>
-        <boxGeometry args={[1.56, 0.03, 0.74]} />
-        <meshStandardMaterial ref={trim} color={isUser ? '#e8b84b' : f.primaryColor} emissive={isUser ? '#e8b84b' : f.primaryColor} emissiveIntensity={0.5} toneMapped={false} />
+        <cylinderGeometry args={[1.01, 1.01, 0.03, 36, 1, true]} />
+        <meshStandardMaterial ref={trim} color={isUser ? '#e8b84b' : f.primaryColor} emissive={isUser ? '#e8b84b' : f.primaryColor} emissiveIntensity={0.5} toneMapped={false} side={DoubleSide} />
       </mesh>
-      {[-0.42, 0.42].map((lx) => (
-        <group key={lx} position={[lx, 0.79, 0.12]}>
+      {[-0.45, 0.45].map((a) => (
+        <group key={a} position={[Math.sin(a) * 0.62, 0.78, Math.cos(a) * 0.62]} rotation={[0, a * 0.3, 0]}>
           <mesh>
             <boxGeometry args={[0.3, 0.015, 0.2]} />
             <meshStandardMaterial color="#2a3142" metalness={0.8} roughness={0.3} />
@@ -235,8 +236,12 @@ function Delegation({ f, angle, x, z, raised, isUser, label, index }: {
           </mesh>
         </group>
       ))}
-      {[-0.5, 0, 0.5].map((px, i) => <Person key={px} x={px} seed={index * 3 + i} />)}
-      <group ref={arm} position={[0.24, 1.08, 0.62]} rotation={[-1.42, 0, 0]}>
+      {[-0.75, 0, 0.75].map((a, i) => (
+        <group key={a} position={[Math.sin(a) * 1.16, 0, Math.cos(a) * 1.16]} rotation={[0, a * 0.25, 0]}>
+          <Person x={0} seed={index * 7 + i * 3} />
+        </group>
+      ))}
+      <group ref={arm} position={[0.24, 1.08, 0.96]} rotation={[-1.42, 0, 0]}>
         <mesh position={[0, 0.24, 0]}>
           <capsuleGeometry args={[0.05, 0.42, 4, 10]} />
           <meshStandardMaterial color={SUIT[(index * 3 + 1) % SUIT.length]} roughness={0.8} />
