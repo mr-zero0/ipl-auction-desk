@@ -1,0 +1,1846 @@
+{
+  "meta": {
+    "generatedBy": "scripts/data/benchmarks.mjs",
+    "source": "Cricsheet ball-by-ball records (ODC-BY) via github.com/ritesh-ojha/IPL-DATASET (MIT)",
+    "seasons": [
+      2022,
+      2026
+    ],
+    "matches": 367,
+    "cleanMatches": 355,
+    "definitions": {
+      "phases": "pp = overs 1-6, mid = overs 7-15, death = overs 16-20",
+      "bat": "P(batter scores k | legal ball); all-run fours and fives are folded into 3",
+      "wicket": "bowler-credited dismissals per legal ball; run outs are separate",
+      "wideNoBall": "per delivery; bye and legBye per legal ball",
+      "fullInnings": "ten wickets or 120 legal balls; D/L and abandoned games are left out of innings-level figures"
+    }
+  },
+  "overall": {
+    "deliveries": 87676,
+    "legalBalls": 83745,
+    "runRate": 9.314,
+    "batRunsPerBall": 1.4756,
+    "bat": {
+      "0": 0.35374,
+      "1": 0.38025,
+      "2": 0.06005,
+      "3": 0.00258,
+      "4": 0.13012,
+      "6": 0.07326
+    },
+    "dotBall": 0.2866,
+    "boundary": 0.2034,
+    "wicket": 0.04999,
+    "runOut": 0.00294,
+    "wide": 0.04051,
+    "noBall": 0.00432,
+    "bye": 0.00224,
+    "legBye": 0.01323,
+    "wicketOnWide": 0.00422,
+    "wideRuns": {
+      "1": 0.9291,
+      "2": 0.0341,
+      "3": 0.0023,
+      "5": 0.0346
+    },
+    "byeRuns": {
+      "1": 0.6649,
+      "2": 0.0532,
+      "4": 0.2819
+    },
+    "legByeRuns": {
+      "1": 0.8637,
+      "2": 0.0415,
+      "4": 0.0948
+    },
+    "noBallBat": {
+      "0": 0.4433,
+      "1": 0.2639,
+      "2": 0.0422,
+      "3": 0.0026,
+      "4": 0.1504,
+      "6": 0.0976
+    },
+    "runOutRuns": {
+      "0": 0.6138,
+      "1": 0.3699,
+      "2": 0.0163
+    },
+    "dismissals": {
+      "caught": 0.6976,
+      "stumped": 0.0182,
+      "run out": 0.0552,
+      "bowled": 0.1432,
+      "lbw": 0.0572,
+      "caught and bowled": 0.0251,
+      "retired out": 0.0013,
+      "hit wicket": 0.0016,
+      "obstructing the field": 0.0004
+    }
+  },
+  "phases": {
+    "1": {
+      "pp": {
+        "deliveries": 13755,
+        "legalBalls": 13198,
+        "runRate": 9.071,
+        "batRunsPerBall": 1.432,
+        "bat": {
+          "0": 0.44992,
+          "1": 0.26625,
+          "2": 0.04614,
+          "3": 0.00515,
+          "4": 0.17298,
+          "6": 0.05955
+        },
+        "dotBall": 0.3926,
+        "boundary": 0.2325,
+        "wicket": 0.03857,
+        "runOut": 0.00121,
+        "wide": 0.03562,
+        "noBall": 0.00487,
+        "bye": 0.00167,
+        "legBye": 0.01591,
+        "wicketOnWide": 0.00204,
+        "wideRuns": {
+          "1": 0.9061,
+          "2": 0.0327,
+          "3": 0.002,
+          "5": 0.0592
+        },
+        "byeRuns": {
+          "1": 0.4091,
+          "2": 0.0909,
+          "4": 0.5
+        },
+        "legByeRuns": {
+          "1": 0.8286,
+          "2": 0.0333,
+          "4": 0.1381
+        },
+        "noBallBat": {
+          "0": 0.5373,
+          "1": 0.1642,
+          "2": 0,
+          "3": 0,
+          "4": 0.209,
+          "6": 0.0896
+        },
+        "runOutRuns": {
+          "0": 1
+        },
+        "dismissals": {
+          "caught": 0.7476,
+          "bowled": 0.1328,
+          "caught and bowled": 0.0209,
+          "run out": 0.0304,
+          "lbw": 0.0588,
+          "stumped": 0.0076,
+          "obstructing the field": 0.0019
+        }
+      },
+      "mid": {
+        "deliveries": 20450,
+        "legalBalls": 19700,
+        "runRate": 8.66,
+        "batRunsPerBall": 1.3841,
+        "bat": {
+          "0": 0.30995,
+          "1": 0.46173,
+          "2": 0.06274,
+          "3": 0.00193,
+          "4": 0.09756,
+          "6": 0.06609
+        },
+        "dotBall": 0.2541,
+        "boundary": 0.1637,
+        "wicket": 0.0434,
+        "runOut": 0.00102,
+        "wide": 0.03394,
+        "noBall": 0.00274,
+        "bye": 0.00162,
+        "legBye": 0.01,
+        "wicketOnWide": 0.01009,
+        "wideRuns": {
+          "1": 0.9395,
+          "2": 0.0288,
+          "3": 0.0029,
+          "5": 0.0288
+        },
+        "byeRuns": {
+          "1": 0.625,
+          "2": 0.0313,
+          "4": 0.3438
+        },
+        "legByeRuns": {
+          "1": 0.9036,
+          "2": 0.0355,
+          "4": 0.0609
+        },
+        "noBallBat": {
+          "0": 0.3214,
+          "1": 0.4821,
+          "2": 0.0357,
+          "3": 0,
+          "4": 0.0893,
+          "6": 0.0714
+        },
+        "runOutRuns": {
+          "0": 0.8,
+          "1": 0.2
+        },
+        "dismissals": {
+          "stumped": 0.0351,
+          "run out": 0.0227,
+          "caught": 0.6814,
+          "bowled": 0.1621,
+          "lbw": 0.0669,
+          "caught and bowled": 0.0317
+        }
+      },
+      "death": {
+        "deliveries": 11385,
+        "legalBalls": 10613,
+        "runRate": 11.034,
+        "batRunsPerBall": 1.736,
+        "bat": {
+          "0": 0.29285,
+          "1": 0.38453,
+          "2": 0.08226,
+          "3": 0.00236,
+          "4": 0.13012,
+          "6": 0.10789
+        },
+        "dotBall": 0.1948,
+        "boundary": 0.238,
+        "wicket": 0.07302,
+        "runOut": 0.00961,
+        "wide": 0.06113,
+        "noBall": 0.00668,
+        "bye": 0.00462,
+        "legBye": 0.01592,
+        "wicketOnWide": 0,
+        "wideRuns": {
+          "1": 0.9555,
+          "2": 0.033,
+          "3": 0.0014,
+          "5": 0.0101
+        },
+        "byeRuns": {
+          "1": 0.8776,
+          "2": 0.0408,
+          "4": 0.0816
+        },
+        "legByeRuns": {
+          "1": 0.9349,
+          "2": 0.0237,
+          "4": 0.0414
+        },
+        "noBallBat": {
+          "0": 0.4474,
+          "1": 0.2368,
+          "2": 0.0395,
+          "3": 0.0132,
+          "4": 0.1579,
+          "6": 0.1053
+        },
+        "runOutRuns": {
+          "0": 0.549,
+          "1": 0.4412,
+          "2": 0.0098
+        },
+        "dismissals": {
+          "caught": 0.6898,
+          "lbw": 0.0398,
+          "bowled": 0.1273,
+          "run out": 0.1159,
+          "retired out": 0.0034,
+          "caught and bowled": 0.0193,
+          "stumped": 0.0034,
+          "hit wicket": 0.0011
+        }
+      }
+    },
+    "2": {
+      "pp": {
+        "deliveries": 13584,
+        "legalBalls": 13038,
+        "runRate": 9.205,
+        "batRunsPerBall": 1.4497,
+        "bat": {
+          "0": 0.45237,
+          "1": 0.26361,
+          "2": 0.03965,
+          "3": 0.00291,
+          "4": 0.17809,
+          "6": 0.06335
+        },
+        "dotBall": 0.391,
+        "boundary": 0.2414,
+        "wicket": 0.04295,
+        "runOut": 0.0013,
+        "wide": 0.03673,
+        "noBall": 0.00346,
+        "bye": 0.00222,
+        "legBye": 0.01488,
+        "wicketOnWide": 0.002,
+        "wideRuns": {
+          "1": 0.8938,
+          "2": 0.022,
+          "3": 0.002,
+          "5": 0.0822
+        },
+        "byeRuns": {
+          "1": 0.4828,
+          "2": 0.0345,
+          "4": 0.4828
+        },
+        "legByeRuns": {
+          "1": 0.7887,
+          "2": 0.0412,
+          "4": 0.1701
+        },
+        "noBallBat": {
+          "0": 0.5106,
+          "1": 0.2128,
+          "2": 0.0638,
+          "3": 0,
+          "4": 0.1277,
+          "6": 0.0851
+        },
+        "runOutRuns": {
+          "0": 1
+        },
+        "dismissals": {
+          "bowled": 0.173,
+          "caught": 0.7042,
+          "lbw": 0.0588,
+          "run out": 0.0294,
+          "caught and bowled": 0.0242,
+          "stumped": 0.0087,
+          "hit wicket": 0.0017
+        }
+      },
+      "mid": {
+        "deliveries": 19845,
+        "legalBalls": 19114,
+        "runRate": 8.807,
+        "batRunsPerBall": 1.4074,
+        "bat": {
+          "0": 0.31014,
+          "1": 0.45318,
+          "2": 0.06414,
+          "3": 0.00152,
+          "4": 0.10552,
+          "6": 0.0655
+        },
+        "dotBall": 0.2508,
+        "boundary": 0.171,
+        "wicket": 0.04578,
+        "runOut": 0.00194,
+        "wide": 0.03326,
+        "noBall": 0.00358,
+        "bye": 0.00178,
+        "legBye": 0.01073,
+        "wicketOnWide": 0.00606,
+        "wideRuns": {
+          "1": 0.9303,
+          "2": 0.0439,
+          "3": 0.0045,
+          "5": 0.0212
+        },
+        "byeRuns": {
+          "1": 0.5588,
+          "2": 0.0882,
+          "4": 0.3529
+        },
+        "legByeRuns": {
+          "1": 0.8829,
+          "2": 0.078,
+          "4": 0.039
+        },
+        "noBallBat": {
+          "0": 0.3662,
+          "1": 0.3239,
+          "2": 0.0563,
+          "3": 0,
+          "4": 0.1549,
+          "6": 0.0986
+        },
+        "runOutRuns": {
+          "0": 0.5676,
+          "1": 0.3784,
+          "2": 0.0541
+        },
+        "dismissals": {
+          "caught": 0.6881,
+          "lbw": 0.0632,
+          "bowled": 0.1461,
+          "run out": 0.0403,
+          "caught and bowled": 0.0284,
+          "stumped": 0.0305,
+          "retired out": 0.0011,
+          "hit wicket": 0.0022
+        }
+      },
+      "death": {
+        "deliveries": 8657,
+        "legalBalls": 8082,
+        "runRate": 10.426,
+        "batRunsPerBall": 1.6312,
+        "bat": {
+          "0": 0.32739,
+          "1": 0.37788,
+          "2": 0.07028,
+          "3": 0.00223,
+          "4": 0.12027,
+          "6": 0.10195
+        },
+        "dotBall": 0.2295,
+        "boundary": 0.2222,
+        "wicket": 0.07572,
+        "runOut": 0.00668,
+        "wide": 0.05926,
+        "noBall": 0.00716,
+        "bye": 0.00272,
+        "legBye": 0.01646,
+        "wicketOnWide": 0.0039,
+        "wideRuns": {
+          "1": 0.9337,
+          "2": 0.0429,
+          "5": 0.0234
+        },
+        "byeRuns": {
+          "1": 0.9091,
+          "2": 0.0455,
+          "4": 0.0455
+        },
+        "legByeRuns": {
+          "1": 0.8496,
+          "2": 0.0301,
+          "4": 0.1203
+        },
+        "noBallBat": {
+          "0": 0.4839,
+          "1": 0.1774,
+          "2": 0.0645,
+          "3": 0,
+          "4": 0.1452,
+          "6": 0.129
+        },
+        "runOutRuns": {
+          "0": 0.463,
+          "1": 0.5185,
+          "2": 0.0185
+        },
+        "dismissals": {
+          "caught": 0.6975,
+          "bowled": 0.1177,
+          "stumped": 0.0149,
+          "lbw": 0.0566,
+          "run out": 0.0805,
+          "caught and bowled": 0.0238,
+          "hit wicket": 0.0045,
+          "obstructing the field": 0.0015,
+          "retired out": 0.003
+        }
+      }
+    },
+    "all": {
+      "pp": {
+        "deliveries": 27339,
+        "legalBalls": 26236,
+        "runRate": 9.138,
+        "batRunsPerBall": 1.4408,
+        "bat": {
+          "0": 0.45114,
+          "1": 0.26494,
+          "2": 0.04292,
+          "3": 0.00404,
+          "4": 0.17552,
+          "6": 0.06144
+        },
+        "dotBall": 0.3918,
+        "boundary": 0.237,
+        "wicket": 0.04075,
+        "runOut": 0.00126,
+        "wide": 0.03618,
+        "noBall": 0.00417,
+        "bye": 0.00194,
+        "legBye": 0.0154,
+        "wicketOnWide": 0.00202,
+        "wideRuns": {
+          "1": 0.8999,
+          "2": 0.0273,
+          "3": 0.002,
+          "5": 0.0708
+        },
+        "byeRuns": {
+          "1": 0.451,
+          "2": 0.0588,
+          "4": 0.4902
+        },
+        "legByeRuns": {
+          "1": 0.8094,
+          "2": 0.0371,
+          "4": 0.1535
+        },
+        "noBallBat": {
+          "0": 0.5263,
+          "1": 0.1842,
+          "2": 0.0263,
+          "3": 0,
+          "4": 0.1754,
+          "6": 0.0877
+        },
+        "runOutRuns": {
+          "0": 1
+        },
+        "dismissals": {
+          "caught": 0.7249,
+          "bowled": 0.1538,
+          "lbw": 0.0588,
+          "caught and bowled": 0.0226,
+          "run out": 0.0299,
+          "stumped": 0.0081,
+          "obstructing the field": 0.0009,
+          "hit wicket": 0.0009
+        }
+      },
+      "mid": {
+        "deliveries": 40295,
+        "legalBalls": 38814,
+        "runRate": 8.732,
+        "batRunsPerBall": 1.3956,
+        "bat": {
+          "0": 0.31004,
+          "1": 0.45752,
+          "2": 0.06343,
+          "3": 0.00173,
+          "4": 0.10148,
+          "6": 0.0658
+        },
+        "dotBall": 0.2525,
+        "boundary": 0.1673,
+        "wicket": 0.04457,
+        "runOut": 0.00147,
+        "wide": 0.0336,
+        "noBall": 0.00315,
+        "bye": 0.0017,
+        "legBye": 0.01036,
+        "wicketOnWide": 0.00812,
+        "wideRuns": {
+          "1": 0.935,
+          "2": 0.0362,
+          "3": 0.0037,
+          "5": 0.0251
+        },
+        "byeRuns": {
+          "1": 0.5909,
+          "2": 0.0606,
+          "4": 0.3485
+        },
+        "legByeRuns": {
+          "1": 0.893,
+          "2": 0.0572,
+          "4": 0.0498
+        },
+        "noBallBat": {
+          "0": 0.3465,
+          "1": 0.3937,
+          "2": 0.0472,
+          "3": 0,
+          "4": 0.126,
+          "6": 0.0866
+        },
+        "runOutRuns": {
+          "0": 0.6491,
+          "1": 0.3158,
+          "2": 0.0351
+        },
+        "dismissals": {
+          "stumped": 0.0328,
+          "run out": 0.0317,
+          "caught": 0.6848,
+          "bowled": 0.154,
+          "lbw": 0.065,
+          "caught and bowled": 0.03,
+          "retired out": 0.0006,
+          "hit wicket": 0.0011
+        }
+      },
+      "death": {
+        "deliveries": 20042,
+        "legalBalls": 18695,
+        "runRate": 10.771,
+        "batRunsPerBall": 1.6907,
+        "bat": {
+          "0": 0.30778,
+          "1": 0.38165,
+          "2": 0.07708,
+          "3": 0.0023,
+          "4": 0.12586,
+          "6": 0.10532
+        },
+        "dotBall": 0.2098,
+        "boundary": 0.2312,
+        "wicket": 0.07419,
+        "runOut": 0.00834,
+        "wide": 0.06032,
+        "noBall": 0.00689,
+        "bye": 0.0038,
+        "legBye": 0.01615,
+        "wicketOnWide": 0.00165,
+        "wideRuns": {
+          "1": 0.9462,
+          "2": 0.0372,
+          "3": 0.0008,
+          "5": 0.0157
+        },
+        "byeRuns": {
+          "1": 0.8873,
+          "2": 0.0423,
+          "4": 0.0704
+        },
+        "legByeRuns": {
+          "1": 0.8974,
+          "2": 0.0265,
+          "4": 0.0762
+        },
+        "noBallBat": {
+          "0": 0.4638,
+          "1": 0.2101,
+          "2": 0.0507,
+          "3": 0.0072,
+          "4": 0.1522,
+          "6": 0.1159
+        },
+        "runOutRuns": {
+          "0": 0.5192,
+          "1": 0.4679,
+          "2": 0.0128
+        },
+        "dismissals": {
+          "caught": 0.6931,
+          "lbw": 0.0471,
+          "bowled": 0.1231,
+          "stumped": 0.0084,
+          "run out": 0.1006,
+          "caught and bowled": 0.0213,
+          "retired out": 0.0032,
+          "hit wicket": 0.0026,
+          "obstructing the field": 0.0006
+        }
+      }
+    }
+  },
+  "innings": {
+    "first": {
+      "n": 357,
+      "mean": 186.17,
+      "sd": 35.23,
+      "min": 68,
+      "p10": 144,
+      "p25": 162,
+      "median": 187,
+      "p75": 209,
+      "p90": 228,
+      "max": 287,
+      "share200": 0.3697,
+      "share180": 0.5658,
+      "shareUnder150": 0.1317,
+      "shareUnder120": 0.0308,
+      "allOutRate": 0.0784,
+      "wickets": 6.275,
+      "wicketsSd": 2.155,
+      "extras": 9.157,
+      "extrasBreakdown": {
+        "wides": 6.008,
+        "noBalls": 0.549,
+        "byes": 0.557,
+        "legByes": 2.042
+      },
+      "powerplay": {
+        "runs": 54.38,
+        "runsSd": 14.67,
+        "wickets": 1.429
+      },
+      "middle": {
+        "runs": 77.89,
+        "wickets": 2.409
+      },
+      "death": {
+        "runs": 53.9,
+        "wickets": 2.437
+      }
+    },
+    "second": {
+      "n": 355,
+      "mean": 172.03,
+      "sd": 33.5,
+      "min": 59,
+      "p10": 128.8,
+      "p25": 152,
+      "median": 172,
+      "p75": 196.5,
+      "p90": 210.6,
+      "max": 265,
+      "share200": 0.2197,
+      "share180": 0.4169,
+      "shareUnder150": 0.2254,
+      "shareUnder120": 0.0648,
+      "allOutRate": 0.1465,
+      "wickets": 5.969,
+      "wicketsSd": 2.688,
+      "extras": 8.603,
+      "extrasBreakdown": {
+        "wides": 5.569,
+        "noBalls": 0.49,
+        "byes": 0.501,
+        "legByes": 2.042
+      },
+      "powerplay": {
+        "runs": 55.31,
+        "runsSd": 15.23,
+        "wickets": 1.592
+      },
+      "middle": {
+        "runs": 77.43,
+        "wickets": 2.51
+      },
+      "death": {
+        "runs": 39.28,
+        "wickets": 1.868
+      },
+      "ballsFaced": 111.49
+    }
+  },
+  "results": {
+    "decided": 353,
+    "battingFirstWon": 168,
+    "chasingWon": 185,
+    "ties": 2,
+    "noResult": 5,
+    "dls": 4,
+    "chaseSuccess": 0.5241,
+    "tieRate": 0.00563,
+    "chaseByTarget": {
+      "<=150": {
+        "n": 46,
+        "success": 0.8478
+      },
+      "151-170": {
+        "n": 71,
+        "success": 0.7606
+      },
+      "171-190": {
+        "n": 70,
+        "success": 0.5571
+      },
+      "191-210": {
+        "n": 80,
+        "success": 0.3875
+      },
+      "211+": {
+        "n": 88,
+        "success": 0.25
+      }
+    },
+    "marginRuns": {
+      "n": 168,
+      "mean": 33.15,
+      "sd": 27.4,
+      "min": 1,
+      "p10": 5,
+      "p25": 12,
+      "median": 24,
+      "p75": 50.5,
+      "p90": 77,
+      "max": 112
+    },
+    "marginWickets": {
+      "1": 0.0108,
+      "2": 0.0216,
+      "3": 0.0649,
+      "4": 0.1081,
+      "5": 0.1568,
+      "6": 0.2324,
+      "7": 0.1946,
+      "8": 0.1514,
+      "9": 0.0486,
+      "10": 0.0108
+    },
+    "ballsLeftWhenChased": {
+      "n": 185,
+      "mean": 12.97,
+      "sd": 14.67,
+      "min": 0,
+      "p10": 1,
+      "p25": 4,
+      "median": 8,
+      "p75": 17,
+      "p90": 28.2,
+      "max": 81
+    },
+    "inningsRateCorrelation": 0.435
+  },
+  "toss": {
+    "n": 367,
+    "fieldFirstShare": 0.7766,
+    "tossWinnerWinShare": 0.5028
+  },
+  "individual": {
+    "highestScore": {
+      "n": 710,
+      "mean": 63.76,
+      "sd": 21.69,
+      "min": 15,
+      "p10": 37,
+      "p25": 48,
+      "median": 61,
+      "p75": 76,
+      "p90": 94.1,
+      "max": 152,
+      "share50": 0.7324,
+      "share75": 0.2761,
+      "share100": 0.0789
+    },
+    "fiftiesPerInnings": 0.938,
+    "hundredsPerInnings": 0.0803,
+    "thirtyPlusPerInnings": 2.207,
+    "duckRate": 0.0811,
+    "openingStand": {
+      "n": 707,
+      "mean": 35.71,
+      "sd": 35.92,
+      "min": 0,
+      "p10": 1,
+      "p25": 8.5,
+      "median": 24,
+      "p75": 52.5,
+      "p90": 87,
+      "max": 210
+    }
+  },
+  "bowling": {
+    "spellEconomy": {
+      "n": 2305,
+      "mean": 8.65,
+      "sd": 2.61,
+      "min": 1.75,
+      "p10": 5.5,
+      "p25": 6.75,
+      "median": 8.5,
+      "p75": 10.25,
+      "p90": 12,
+      "max": 19,
+      "shareUnder6": 0.1458,
+      "shareOver10": 0.2794,
+      "shareOver12": 0.0976
+    },
+    "spellWickets": {
+      "0": 0.2416,
+      "1": 0.3783,
+      "2": 0.2486,
+      "3": 0.0963,
+      "4": 0.0308,
+      "5": 0.0043
+    },
+    "bowlersUsed": 5.955,
+    "maidensPerInnings": 0.0986
+  },
+  "battingPosition": [
+    {
+      "position": 1,
+      "ballShare": 0.1721,
+      "average": 30.8,
+      "strikeRate": 148.9,
+      "outPerBall": 0.04835,
+      "boundaryRate": 0.2276,
+      "ballsPerInnings": 19.83,
+      "phaseShare": {
+        "pp": 0.3581,
+        "mid": 0.115,
+        "death": 0.0298
+      }
+    },
+    {
+      "position": 2,
+      "ballShare": 0.1897,
+      "average": 35.7,
+      "strikeRate": 151.2,
+      "outPerBall": 0.04235,
+      "boundaryRate": 0.2205,
+      "ballsPerInnings": 21.87,
+      "phaseShare": {
+        "pp": 0.3416,
+        "mid": 0.1548,
+        "death": 0.0495
+      }
+    },
+    {
+      "position": 3,
+      "ballShare": 0.1564,
+      "average": 30.42,
+      "strikeRate": 151.8,
+      "outPerBall": 0.04992,
+      "boundaryRate": 0.2158,
+      "ballsPerInnings": 18.15,
+      "phaseShare": {
+        "pp": 0.1839,
+        "mid": 0.1826,
+        "death": 0.0639
+      }
+    },
+    {
+      "position": 4,
+      "ballShare": 0.1488,
+      "average": 30.65,
+      "strikeRate": 146.2,
+      "outPerBall": 0.0477,
+      "boundaryRate": 0.193,
+      "ballsPerInnings": 17.48,
+      "phaseShare": {
+        "pp": 0.079,
+        "mid": 0.2114,
+        "death": 0.1169
+      }
+    },
+    {
+      "position": 5,
+      "ballShare": 0.1205,
+      "average": 28.41,
+      "strikeRate": 144.5,
+      "outPerBall": 0.05088,
+      "boundaryRate": 0.1829,
+      "ballsPerInnings": 15.05,
+      "phaseShare": {
+        "pp": 0.0291,
+        "mid": 0.1548,
+        "death": 0.1776
+      }
+    },
+    {
+      "position": 6,
+      "ballShare": 0.0866,
+      "average": 24.82,
+      "strikeRate": 145.9,
+      "outPerBall": 0.05878,
+      "boundaryRate": 0.1868,
+      "ballsPerInnings": 12.03,
+      "phaseShare": {
+        "pp": 0.0065,
+        "mid": 0.0965,
+        "death": 0.1781
+      }
+    },
+    {
+      "position": 7,
+      "ballShare": 0.0596,
+      "average": 22.49,
+      "strikeRate": 152.4,
+      "outPerBall": 0.06777,
+      "boundaryRate": 0.2025,
+      "ballsPerInnings": 9.59,
+      "phaseShare": {
+        "pp": 0.0015,
+        "mid": 0.0518,
+        "death": 0.1571
+      }
+    },
+    {
+      "position": 8,
+      "ballShare": 0.0336,
+      "average": 15.65,
+      "strikeRate": 139.5,
+      "outPerBall": 0.08914,
+      "boundaryRate": 0.1786,
+      "ballsPerInnings": 6.85,
+      "phaseShare": {
+        "pp": 0.0003,
+        "mid": 0.0194,
+        "death": 0.1096
+      }
+    },
+    {
+      "position": 9,
+      "ballShare": 0.0188,
+      "average": 10.78,
+      "strikeRate": 111.3,
+      "outPerBall": 0.10323,
+      "boundaryRate": 0.1381,
+      "ballsPerInnings": 5.26,
+      "phaseShare": {
+        "pp": 0,
+        "mid": 0.0092,
+        "death": 0.0649
+      }
+    },
+    {
+      "position": 10,
+      "ballShare": 0.0096,
+      "average": 7.16,
+      "strikeRate": 85.7,
+      "outPerBall": 0.11961,
+      "boundaryRate": 0.0949,
+      "ballsPerInnings": 3.83,
+      "phaseShare": {
+        "pp": 0,
+        "mid": 0.0036,
+        "death": 0.0356
+      }
+    },
+    {
+      "position": 11,
+      "ballShare": 0.0042,
+      "average": 9.31,
+      "strikeRate": 76.7,
+      "outPerBall": 0.08239,
+      "boundaryRate": 0.071,
+      "ballsPerInnings": 2.77,
+      "phaseShare": {
+        "pp": 0,
+        "mid": 0.0008,
+        "death": 0.0169
+      }
+    }
+  ],
+  "overs": [
+    {
+      "over": 1,
+      "first": 6.891,
+      "second": 7.504,
+      "firstWicketRate": 0.03088,
+      "secondWicketRate": 0.04637,
+      "wicketsDown": 0,
+      "firstInningsScore": 0
+    },
+    {
+      "over": 2,
+      "first": 8.902,
+      "second": 8.685,
+      "firstWicketRate": 0.03633,
+      "secondWicketRate": 0.04604,
+      "wicketsDown": 0.232,
+      "firstInningsScore": 6.89
+    },
+    {
+      "over": 3,
+      "first": 9.302,
+      "second": 9.746,
+      "firstWicketRate": 0.04995,
+      "secondWicketRate": 0.0419,
+      "wicketsDown": 0.479,
+      "firstInningsScore": 15.79
+    },
+    {
+      "over": 4,
+      "first": 9.655,
+      "second": 9.804,
+      "firstWicketRate": 0.04091,
+      "secondWicketRate": 0.03959,
+      "wicketsDown": 0.754,
+      "firstInningsScore": 25.1
+    },
+    {
+      "over": 5,
+      "first": 9.806,
+      "second": 9.674,
+      "firstWicketRate": 0.04554,
+      "secondWicketRate": 0.05203,
+      "wicketsDown": 0.995,
+      "firstInningsScore": 34.77
+    },
+    {
+      "over": 6,
+      "first": 9.874,
+      "second": 9.823,
+      "firstWicketRate": 0.03597,
+      "secondWicketRate": 0.04006,
+      "wicketsDown": 1.287,
+      "firstInningsScore": 44.57
+    },
+    {
+      "over": 7,
+      "first": 7.787,
+      "second": 7.873,
+      "firstWicketRate": 0.03552,
+      "secondWicketRate": 0.03458,
+      "wicketsDown": 1.515,
+      "firstInningsScore": 54.45
+    },
+    {
+      "over": 8,
+      "first": 8.249,
+      "second": 8.49,
+      "firstWicketRate": 0.03871,
+      "secondWicketRate": 0.04432,
+      "wicketsDown": 1.726,
+      "firstInningsScore": 62.23
+    },
+    {
+      "over": 9,
+      "first": 8.5,
+      "second": 8.804,
+      "firstWicketRate": 0.04599,
+      "secondWicketRate": 0.03937,
+      "wicketsDown": 1.977,
+      "firstInningsScore": 70.48
+    },
+    {
+      "over": 10,
+      "first": 8.246,
+      "second": 8.515,
+      "firstWicketRate": 0.04098,
+      "secondWicketRate": 0.04182,
+      "wicketsDown": 2.23,
+      "firstInningsScore": 78.98
+    },
+    {
+      "over": 11,
+      "first": 8.906,
+      "second": 8.941,
+      "firstWicketRate": 0.04655,
+      "secondWicketRate": 0.04558,
+      "wicketsDown": 2.483,
+      "firstInningsScore": 87.23
+    },
+    {
+      "over": 12,
+      "first": 9.102,
+      "second": 9,
+      "firstWicketRate": 0.03709,
+      "secondWicketRate": 0.04782,
+      "wicketsDown": 2.746,
+      "firstInningsScore": 95.9
+    },
+    {
+      "over": 13,
+      "first": 9.005,
+      "second": 8.916,
+      "firstWicketRate": 0.04899,
+      "secondWicketRate": 0.06283,
+      "wicketsDown": 3,
+      "firstInningsScore": 105
+    },
+    {
+      "over": 14,
+      "first": 8.962,
+      "second": 9.486,
+      "firstWicketRate": 0.05449,
+      "secondWicketRate": 0.04805,
+      "wicketsDown": 3.335,
+      "firstInningsScore": 114
+    },
+    {
+      "over": 15,
+      "first": 9.197,
+      "second": 9.302,
+      "firstWicketRate": 0.05476,
+      "secondWicketRate": 0.06891,
+      "wicketsDown": 3.623,
+      "firstInningsScore": 123.04
+    },
+    {
+      "over": 16,
+      "first": 9.638,
+      "second": 9.944,
+      "firstWicketRate": 0.04749,
+      "secondWicketRate": 0.07487,
+      "wicketsDown": 3.966,
+      "firstInningsScore": 132.3
+    },
+    {
+      "over": 17,
+      "first": 10.35,
+      "second": 9.816,
+      "firstWicketRate": 0.06303,
+      "secondWicketRate": 0.06814,
+      "wicketsDown": 4.291,
+      "firstInningsScore": 142.1
+    },
+    {
+      "over": 18,
+      "first": 11.026,
+      "second": 10.456,
+      "firstWicketRate": 0.07129,
+      "secondWicketRate": 0.08558,
+      "wicketsDown": 4.635,
+      "firstInningsScore": 152.95
+    },
+    {
+      "over": 19,
+      "first": 11.602,
+      "second": 10.877,
+      "firstWicketRate": 0.09517,
+      "secondWicketRate": 0.07445,
+      "wicketsDown": 5.102,
+      "firstInningsScore": 164.29
+    },
+    {
+      "over": 20,
+      "first": 12.641,
+      "second": 11.774,
+      "firstWicketRate": 0.14043,
+      "secondWicketRate": 0.13452,
+      "wicketsDown": 5.62,
+      "firstInningsScore": 176.33
+    }
+  ],
+  "bowlerType": {
+    "coverage": 0.9857,
+    "paceBallShare": {
+      "pp": 0.8433,
+      "mid": 0.428,
+      "death": 0.8068,
+      "all": 0.6433
+    },
+    "paceWicketShare": 0.6729,
+    "byOver": [
+      {
+        "over": 1,
+        "paceShare": 0.9172,
+        "paceRate": 7.174,
+        "spinRate": 7.067
+      },
+      {
+        "over": 2,
+        "paceShare": 0.9225,
+        "paceRate": 8.883,
+        "spinRate": 7.839
+      },
+      {
+        "over": 3,
+        "paceShare": 0.9099,
+        "paceRate": 9.493,
+        "spinRate": 9.56
+      },
+      {
+        "over": 4,
+        "paceShare": 0.8206,
+        "paceRate": 9.918,
+        "spinRate": 8.792
+      },
+      {
+        "over": 5,
+        "paceShare": 0.765,
+        "paceRate": 9.729,
+        "spinRate": 9.704
+      },
+      {
+        "over": 6,
+        "paceShare": 0.7224,
+        "paceRate": 10.003,
+        "spinRate": 9.293
+      },
+      {
+        "over": 7,
+        "paceShare": 0.3155,
+        "paceRate": 8.339,
+        "spinRate": 7.532
+      },
+      {
+        "over": 8,
+        "paceShare": 0.3562,
+        "paceRate": 9.232,
+        "spinRate": 7.806
+      },
+      {
+        "over": 9,
+        "paceShare": 0.3197,
+        "paceRate": 8.969,
+        "spinRate": 8.477
+      },
+      {
+        "over": 10,
+        "paceShare": 0.3833,
+        "paceRate": 9.087,
+        "spinRate": 7.948
+      },
+      {
+        "over": 11,
+        "paceShare": 0.4281,
+        "paceRate": 9.412,
+        "spinRate": 8.527
+      },
+      {
+        "over": 12,
+        "paceShare": 0.449,
+        "paceRate": 9.53,
+        "spinRate": 8.648
+      },
+      {
+        "over": 13,
+        "paceShare": 0.5056,
+        "paceRate": 9.628,
+        "spinRate": 8.273
+      },
+      {
+        "over": 14,
+        "paceShare": 0.5178,
+        "paceRate": 9.399,
+        "spinRate": 9.062
+      },
+      {
+        "over": 15,
+        "paceShare": 0.5828,
+        "paceRate": 9.116,
+        "spinRate": 9.449
+      },
+      {
+        "over": 16,
+        "paceShare": 0.638,
+        "paceRate": 10.298,
+        "spinRate": 8.834
+      },
+      {
+        "over": 17,
+        "paceShare": 0.7447,
+        "paceRate": 10.235,
+        "spinRate": 9.786
+      },
+      {
+        "over": 18,
+        "paceShare": 0.8517,
+        "paceRate": 10.924,
+        "spinRate": 9.961
+      },
+      {
+        "over": 19,
+        "paceShare": 0.9214,
+        "paceRate": 11.393,
+        "spinRate": 10.452
+      },
+      {
+        "over": 20,
+        "paceShare": 0.9261,
+        "paceRate": 12.254,
+        "spinRate": 13.405
+      }
+    ],
+    "pace": {
+      "pp": {
+        "legalBalls": 21899,
+        "economy": 9.136,
+        "bat": {
+          "0": 0.46303,
+          "1": 0.24933,
+          "2": 0.04429,
+          "3": 0.00452,
+          "4": 0.17923,
+          "6": 0.05959
+        },
+        "wicket": 0.04192,
+        "wide": 0.03888,
+        "noBall": 0.00441,
+        "dismissals": {
+          "caught": 0.7423,
+          "bowled": 0.1489,
+          "lbw": 0.0517,
+          "caught and bowled": 0.0243,
+          "run out": 0.0296,
+          "stumped": 0.0011,
+          "obstructing the field": 0.0011,
+          "hit wicket": 0.0011
+        }
+      },
+      "mid": {
+        "legalBalls": 16329,
+        "economy": 9.233,
+        "bat": {
+          "0": 0.3157,
+          "1": 0.42691,
+          "2": 0.06492,
+          "3": 0.00178,
+          "4": 0.12805,
+          "6": 0.06265
+        },
+        "wicket": 0.04703,
+        "wide": 0.04824,
+        "noBall": 0.00504,
+        "dismissals": {
+          "caught": 0.7647,
+          "lbw": 0.0426,
+          "bowled": 0.1327,
+          "run out": 0.0375,
+          "caught and bowled": 0.0213,
+          "retired out": 0.0013
+        }
+      },
+      "death": {
+        "legalBalls": 14877,
+        "economy": 11.03,
+        "bat": {
+          "0": 0.30241,
+          "1": 0.37501,
+          "2": 0.07992,
+          "3": 0.00235,
+          "4": 0.13625,
+          "6": 0.10405
+        },
+        "wicket": 0.07394,
+        "wide": 0.06501,
+        "noBall": 0.00773,
+        "dismissals": {
+          "caught": 0.701,
+          "bowled": 0.1204,
+          "lbw": 0.0351,
+          "run out": 0.118,
+          "retired out": 0.004,
+          "caught and bowled": 0.0175,
+          "hit wicket": 0.0032,
+          "obstructing the field": 0.0008
+        }
+      },
+      "all": {
+        "legalBalls": 53105,
+        "economy": 9.696,
+        "bat": {
+          "0": 0.37273,
+          "1": 0.33914,
+          "2": 0.06062,
+          "3": 0.00307,
+          "4": 0.15145,
+          "6": 0.07299
+        },
+        "wicket": 0.05246,
+        "wide": 0.04922,
+        "noBall": 0.00555,
+        "dismissals": {
+          "caught": 0.731,
+          "lbw": 0.0423,
+          "bowled": 0.1327,
+          "caught and bowled": 0.0207,
+          "run out": 0.0687,
+          "retired out": 0.002,
+          "hit wicket": 0.0017,
+          "stumped": 0.0003,
+          "obstructing the field": 0.0007
+        }
+      }
+    },
+    "spin": {
+      "pp": {
+        "legalBalls": 4069,
+        "economy": 9.008,
+        "bat": {
+          "0": 0.38855,
+          "1": 0.35168,
+          "2": 0.03662,
+          "3": 0.00172,
+          "4": 0.15311,
+          "6": 0.06832
+        },
+        "wicket": 0.03465,
+        "wide": 0.01946,
+        "noBall": 0.00288,
+        "dismissals": {
+          "bowled": 0.1757,
+          "caught": 0.6149,
+          "lbw": 0.1081,
+          "stumped": 0.0541,
+          "run out": 0.0338,
+          "caught and bowled": 0.0135
+        }
+      },
+      "mid": {
+        "legalBalls": 21819,
+        "economy": 8.338,
+        "bat": {
+          "0": 0.3073,
+          "1": 0.47949,
+          "2": 0.06242,
+          "3": 0.0017,
+          "4": 0.08085,
+          "6": 0.06824
+        },
+        "wicket": 0.04285,
+        "wide": 0.0221,
+        "noBall": 0.0017,
+        "dismissals": {
+          "stumped": 0.0608,
+          "run out": 0.0257,
+          "caught": 0.6179,
+          "bowled": 0.174,
+          "lbw": 0.0824,
+          "caught and bowled": 0.0381,
+          "hit wicket": 0.001
+        }
+      },
+      "death": {
+        "legalBalls": 3563,
+        "economy": 9.695,
+        "bat": {
+          "0": 0.32669,
+          "1": 0.41313,
+          "2": 0.06567,
+          "3": 0.00225,
+          "4": 0.08223,
+          "6": 0.11002
+        },
+        "wicket": 0.07381,
+        "wide": 0.04029,
+        "noBall": 0.00269,
+        "dismissals": {
+          "caught": 0.6447,
+          "lbw": 0.0989,
+          "bowled": 0.1429,
+          "stumped": 0.0476,
+          "caught and bowled": 0.0366,
+          "run out": 0.0293
+        }
+      },
+      "all": {
+        "legalBalls": 29451,
+        "economy": 8.594,
+        "bat": {
+          "0": 0.32087,
+          "1": 0.4538,
+          "2": 0.05925,
+          "3": 0.00177,
+          "4": 0.091,
+          "6": 0.07331
+        },
+        "wicket": 0.04547,
+        "wide": 0.02398,
+        "noBall": 0.00198,
+        "dismissals": {
+          "stumped": 0.0575,
+          "run out": 0.0273,
+          "caught": 0.6228,
+          "bowled": 0.1681,
+          "lbw": 0.0884,
+          "caught and bowled": 0.0352,
+          "hit wicket": 0.0007
+        }
+      }
+    }
+  },
+  "league": {
+    "firstInningsMean": 186.17,
+    "boundaryRate": 0.2034,
+    "fourRate": 0.13012,
+    "sixRate": 0.07326,
+    "chaseSuccess": 0.5241
+  },
+  "venues": {
+    "ma-chidambaram-stadium": {
+      "name": "MA Chidambaram Stadium",
+      "city": "Chennai",
+      "team": "csk",
+      "matches": 31,
+      "firstInnings": {
+        "n": 31,
+        "mean": 172.68,
+        "sd": 30.21
+      },
+      "runFactor": 0.9108,
+      "runRate": 8.665,
+      "boundaryRate": 0.175,
+      "fourRate": 0.11654,
+      "sixRate": 0.05841,
+      "wicketRate": 0.05099,
+      "paceWicketShare": 0.6381,
+      "spinWicketShare": 0.3619,
+      "paceBallShare": 0.6062,
+      "paceEconomy": 9.062,
+      "spinEconomy": 8.022,
+      "paceStrikeRate": 18.47,
+      "spinStrikeRate": 21.15,
+      "chases": 31,
+      "chaseSuccess": 0.6129,
+      "fieldFirstShare": 0.6774
+    },
+    "wankhede-stadium": {
+      "name": "Wankhede Stadium",
+      "city": "Mumbai",
+      "team": "mi",
+      "matches": 49,
+      "firstInnings": {
+        "n": 48,
+        "mean": 183.58,
+        "sd": 33.59
+      },
+      "runFactor": 1.0084,
+      "runRate": 9.281,
+      "boundaryRate": 0.2045,
+      "fourRate": 0.12902,
+      "sixRate": 0.07546,
+      "wicketRate": 0.04851,
+      "paceWicketShare": 0.6839,
+      "spinWicketShare": 0.3161,
+      "paceBallShare": 0.6566,
+      "paceEconomy": 9.698,
+      "spinEconomy": 8.444,
+      "paceStrikeRate": 19.86,
+      "spinStrikeRate": 22.48,
+      "chases": 48,
+      "chaseSuccess": 0.5833,
+      "fieldFirstShare": 0.8367
+    },
+    "m-chinnaswamy-stadium": {
+      "name": "M Chinnaswamy Stadium",
+      "city": "Bengaluru",
+      "team": "rcb",
+      "matches": 24,
+      "firstInnings": {
+        "n": 23,
+        "mean": 194.52,
+        "sd": 31.98
+      },
+      "runFactor": 1.0277,
+      "runRate": 9.763,
+      "boundaryRate": 0.2161,
+      "fourRate": 0.12956,
+      "sixRate": 0.08655,
+      "wicketRate": 0.05047,
+      "paceWicketShare": 0.7226,
+      "spinWicketShare": 0.2774,
+      "paceBallShare": 0.656,
+      "paceEconomy": 10.014,
+      "spinEconomy": 9.275,
+      "paceStrikeRate": 18.05,
+      "spinStrikeRate": 24.66,
+      "chases": 23,
+      "chaseSuccess": 0.5217,
+      "fieldFirstShare": 1
+    },
+    "eden-gardens": {
+      "name": "Eden Gardens",
+      "city": "Kolkata",
+      "team": "kkr",
+      "matches": 30,
+      "firstInnings": {
+        "n": 28,
+        "mean": 197.43,
+        "sd": 30.62
+      },
+      "runFactor": 1.0484,
+      "runRate": 9.789,
+      "boundaryRate": 0.2248,
+      "fourRate": 0.14178,
+      "sixRate": 0.08307,
+      "wicketRate": 0.05023,
+      "paceWicketShare": 0.592,
+      "spinWicketShare": 0.408,
+      "paceBallShare": 0.5625,
+      "paceEconomy": 10.736,
+      "spinEconomy": 8.622,
+      "paceStrikeRate": 18.87,
+      "spinStrikeRate": 21.3,
+      "chases": 27,
+      "chaseSuccess": 0.4815,
+      "fieldFirstShare": 0.7667
+    },
+    "sawai-mansingh-stadium": {
+      "name": "Sawai Mansingh Stadium",
+      "city": "Jaipur",
+      "team": "rr",
+      "matches": 21,
+      "firstInnings": {
+        "n": 21,
+        "mean": 194.52,
+        "sd": 27.45
+      },
+      "runFactor": 1.0225,
+      "runRate": 9.776,
+      "boundaryRate": 0.2169,
+      "fourRate": 0.14027,
+      "sixRate": 0.07659,
+      "wicketRate": 0.04225,
+      "paceWicketShare": 0.6062,
+      "spinWicketShare": 0.3938,
+      "paceBallShare": 0.6155,
+      "paceEconomy": 10.224,
+      "spinEconomy": 8.922,
+      "paceStrikeRate": 24.14,
+      "spinStrikeRate": 23.21,
+      "chases": 21,
+      "chaseSuccess": 0.5714,
+      "fieldFirstShare": 0.5714
+    },
+    "rajiv-gandhi-international-stadium": {
+      "name": "Rajiv Gandhi International Stadium",
+      "city": "Hyderabad",
+      "team": "srh",
+      "matches": 26,
+      "firstInnings": {
+        "n": 26,
+        "mean": 194.65,
+        "sd": 42.29
+      },
+      "runFactor": 1.0232,
+      "runRate": 9.743,
+      "boundaryRate": 0.2172,
+      "fourRate": 0.14032,
+      "sixRate": 0.07692,
+      "wicketRate": 0.04768,
+      "paceWicketShare": 0.7279,
+      "spinWicketShare": 0.2721,
+      "paceBallShare": 0.6861,
+      "paceEconomy": 9.784,
+      "spinEconomy": 9.593,
+      "paceStrikeRate": 19.87,
+      "spinStrikeRate": 24.32,
+      "chases": 25,
+      "chaseSuccess": 0.48,
+      "fieldFirstShare": 0.6154
+    },
+    "narendra-modi-stadium": {
+      "name": "Narendra Modi Stadium",
+      "city": "Ahmedabad",
+      "team": "gt",
+      "matches": 36,
+      "firstInnings": {
+        "n": 35,
+        "mean": 188.89,
+        "sd": 34.87
+      },
+      "runFactor": 0.9989,
+      "runRate": 9.361,
+      "boundaryRate": 0.2017,
+      "fourRate": 0.12727,
+      "sixRate": 0.07442,
+      "wicketRate": 0.05321,
+      "paceWicketShare": 0.7208,
+      "spinWicketShare": 0.2792,
+      "paceBallShare": 0.6796,
+      "paceEconomy": 9.508,
+      "spinEconomy": 9.094,
+      "paceStrikeRate": 17.71,
+      "spinStrikeRate": 21.56,
+      "chases": 35,
+      "chaseSuccess": 0.4857,
+      "fieldFirstShare": 0.7778
+    },
+    "ekana-cricket-stadium": {
+      "name": "Ekana Cricket Stadium",
+      "city": "Lucknow",
+      "team": "lsg",
+      "matches": 29,
+      "firstInnings": {
+        "n": 27,
+        "mean": 175.37,
+        "sd": 30.19
+      },
+      "runFactor": 0.9215,
+      "runRate": 8.843,
+      "boundaryRate": 0.1855,
+      "fourRate": 0.12557,
+      "sixRate": 0.05998,
+      "wicketRate": 0.04923,
+      "paceWicketShare": 0.6718,
+      "spinWicketShare": 0.3282,
+      "paceBallShare": 0.6144,
+      "paceEconomy": 9.281,
+      "spinEconomy": 8.165,
+      "paceStrikeRate": 18.64,
+      "spinStrikeRate": 23.95,
+      "chases": 27,
+      "chaseSuccess": 0.5926,
+      "fieldFirstShare": 0.7931
+    },
+    "arun-jaitley-stadium": {
+      "name": "Arun Jaitley Stadium",
+      "city": "Delhi",
+      "team": "dc",
+      "matches": 26,
+      "firstInnings": {
+        "n": 26,
+        "mean": 193.42,
+        "sd": 45.47
+      },
+      "runFactor": 1.0179,
+      "runRate": 9.755,
+      "boundaryRate": 0.2233,
+      "fourRate": 0.14066,
+      "sixRate": 0.08262,
+      "wicketRate": 0.048,
+      "paceWicketShare": 0.5936,
+      "spinWicketShare": 0.4064,
+      "paceBallShare": 0.5942,
+      "paceEconomy": 10.373,
+      "spinEconomy": 8.87,
+      "paceStrikeRate": 20.85,
+      "spinStrikeRate": 20.8,
+      "chases": 26,
+      "chaseSuccess": 0.5,
+      "fieldFirstShare": 0.7692
+    },
+    "maharaja-yadavindra-singh-stadium": {
+      "name": "Maharaja Yadavindra Singh Stadium",
+      "city": "New Chandigarh",
+      "team": "pbks",
+      "matches": 17,
+      "firstInnings": {
+        "n": 17,
+        "mean": 186.59,
+        "sd": 44.84
+      },
+      "runFactor": 0.9674,
+      "runRate": 9.536,
+      "boundaryRate": 0.2073,
+      "fourRate": 0.12761,
+      "sixRate": 0.07966,
+      "wicketRate": 0.0544,
+      "paceWicketShare": 0.695,
+      "spinWicketShare": 0.305,
+      "paceBallShare": 0.6966,
+      "paceEconomy": 9.993,
+      "spinEconomy": 8.275,
+      "paceStrikeRate": 18.52,
+      "spinStrikeRate": 18.38,
+      "chases": 17,
+      "chaseSuccess": 0.5294,
+      "fieldFirstShare": 0.7059
+    }
+  },
+  "otherVenues": {
+    "Brabourne Stadium, Mumbai": 16,
+    "Dr DY Patil Sports Academy, Mumbai": 20,
+    "Maharashtra Cricket Association Stadium, Pune": 13,
+    "Punjab Cricket Association IS Bindra Stadium, Mohali, Chandigarh": 5,
+    "Barsapara Cricket Stadium, Guwahati": 8,
+    "Himachal Pradesh Cricket Association Stadium, Dharamsala": 10,
+    "Dr. Y.S. Rajasekhara Reddy ACA-VDCA Cricket Stadium, Visakhapatnam": 4,
+    "Shaheed Veer Narayan Singh International Stadium, Raipur": 2
+  },
+  "seasons": {
+    "2022": {
+      "matches": 74,
+      "firstInningsMean": 171.12,
+      "runRate": 8.541,
+      "boundaryRate": 0.1788,
+      "wicketRate": 0.04954
+    },
+    "2023": {
+      "matches": 74,
+      "firstInningsMean": 182.99,
+      "runRate": 8.994,
+      "boundaryRate": 0.1908,
+      "wicketRate": 0.05001
+    },
+    "2024": {
+      "matches": 71,
+      "firstInningsMean": 190.06,
+      "runRate": 9.56,
+      "boundaryRate": 0.2094,
+      "wicketRate": 0.05092
+    },
+    "2025": {
+      "matches": 74,
+      "firstInningsMean": 191.58,
+      "runRate": 9.633,
+      "boundaryRate": 0.2147,
+      "wicketRate": 0.05028
+    },
+    "2026": {
+      "matches": 74,
+      "firstInningsMean": 195.77,
+      "runRate": 9.884,
+      "boundaryRate": 0.2245,
+      "wicketRate": 0.05011
+    }
+  }
+}
