@@ -1,0 +1,8 @@
+.assets-cache
+assets-dropin
+COMMIT_PLAN.md
+.next
+node_modules
+coverage
+tsconfig.tsbuildinfo
+.env*
