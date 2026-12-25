@@ -1,9 +1,11 @@
 'use client';
 
-import { motion, MotionConfig } from 'framer-motion';
+import {
+  animate, AnimatePresence, motion, MotionConfig, useMotionTemplate, useMotionValue, useSpring, useTransform,
+} from 'framer-motion';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
-import { FRANCHISES } from '@/data/franchises';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { FRANCHISES, type FranchiseProfile } from '@/data/franchises';
 import { assetFile, useManifest } from '@/lib/assets';
 import { audio } from '@/lib/audio';
 import { hasSavedAuction, useGame } from '@/store/game';
@@ -17,19 +19,188 @@ const Credits = dynamic(() => import('./Credits'), {
   ),
 });
 
-const HIGHLIGHTS = [
-  ['354', 'IPL player profiles'],
-  ['10', 'Home stadiums'],
-  ['₹120 Cr', 'Starting purse'],
-  ['74', 'Season matches'],
-] as const;
+const HIGHLIGHTS: Array<{ target: number; prefix?: string; suffix?: string; label: string }> = [
+  { target: 354, label: 'IPL player profiles' },
+  { target: 10, label: 'Home stadiums' },
+  { target: 120, prefix: '₹', suffix: ' Cr', label: 'Starting purse' },
+  { target: 74, label: 'Season matches' },
+];
 
 const FEATURES = [
-  'Manual FPP 3D hall',
-  'Capped & uncapped category lots',
-  'Fresh randomised bidding every run',
-  'Mobile-ready controls',
+  '360° manual FPP 3D hall',
+  'Round banquet tables & formals',
+  '5-player Indian / Foreign lots',
+  'Live Playing XI & liquid glass',
 ] as const;
+
+// Deterministic rising stadium sparks (hydration-safe, GPU transform only).
+const SPARKS = [
+  { left: '8%', dur: '8.2s', delay: '0s', size: 3 },
+  { left: '16%', dur: '6.8s', delay: '-2.1s', size: 2 },
+  { left: '24%', dur: '9.4s', delay: '-4.2s', size: 4 },
+  { left: '34%', dur: '7.1s', delay: '-1.4s', size: 2 },
+  { left: '43%', dur: '8.6s', delay: '-3.6s', size: 3 },
+  { left: '54%', dur: '6.4s', delay: '-0.8s', size: 2 },
+  { left: '63%', dur: '9.1s', delay: '-5.0s', size: 4 },
+  { left: '72%', dur: '7.7s', delay: '-2.7s', size: 3 },
+  { left: '81%', dur: '8.9s', delay: '-1.9s', size: 2 },
+  { left: '90%', dur: '7.3s', delay: '-4.4s', size: 3 },
+];
+
+const HERO_ITEM = {
+  hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { type: 'spring' as const, stiffness: 280, damping: 24 } },
+};
+
+function CountTile({
+  target, prefix = '', suffix = '', label, index,
+}: {
+  target: number; prefix?: string; suffix?: string; label: string; index: number;
+}) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const controls = animate(0, target, {
+      duration: 1.05,
+      delay: 0.25 + index * 0.08,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (latest) => setVal(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [target, index]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.22 + index * 0.07 }}
+      className="liquid-glass sheen-sweep rounded-[20px] px-3.5 py-2.5 text-center sm:text-left"
+    >
+      <dt className="text-[10px] font-medium uppercase tracking-widest text-muted">{label}</dt>
+      <dd className="num mt-0.5 text-2xl font-bold leading-none text-text sm:text-3xl">
+        {prefix}{val}{suffix}
+      </dd>
+    </motion.div>
+  );
+}
+
+/** 3D perspective-tilt liquid-glass franchise card with cursor-tracking specular sheen. */
+function FranchiseCard({
+  f, index, active, onSelect,
+}: {
+  f: FranchiseProfile;
+  index: number;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const mx = useMotionValue(0.5);
+  const my = useMotionValue(0.5);
+  const sx = useSpring(mx, { stiffness: 320, damping: 28 });
+  const sy = useSpring(my, { stiffness: 320, damping: 28 });
+  const rotateX = useTransform(sy, [0, 1], [6, -6]);
+  const rotateY = useTransform(sx, [0, 1], [-7, 7]);
+  const spotX = useTransform(sx, (v) => `${v * 100}%`);
+  const spotY = useTransform(sy, (v) => `${v * 100}%`);
+  const spotBg = useMotionTemplate`radial-gradient(280px circle at ${spotX} ${spotY}, ${f.primaryColor}40, transparent 70%)`;
+
+  const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / Math.max(1, r.width));
+    my.set((e.clientY - r.top) / Math.max(1, r.height));
+  };
+  const onLeave = () => {
+    mx.set(0.5);
+    my.set(0.5);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 25, delay: 0.14 + index * 0.035 }}
+      style={{ perspective: 900 }}
+    >
+      <motion.button
+        type="button"
+        onClick={onSelect}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        aria-pressed={active}
+        whileTap={{ scale: 0.975 }}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: 'preserve-3d',
+          borderColor: active ? f.primaryColor : undefined,
+          boxShadow: active
+            ? `0 0 0 1.5px ${f.primaryColor}, 0 22px 54px -16px ${f.primaryColor}`
+            : undefined,
+        }}
+        className={`group liquid-glass relative block w-full overflow-hidden rounded-[24px] p-4 text-left transition-colors ${active ? '' : 'hover:border-white/32'}`}
+      >
+        {/* Real home ground photograph tinted in team colours */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <VenuePhoto
+            venueSlug={f.venueSlug}
+            name={f.venueName}
+            className={`h-full w-full transition duration-700 ${active ? 'scale-110 opacity-38' : 'opacity-20 group-hover:scale-108 group-hover:opacity-32'}`}
+          />
+          <span
+            className="absolute inset-0"
+            style={{ background: `linear-gradient(112deg, rgba(6,10,19,.93) 26%, rgba(6,10,19,.68) 66%, ${f.primaryColor}${active ? '66' : '32'} 100%)` }}
+          />
+        </span>
+
+        {/* Cursor-tracking liquid specular highlight */}
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: spotBg }}
+        />
+
+        {/* Animated team accent bar */}
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 transition-all duration-300"
+          style={{
+            width: active ? 6 : 4,
+            background: `linear-gradient(180deg, ${f.primaryColor}, ${f.secondaryColor})`,
+            boxShadow: active ? `0 0 18px ${f.primaryColor}` : undefined,
+          }}
+        />
+
+        <span className="relative flex items-center gap-3.5 pl-2">
+          <motion.span
+            animate={active ? { scale: [1, 1.09, 1.04], rotate: [0, -3, 0] } : { scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+            className="shrink-0"
+          >
+            <TeamChip id={f.id} size="lg" decorative />
+          </motion.span>
+          <span className="min-w-0 flex-1">
+            <span className="display block truncate text-xl font-bold leading-tight tracking-wide">{f.name}</span>
+            <span className="block truncate text-xs font-semibold text-gold">{f.archetype}</span>
+            <span className="block truncate text-[11px] text-muted">{f.city} · {f.venueName}</span>
+          </span>
+        </span>
+
+        <span className="relative mt-3 flex items-center justify-between gap-2 pl-2 text-xs text-text/85">
+          <span className="truncate">{f.target}</span>
+          {active && (
+            <motion.span
+              layoutId="picked-badge"
+              transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+              className="display shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-lg"
+              style={{ background: f.primaryColor, color: textOn(f.primaryColor) }}
+            >
+              Selected
+            </motion.span>
+          )}
+        </span>
+      </motion.button>
+    </motion.div>
+  );
+}
 
 export default function TeamSelect() {
   const manifest = useManifest();
@@ -45,205 +216,290 @@ export default function TeamSelect() {
   useEffect(() => setSaved(hasSavedAuction()), []);
 
   const chosen = FRANCHISES.find((f) => f.id === picked);
+  const accent = chosen?.primaryColor ?? '#e8b84b';
+  const secondary = chosen?.secondaryColor ?? '#3b82f6';
 
   return (
     <MotionConfig reducedMotion="user">
-    <main className="relative mx-auto flex min-h-dvh max-w-6xl flex-col overflow-x-clip px-4 pb-32 pt-8 sm:px-8 sm:pt-10">
-      <div
-        aria-hidden
-        className="ambient-glow absolute left-1/2 top-[-120px] h-[340px] w-[780px] rounded-full blur-[90px]"
-        style={{ background: chosen ? `radial-gradient(circle, ${chosen.primaryColor}38, transparent 70%)` : 'radial-gradient(circle, rgba(232,184,75,0.22), transparent 70%)' }}
-      />
-      <header className="relative">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local vector brand mark */}
-            <img src="/app-icon.svg" alt="" width={44} height={44} className="h-11 w-11 rounded-xl border border-gold/40 shadow-[0_0_24px_-6px_rgba(232,184,75,.55)]" />
-            <div>
-              <p className="display text-2xl font-bold leading-none tracking-wider text-text sm:text-3xl">
-                IPL AUCTION <span className="text-gold">DESK</span>
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">Unofficial 3D Fan Simulation</p>
-            </div>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1">
-            {iplLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- local vector competition emblem
-              <img src={iplLogo} alt="Indian Premier League" className="h-5 w-auto rounded bg-white/95 px-1.5 py-0.5 object-contain" />
-            ) : (
-              <span className="h-1.5 w-1.5 rounded-full bg-gold urgent" aria-hidden />
+      <div className="relative min-h-dvh overflow-x-clip bg-ink">
+        {/* Atmospheric Arena Backdrop: live stadium preview + sweeping floodlights + orbital rings + rising sparks */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <AnimatePresence mode="wait">
+            {chosen && (
+              <motion.div
+                key={chosen.venueSlug}
+                initial={{ opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 0.22, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0"
+              >
+                <VenuePhoto venueSlug={chosen.venueSlug} name={chosen.venueName} className="h-full w-full object-cover blur-[1px]" />
+              </motion.div>
             )}
-            <span className="display text-xs font-semibold uppercase tracking-[0.24em] text-gold">Mega Auction · Season 2026</span>
-          </div>
-        </div>
+          </AnimatePresence>
 
-        <h1 className="display mt-6 text-5xl font-bold leading-[0.94] sm:text-7xl">
-          Ten tables.
-          <br />
-          <span className="bg-gradient-to-r from-[#fff6d6] via-gold to-[#c8962e] bg-clip-text text-transparent">₹120 crore each.</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Take your seat in the first-person 3D auction hall with manual look controls and live glass displays.
-          Compete across marquee, capped, and uncapped category lots against nine logical AI rivals, then play or simulate the full 74-match season.
-        </p>
-
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {FEATURES.map((item) => (
-            <li key={item} className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-text/90">
-              <span aria-hidden className="mr-1.5 text-gold">◆</span>{item}
-            </li>
-          ))}
-        </ul>
-
-        <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
-          {HIGHLIGHTS.map(([value, label]) => (
-            <div key={label} className="liquid-glass rounded-[18px] px-3 py-2 text-center sm:text-left">
-              <dt className="text-[10px] uppercase tracking-widest text-muted">{label}</dt>
-              <dd className="num text-2xl font-bold leading-tight text-text">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div
-          role="note"
-          className="mt-4 flex max-w-2xl items-start gap-2.5 rounded-xl border border-warn/35 bg-warn/10 px-3.5 py-2.5 text-xs leading-relaxed text-text/90"
-        >
-          <span aria-hidden className="mt-0.5 shrink-0 rounded bg-warn px-1.5 py-0.5 display text-[10px] font-bold uppercase tracking-wider text-ink">Notice</span>
-          <p>
-            <strong>For fun only — unofficial fan simulation.</strong> This app is not affiliated with, endorsed by, sponsored by,
-            or linked to the official IPL, BCCI, or any franchise. All prices, bids, squads, and match results are simulated for entertainment.
-          </p>
-        </div>
-      </header>
-
-      {saved && (
-        <section aria-labelledby="resume-title" className="glass mt-6 flex flex-col gap-3 rounded-2xl p-4 sm:max-w-2xl sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: 'rgba(232,184,75,.55)' }}>
-          <div className="min-w-0">
-            <h2 id="resume-title" className="display text-sm font-semibold uppercase tracking-widest text-gold">Saved game found</h2>
-            <p className="mt-0.5 text-sm text-muted">
-              {resumeFailed
-                ? 'The saved game could not be read, so it cannot be resumed. Pick a franchise below to start a new auction.'
-                : 'Carry on from where you stopped. Picking a franchise starts a new auction.'}
-            </p>
-          </div>
-          {!resumeFailed && (
-            <button
-              onClick={() => {
-                audio.unlock();
-                if (!resume()) setResumeFailed(true);
-              }}
-              className="display flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-6 text-lg font-bold uppercase tracking-wider text-ink transition hover:brightness-110"
-            >
-              Resume <span aria-hidden>→</span>
-            </button>
-          )}
-        </section>
-      )}
-
-      <div className="mt-10 flex items-baseline justify-between gap-3">
-        <h2 className="display text-xl font-semibold uppercase tracking-widest text-muted">Choose your franchise</h2>
-        <span className="hidden text-xs text-muted sm:inline">
-          {hasTeamLogos ? 'All 10 team logos & IPL emblem loaded' : 'Original heraldic crests · Drop licensed files into assets-dropin/logos/'}
-        </span>
-      </div>
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {FRANCHISES.map((f, i) => {
-          const active = picked === f.id;
-          return (
-            <motion.button
-              key={f.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 26, delay: i * 0.03 }}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.985 }}
-              onClick={() => setPicked(f.id)}
-              aria-pressed={active}
-              className={`group liquid-glass relative overflow-hidden rounded-[22px] p-4 text-left transition-all ${active ? 'ring-1' : 'hover:border-white/30'}`}
-              style={{
-                borderColor: active ? f.primaryColor : undefined,
-                boxShadow: active ? `0 0 0 1px ${f.primaryColor}, 0 18px 46px -14px ${f.primaryColor}` : undefined,
-              }}
-            >
-              {/* Real home ground photograph softly tinted in the franchise colours */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-                <VenuePhoto
-                  venueSlug={f.venueSlug}
-                  name={f.venueName}
-                  className={`h-full w-full transition duration-500 ${active ? 'scale-105 opacity-32' : 'opacity-18 group-hover:scale-105 group-hover:opacity-28'}`}
-                />
-                <span
-                  className="absolute inset-0"
-                  style={{ background: `linear-gradient(108deg, rgba(6,10,19,.95) 28%, rgba(6,10,19,.74) 68%, ${f.primaryColor}${active ? '58' : '30'} 100%)` }}
-                />
-              </span>
-              <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 transition-all" style={{ background: `linear-gradient(180deg, ${f.primaryColor}, ${f.secondaryColor})` }} />
-              <span className="relative flex items-center gap-3 pl-2">
-                <TeamChip id={f.id} size="lg" decorative />
-                <span className="min-w-0 flex-1">
-                  <span className="display block truncate text-xl font-bold leading-tight">{f.name}</span>
-                  <span className="block truncate text-xs font-semibold text-gold">{f.archetype}</span>
-                  <span className="block truncate text-[11px] text-muted">{f.city} · {f.venueName}</span>
-                </span>
-              </span>
-              <span className="relative mt-3 flex items-center justify-between gap-2 pl-2 text-xs text-text/80">
-                <span className="truncate">{f.target}</span>
-                {active && (
-                  <motion.span
-                    layoutId="picked-badge"
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                    className="display shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                    style={{ background: f.primaryColor, color: textOn(f.primaryColor) }}
-                  >
-                    Selected
-                  </motion.span>
-                )}
-              </span>
-            </motion.button>
-          );
-        })}
-      </div>
-
-      <footer className="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl">
-          <strong>IPL Auction Desk</strong> is an unofficial, fun-to-play fan simulation — not affiliated with, endorsed by, or connected to the official IPL, BCCI, or any franchise.
-          Crests are original drawings unless licensed files are supplied; portraits &amp; grounds use verified free licences.
-        </p>
-        <button
-          onClick={() => setCredits(true)}
-          className="min-h-11 shrink-0 self-start rounded-xl border border-line px-4 font-semibold text-text transition-colors hover:border-gold hover:text-gold sm:self-auto"
-        >
-          Credits and licences
-        </button>
-      </footer>
-
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/90 p-3 backdrop-blur-xl sm:p-4" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto flex max-w-6xl items-center gap-4">
-          <p className="hidden flex-1 text-sm text-muted sm:block" aria-live="polite">
-            {chosen
-              ? <>You will run <strong className="text-text">{chosen.name}</strong> at {chosen.venueName}. The other nine AI tables bid on their own.</>
-              : 'Select a franchise to take your seat in the 3D auction hall.'}
-          </p>
-          <button
-            disabled={!chosen}
-            onClick={() => {
-              if (!chosen) return;
-              audio.unlock();
-              start(chosen.id);
+          {/* Deep stadium vignette */}
+          <div
+            className="absolute inset-0 transition-colors duration-700"
+            style={{
+              background: `radial-gradient(90% 60% at 50% 0%, ${accent}28 0%, rgba(6,10,19,0.72) 52%, #060a13 100%)`,
             }}
-            className={`display min-h-13 w-full rounded-xl px-8 text-xl font-bold uppercase tracking-wider transition hover:brightness-110 disabled:opacity-40 sm:w-auto ${chosen ? 'cta-shimmer' : ''}`}
-            style={chosen
-              ? { background: `linear-gradient(135deg, ${chosen.primaryColor}, ${chosen.secondaryColor})`, color: textOn(chosen.primaryColor), boxShadow: `0 12px 30px -10px ${chosen.primaryColor}` }
-              : { background: '#e8b84b', color: '#060a13' }}
-          >
-            {chosen ? `Enter the hall as ${chosen.code} →` : 'Pick a franchise'}
-          </button>
-        </div>
-      </div>
+          />
 
-      {credits && <Credits onClose={() => setCredits(false)} />}
-    </main>
+          {/* Sweeping floodlight cones */}
+          <div
+            className="hero-beam-a absolute -top-20 left-[12%] h-[580px] w-[340px]"
+            style={{
+              background: `conic-gradient(from 180deg at 50% 0%, transparent 0deg, ${accent}38 14deg, transparent 30deg)`,
+              filter: 'blur(26px)',
+            }}
+          />
+          <div
+            className="hero-beam-b absolute -top-20 right-[12%] h-[580px] w-[340px]"
+            style={{
+              background: `conic-gradient(from 180deg at 50% 0%, transparent 0deg, ${secondary}32 14deg, transparent 30deg)`,
+              filter: 'blur(26px)',
+            }}
+          />
+
+          {/* Rotating orbital arena ring */}
+          <svg
+            viewBox="0 0 600 600"
+            className="hero-orbit absolute right-[-180px] top-[-160px] h-[560px] w-[560px] opacity-[0.14]"
+          >
+            <circle cx="300" cy="300" r="260" fill="none" stroke={accent} strokeWidth="1" strokeDasharray="8 14" />
+            <circle cx="300" cy="300" r="205" fill="none" stroke="#ffffff" strokeWidth="0.7" strokeDasharray="3 10" />
+            <circle cx="300" cy="300" r="140" fill="none" stroke={accent} strokeWidth="1.2" />
+          </svg>
+
+          {/* Subtle rising stadium sparks */}
+          {SPARKS.map((sp, i) => (
+            <span
+              key={i}
+              className="hero-spark absolute bottom-20 rounded-full"
+              style={
+                {
+                  left: sp.left,
+                  width: sp.size,
+                  height: sp.size,
+                  background: i % 3 === 0 ? accent : '#f8d67a',
+                  boxShadow: `0 0 10px ${i % 3 === 0 ? accent : '#f8d67a'}`,
+                  '--dur': sp.dur,
+                  '--delay': sp.delay,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        <main className="relative z-10 mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-36 pt-6 sm:px-8 sm:pt-9">
+          <motion.header
+            initial="hidden"
+            animate="show"
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
+            className="relative"
+          >
+            <motion.div variants={HERO_ITEM} className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <motion.div
+                  whileHover={{ rotate: -8, scale: 1.06 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                  className="relative"
+                >
+                  <span
+                    aria-hidden
+                    className="pulse-ring absolute -inset-1 rounded-2xl border border-gold/45"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local vector brand mark */}
+                  <img
+                    src="/app-icon.svg"
+                    alt=""
+                    width={48}
+                    height={48}
+                    className="relative h-12 w-12 rounded-2xl border border-gold/50 shadow-[0_0_30px_-6px_rgba(232,184,75,.65)]"
+                  />
+                </motion.div>
+                <div>
+                  <p className="display text-2xl font-bold leading-none tracking-wider text-text sm:text-3xl">
+                    IPL AUCTION <span className="gold-liquid-text">DESK</span>
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">Unofficial 3D Fan Simulation</p>
+                </div>
+              </div>
+
+              <div className="liquid-pill inline-flex items-center gap-2 px-3.5 py-1.5">
+                {iplLogo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- local vector competition emblem
+                  <img src={iplLogo} alt="Indian Premier League" className="h-5 w-auto rounded bg-white/95 px-1.5 py-0.5 object-contain" />
+                ) : (
+                  <span className="h-2 w-2 rounded-full bg-gold urgent" aria-hidden />
+                )}
+                <span className="display text-xs font-semibold uppercase tracking-[0.22em] text-gold">Season 2026 · Live Sim</span>
+              </div>
+            </motion.div>
+
+            <motion.h1 variants={HERO_ITEM} className="display mt-7 text-[3.3rem] font-bold leading-[0.9] tracking-tight sm:text-7xl lg:text-[5.25rem]">
+              Ten tables.
+              <br />
+              <span className="gold-liquid-text">₹120 crore each.</span>
+            </motion.h1>
+
+            <motion.p variants={HERO_ITEM} className="mt-4 max-w-2xl text-sm leading-relaxed text-text/80 sm:text-base">
+              Take your seat at a round franchise table inside the 360° first-person 3D hall.
+              Outbid nine balanced AI rivals across 5-player Indian &amp; Foreign category lots, watch your Playing XI build live on the pitch, then run the full 74-match season.
+            </motion.p>
+
+            <motion.ul variants={HERO_ITEM} className="mt-4 flex flex-wrap gap-1.5">
+              {FEATURES.map((item) => (
+                <li key={item} className="liquid-pill px-3 py-1 text-[11px] font-medium text-text/95">
+                  <span aria-hidden className="mr-1.5 text-gold">◆</span>{item}
+                </li>
+              ))}
+            </motion.ul>
+
+            <dl className="mt-6 grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {HIGHLIGHTS.map((item, i) => (
+                <CountTile key={item.label} {...item} index={i} />
+              ))}
+            </dl>
+
+            <motion.div
+              variants={HERO_ITEM}
+              role="note"
+              className="liquid-glass mt-5 flex max-w-2xl items-start gap-2.5 rounded-[18px] border-warn/35 px-3.5 py-2.5 text-xs leading-relaxed text-text/90"
+            >
+              <span aria-hidden className="display mt-0.5 shrink-0 rounded-full bg-warn px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">Notice</span>
+              <p>
+                <strong>For fun only — unofficial fan simulation.</strong> Not affiliated with, endorsed by, sponsored by,
+                or linked to the official IPL, BCCI, or any franchise. All prices, bids, squads, and match results are simulated for entertainment.
+              </p>
+            </motion.div>
+          </motion.header>
+
+          {saved && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.35 }}
+              aria-labelledby="resume-title"
+              className="liquid-glass sheen-sweep mt-6 flex flex-col gap-3 rounded-[22px] border-gold/55 p-4 sm:max-w-2xl sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0">
+                <h2 id="resume-title" className="display text-sm font-semibold uppercase tracking-widest text-gold">Saved game found</h2>
+                <p className="mt-0.5 text-sm text-muted">
+                  {resumeFailed
+                    ? 'The saved game could not be read, so it cannot be resumed. Pick a franchise below to start a new auction.'
+                    : 'Carry on from where you stopped. Picking a franchise starts a new auction.'}
+                </p>
+              </div>
+              {!resumeFailed && (
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    audio.unlock();
+                    if (!resume()) setResumeFailed(true);
+                  }}
+                  className="cta-shimmer display flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gold px-6 text-lg font-bold uppercase tracking-wider text-ink"
+                >
+                  Resume <span aria-hidden>→</span>
+                </motion.button>
+              )}
+            </motion.section>
+          )}
+
+          <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="display text-xl font-bold uppercase tracking-[0.22em] text-text/90">Choose your franchise</h2>
+            <span className="liquid-pill hidden px-3 py-1 text-[11px] text-muted sm:inline">
+              {hasTeamLogos ? 'All 10 team logos & IPL emblem loaded' : 'Original heraldic crests'}
+              {chosen && <strong className="ml-2 text-gold">· {chosen.venueName}</strong>}
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {FRANCHISES.map((f, i) => (
+              <FranchiseCard key={f.id} f={f} index={i} active={picked === f.id} onSelect={() => setPicked(f.id)} />
+            ))}
+          </div>
+
+          <footer className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-2xl text-xs leading-relaxed">
+              <strong>IPL Auction Desk</strong> is an unofficial, fun-to-play fan simulation — not affiliated with, endorsed by, or connected to the official IPL, BCCI, or any franchise.
+              Crests are original drawings unless licensed files are supplied; portraits &amp; grounds use verified free licences.
+            </p>
+            <button
+              onClick={() => setCredits(true)}
+              className="liquid-pill min-h-11 shrink-0 self-start px-5 text-xs font-semibold text-text transition hover:border-gold hover:text-gold sm:self-auto"
+            >
+              Credits and licences
+            </button>
+          </footer>
+        </main>
+
+        {/* Floating liquid-glass capsule launch bar */}
+        <div
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
+          <motion.div
+            initial={{ y: 40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 28, delay: 0.25 }}
+            className="liquid-glass pointer-events-auto flex w-full max-w-4xl items-center gap-3 rounded-full px-3 py-2 sm:px-4 sm:py-2.5"
+            style={{
+              borderColor: chosen ? `${chosen.primaryColor}88` : undefined,
+              boxShadow: chosen
+                ? `inset 0 1px 1px rgba(255,255,255,.35), 0 22px 54px -18px ${chosen.primaryColor}`
+                : undefined,
+            }}
+          >
+            <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
+              {chosen && <TeamChip id={chosen.id} size="md" decorative />}
+              <p className="truncate text-sm text-muted" aria-live="polite">
+                {chosen
+                  ? <>Ready to lead <strong className="text-text">{chosen.name}</strong> · {chosen.venueName}</>
+                  : 'Select a franchise above to take your seat in the 3D auction hall.'}
+              </p>
+            </div>
+            <motion.button
+              whileHover={chosen ? { scale: 1.03 } : undefined}
+              whileTap={chosen ? { scale: 0.96 } : undefined}
+              disabled={!chosen}
+              onClick={() => {
+                if (!chosen) return;
+                audio.unlock();
+                start(chosen.id);
+              }}
+              className={`display flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-7 text-lg font-bold uppercase tracking-wider transition disabled:opacity-45 sm:w-auto sm:text-xl ${chosen ? 'cta-shimmer' : ''}`}
+              style={chosen
+                ? {
+                    background: `linear-gradient(135deg, ${chosen.primaryColor}, ${chosen.secondaryColor})`,
+                    color: textOn(chosen.primaryColor),
+                    boxShadow: `0 12px 30px -10px ${chosen.primaryColor}`,
+                  }
+                : { background: '#e8b84b', color: '#060a13' }}
+            >
+              {chosen ? (
+                <>
+                  <span>Enter the hall as {chosen.code}</span>
+                  <motion.span
+                    aria-hidden
+                    animate={{ x: [0, 4, 0] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    →
+                  </motion.span>
+                </>
+              ) : (
+                'Pick a franchise'
+              )}
+            </motion.button>
+          </motion.div>
+        </div>
+
+        {credits && <Credits onClose={() => setCredits(false)} />}
+      </div>
     </MotionConfig>
   );
 }

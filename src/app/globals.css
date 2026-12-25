@@ -180,6 +180,33 @@ body {
   50% { transform: translate(-48%, -12px) scale(1.08); opacity: 0.85; }
 }
 
+@keyframes goldFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes beamSweepA {
+  0%, 100% { transform: rotate(-24deg) scaleY(1); opacity: 0.22; }
+  50% { transform: rotate(-10deg) scaleY(1.08); opacity: 0.4; }
+}
+
+@keyframes beamSweepB {
+  0%, 100% { transform: rotate(22deg) scaleY(1.05); opacity: 0.2; }
+  50% { transform: rotate(8deg) scaleY(1); opacity: 0.36; }
+}
+
+@keyframes sparkRise {
+  0% { transform: translateY(20px) scale(0.4); opacity: 0; }
+  18% { opacity: 0.85; }
+  85% { opacity: 0.4; }
+  100% { transform: translateY(-220px) scale(1); opacity: 0; }
+}
+
+@keyframes orbitSpin {
+  to { transform: rotate(360deg); }
+}
+
 @layer components {
   .kbd {
     display: inline-flex;
@@ -225,8 +252,8 @@ body {
     position: absolute;
     inset: 0;
     width: 34%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    animation: sheenSweep 2.8s ease-in-out infinite;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: sheenSweep 2.6s ease-in-out infinite;
   }
 
   .pulse-ring {
@@ -236,6 +263,33 @@ body {
   .ambient-glow {
     pointer-events: none;
     animation: ambientDrift 9s ease-in-out infinite;
+  }
+
+  .gold-liquid-text {
+    background-image: linear-gradient(110deg, #fff6d6 0%, #e8b84b 26%, #fff1be 50%, #c8962e 74%, #fff6d6 100%);
+    background-size: 240% 240%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: goldFlow 6.5s ease-in-out infinite;
+  }
+
+  .hero-beam-a {
+    transform-origin: 50% 0%;
+    animation: beamSweepA 11s ease-in-out infinite;
+  }
+
+  .hero-beam-b {
+    transform-origin: 50% 0%;
+    animation: beamSweepB 13s ease-in-out infinite;
+  }
+
+  .hero-spark {
+    animation: sparkRise var(--dur, 7s) linear var(--delay, 0s) infinite;
+  }
+
+  .hero-orbit {
+    animation: orbitSpin 42s linear infinite;
   }
 }
 
@@ -252,7 +306,12 @@ body {
   .sheen-sweep::after,
   .cta-shimmer::after,
   .pulse-ring,
-  .ambient-glow {
+  .ambient-glow,
+  .gold-liquid-text,
+  .hero-beam-a,
+  .hero-beam-b,
+  .hero-spark,
+  .hero-orbit {
     animation: none;
   }
 }
