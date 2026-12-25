@@ -13,7 +13,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { AssetManifest } from '@/lib/assets';
 import { badgeUrl, drawBadgeContain, loadImage } from './board';
 import { isCheerClip, isClapClip, isSeatedClip, isStandClip, pickAvatars, pickClips, useGLBs, type ClipRef, type HallAssets } from './assets';
-import { AUCTIONEER, GAVEL_BLOCK, hash01, SEAT_HEIGHT, STAGE, TABLE, TABLE_BY_TEAM, TABLES, tableToWorld } from './layout';
+import { AUCTIONEER, GAVEL_BLOCK, hash01, indexTablesByTeam, SEAT_HEIGHT, STAGE, TABLE, TABLES, tableToWorld, type TableSpot } from './layout';
 import {
   aimBone, boneWorldPosition, clipPart, findSkeleton, poseRightArm, prepareClip, reachRightArm, solveReach, turnAboutVertical,
   type BoneKey, type RigInfo, type Skeleton,
@@ -34,6 +34,7 @@ interface PeopleProps {
   strikeSeq: number;
   /** When set (FPP mode), hides only that franchise's lead seated avatar so the camera sits cleanly at eye height. */
   hideUserLead?: string | null;
+  tables?: TableSpot[];
 }
 
 interface Seat {
@@ -47,8 +48,8 @@ interface Seat {
   seed: number;
 }
 
-function seatsFor(): Seat[] {
-  return TABLES.flatMap((t) =>
+function seatsFor(tables: TableSpot[]): Seat[] {
+  return tables.flatMap((t) =>
     // Seat every chair on both high and medium tiers so no rival chair sits vacant.
     t.seats.map((s, i) => ({ x: s.x, z: s.z, yaw: s.heading + Math.PI, team: t.team.id, table: t.index, lead: s.lead, seed: t.index * 16 + i })),
   );
@@ -93,10 +94,11 @@ const PADDLE_REST = TABLES.map((t) => {
   };
 });
 
-function usePaddleTextures(manifest: AssetManifest | null | undefined): Record<string, CanvasTexture> {
+function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: TableSpot[]): Record<string, CanvasTexture> {
+  const byTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
   const entries = useMemo(() => {
     const out: Record<string, { canvas: HTMLCanvasElement; texture: CanvasTexture }> = {};
-    for (const t of TABLES) {
+    for (const t of tables) {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
       canvas.height = 256;
@@ -105,13 +107,13 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined): Record<s
       out[t.team.id] = { canvas, texture };
     }
     return out;
-  }, []);
+  }, [tables]);
 
   useEffect(() => {
     let alive = true;
     const paint = (teamId: string, img: HTMLImageElement | null) => {
       const item = entries[teamId];
-      const table = TABLE_BY_TEAM[teamId];
+      const table = byTeam[teamId];
       if (!item || !table) return;
       const ctx = item.canvas.getContext('2d');
       if (!ctx) return;
@@ -125,9 +127,9 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined): Record<s
       if (img) drawBadgeContain(ctx, img, 30, 30, 196, 196, teamId === 'rr' ? 'circle' : undefined);
       item.texture.needsUpdate = true;
     };
-    for (const t of TABLES) paint(t.team.id, null);
+    for (const t of tables) paint(t.team.id, null);
     void Promise.all(
-      TABLES.map(async (t) => {
+      tables.map(async (t) => {
         const img = await loadImage(badgeUrl(manifest ?? null, t.team));
         if (alive && img) paint(t.team.id, img);
       }),
@@ -135,17 +137,17 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined): Record<s
     return () => {
       alive = false;
     };
-  }, [entries, manifest]);
+  }, [entries, manifest, tables, byTeam]);
 
   useEffect(() => () => Object.values(entries).forEach((e) => e.texture.dispose()), [entries]);
   return useMemo(() => Object.fromEntries(Object.entries(entries).map(([id, e]) => [id, e.texture])), [entries]);
 }
 
-function Paddles({ store, manifest }: { store: RefObject<Array<Group | null>>; manifest?: AssetManifest | null }) {
-  const decals = usePaddleTextures(manifest);
+function Paddles({ store, manifest, tables }: { store: RefObject<Array<Group | null>>; manifest?: AssetManifest | null; tables: TableSpot[] }) {
+  const decals = usePaddleTextures(manifest, tables);
   return (
     <>
-      {TABLES.map((t, i) => (
+      {tables.map((t, i) => (
         <group
           key={t.team.id}
           ref={(g) => {
@@ -454,8 +456,8 @@ function angleTo(actor: Actor, x: number, z: number): number {
 }
 
 /** A new bid: the lead delegate of that table raises the paddle, the table and part of the room look round. */
-function onHolder(cast: Cast, holder: string | null, now: number, stamp: number): void {
-  const table = holder ? TABLE_BY_TEAM[holder] : undefined;
+function onHolder(cast: Cast, holder: string | null, now: number, stamp: number, tableByTeam: Record<string, TableSpot>): void {
+  const table = holder ? tableByTeam[holder] : undefined;
   if (!table) return;
   const lead = table.seats.find((s) => s.lead) ?? table.seats[0];
   for (const actor of cast.seated) {
@@ -553,13 +555,14 @@ function updateActor(actor: Actor, now: number, dt: number, camera: Camera, fram
   return true;
 }
 
-function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUserLead }: PeopleProps) {
+function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUserLead, tables = TABLES }: PeopleProps) {
   const avatarList = useMemo(() => pickAvatars(assets, tier).map((a) => a.url), [assets, tier]);
   const clipRefs = useMemo(() => pickClips(assets, tier), [assets, tier]);
   const clipList = useMemo(() => [...new Set(clipRefs.map((c) => c.url))], [clipRefs]);
   const avatars = useGLBs(avatarList);
   const clipFiles = useGLBs(clipList);
-  const seats = useMemo(() => seatsFor(), []);
+  const seats = useMemo(() => seatsFor(tables), [tables]);
+  const tableByTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
   const cast = useMemo(() => buildCast(avatars, prepare(clipRefs, clipList, clipFiles, rig), seats, rig), [avatars, clipRefs, clipList, clipFiles, rig, seats]);
   const events = useEvents(holderId, strikeSeq);
   const seen = useRef({ holder: 0, strike: 0, strikeAt: -10, frame: 0 });
@@ -591,7 +594,7 @@ function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUs
     s.frame += 1;
     if (ev.holderStamp !== s.holder) {
       s.holder = ev.holderStamp;
-      onHolder(cast, ev.holder, now, ev.holderStamp);
+      onHolder(cast, ev.holder, now, ev.holderStamp, tableByTeam);
     }
     if (ev.strikeStamp !== s.strike) {
       s.strike = ev.strikeStamp;
@@ -657,7 +660,7 @@ function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUs
       {cast.all.map((actor) => (
         <primitive key={actor.root.uuid} object={actor.root} />
       ))}
-      <Paddles store={paddles} manifest={manifest} />
+      <Paddles store={paddles} manifest={manifest} tables={tables} />
       <Gavel store={gavel} />
     </group>
   );
@@ -735,8 +738,8 @@ function segmentMatrix(a: Vector3, b: Vector3, out: Matrix4): Matrix4 {
   return out.compose(_mid.addVectors(a, b).multiplyScalar(0.5), _sq.setFromUnitVectors(UP, _v), _one);
 }
 
-function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest }: PeopleProps) {
-  const seats = useMemo(() => seatsFor(), []);
+function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = TABLES }: PeopleProps) {
+  const seats = useMemo(() => seatsFor(tables), [tables]);
   const events = useEvents(holderId, strikeSeq);
   const paddles = useRef<Array<Group | null>>([]);
   const gavel = useRef<Group | null>(null);
@@ -852,7 +855,7 @@ function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest }: PeoplePr
         <primitive key={mesh.uuid} object={mesh} />
       ))}
       <StandInAuctioneer arm={hostArm} />
-      <Paddles store={paddles} manifest={manifest} />
+      <Paddles store={paddles} manifest={manifest} tables={tables} />
       <Gavel store={gavel} />
     </group>
   );

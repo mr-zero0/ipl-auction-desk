@@ -9,6 +9,7 @@ import {
   type Group, type InstancedMesh, type Mesh, type MeshStandardMaterial, type PointLight, type SpotLight,
 } from 'three';
 import { FRANCHISES, type FranchiseProfile } from '@/data/franchises';
+import { makeRng, shuffle } from '@/lib/rng';
 import { textOn } from '../ui';
 import type { HallBoard, HallProps } from './types';
 
@@ -27,10 +28,15 @@ const SKIN = ['#e0b08c', '#c68e63', '#a8744c', '#8d5a3a', '#d9a377'];
 const SUIT = ['#1b2436', '#232a3a', '#2c2f38', '#1d2b33', '#352b2b'];
 const CONFETTI = 180;
 
-const SEATS = FRANCHISES.map((f, i) => {
-  const angle = -ARC_SPREAD / 2 + (ARC_SPREAD * i) / (FRANCHISES.length - 1);
-  return { f, angle, x: Math.sin(angle) * ARC_RADIUS, z: STAGE_Z + Math.cos(angle) * ARC_RADIUS };
-});
+function seatsForSeed(seed?: number) {
+  const list = seed === undefined ? FRANCHISES : shuffle(FRANCHISES, makeRng(seed ^ 0x5f3759df));
+  return list.map((f, i) => {
+    const angle = -ARC_SPREAD / 2 + (ARC_SPREAD * i) / (list.length - 1);
+    return { f, angle, x: Math.sin(angle) * ARC_RADIUS, z: STAGE_Z + Math.cos(angle) * ARC_RADIUS };
+  });
+}
+
+type ProceduralSeat = ReturnType<typeof seatsForSeed>[number];
 
 function makeCanvas(width: number, height: number) {
   const canvas = document.createElement('canvas');
@@ -395,7 +401,7 @@ function Auctioneer({ strikeSeq, still }: { strikeSeq: number; still: boolean })
 }
 
 function Rig({
-  urgent, strikeSeq, still, fpp, userId, lookRef,
+  urgent, strikeSeq, still, fpp, userId, lookRef, seats,
 }: {
   urgent: boolean;
   strikeSeq: number;
@@ -403,13 +409,14 @@ function Rig({
   fpp?: boolean;
   userId?: string;
   lookRef?: { current: { yaw: number; pitch: number } };
+  seats: ProceduralSeat[];
 }) {
   const { camera, size } = useThree();
   const shake = useRef(0);
   const last = useRef(strikeSeq);
   const lookState = useRef<{ yaw: number; pitch: number } | null>(null);
   const aspect = size.width / size.height;
-  const seat = fpp ? SEATS.find((s) => s.f.id === userId) ?? SEATS[0] : null;
+  const seat = fpp ? seats.find((s) => s.f.id === userId) ?? seats[0] : null;
   const eyeX = seat ? seat.x - Math.sin(seat.angle) * 0.25 : 0;
   const eyeZ = seat ? seat.z - Math.cos(seat.angle) * 0.25 : 0;
   const eyeY = 1.32;
@@ -475,10 +482,10 @@ function Rig({
   return null;
 }
 
-function HolderSpot({ holderId, color }: { holderId: string | null; color: string }) {
+function HolderSpot({ holderId, color, seats }: { holderId: string | null; color: string; seats: ProceduralSeat[] }) {
   const light = useRef<SpotLight>(null);
   const target = useMemo(() => new Object3D(), []);
-  const seat = SEATS.find((s) => s.f.id === holderId);
+  const seat = seats.find((s) => s.f.id === holderId);
 
   useEffect(() => {
     if (light.current) light.current.target = target;
@@ -587,8 +594,9 @@ export interface ProceduralSceneProps extends HallProps {
 }
 
 /** Scene content only: mount it inside a Canvas (it is the Suspense fallback of the photographic hall). */
-export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, still = false, lite = false, fpp = false, lookRef }: ProceduralSceneProps) {
+export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, still = false, lite = false, fpp = false, lookRef, layoutSeed }: ProceduralSceneProps) {
   const labels = useTableLabels();
+  const seats = useMemo(() => seatsForSeed(layoutSeed), [layoutSeed]);
   const color = FRANCHISES.find((f) => f.id === holderId)?.primaryColor ?? NEUTRAL;
   return (
     <>
@@ -599,11 +607,11 @@ export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, st
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[-10, 4, 6]} rotation={[0, Math.PI / 2, 0]} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[10, 4, 6]} rotation={[0, -Math.PI / 2, 0]} scale={[10, 4, 1]} />
       </Environment>
-      <Rig urgent={urgent} strikeSeq={strikeSeq} still={still} fpp={fpp} userId={userId} lookRef={lookRef} />
+      <Rig urgent={urgent} strikeSeq={strikeSeq} still={still} fpp={fpp} userId={userId} lookRef={lookRef} seats={seats} />
       <Room board={board} color={color} urgent={urgent} still={still} />
       <Auctioneer strikeSeq={strikeSeq} still={still} />
-      <HolderSpot holderId={holderId} color={color} />
-      {SEATS.map((s, i) => (
+      <HolderSpot holderId={holderId} color={color} seats={seats} />
+      {seats.map((s, i) => (
         <Delegation key={s.f.id} f={s.f} angle={s.angle} x={s.x} z={s.z} index={i} label={labels[s.f.id]} raised={s.f.id === holderId} isUser={s.f.id === userId} />
       ))}
       {!still && <Confetti strikeSeq={strikeSeq} color={color} />}

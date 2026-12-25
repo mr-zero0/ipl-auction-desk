@@ -17,7 +17,7 @@ import { playerKey } from '@/lib/slug';
 import type { Franchise, Player } from '@/lib/types';
 import { useGame } from '@/store/game';
 import CategoryWheel from './CategoryWheel';
-import { TABLE_BY_TEAM } from './hall/layout';
+import { indexTablesByTeam, tablesForSeed } from './hall/layout';
 import type { HallBoard } from './Hall3D';
 import LiveXIPitch from './LiveXI';
 import PlayerPhoto, { usePlayerPhoto } from './media/PlayerPhoto';
@@ -91,7 +91,8 @@ function useAuctionSound(fxSeq: number, fxKind: AuctionState['fx']['kind'], done
         audio.userBid();
         audio.haptic(50);
       } else {
-        const tbl = state.holderId ? TABLE_BY_TEAM[state.holderId] : undefined;
+        const tblMap = indexTablesByTeam(tablesForSeed(state.seed));
+        const tbl = state.holderId ? tblMap[state.holderId] : undefined;
         audio.bid(tbl ? audio.panFor(tbl.x, tbl.z) : 0);
       }
     } else if (fxKind === 'sold') {
@@ -212,7 +213,7 @@ function UrgentEdgeGlow() {
 }
 
 const HallStage = memo(function HallStage({
-  holderId, userId, strikeSeq, board, done, allocatedCount,
+  holderId, userId, strikeSeq, board, done, allocatedCount, layoutSeed,
 }: {
   holderId: string | null;
   userId: string;
@@ -220,6 +221,7 @@ const HallStage = memo(function HallStage({
   board: HallBoard;
   done: boolean;
   allocatedCount: number;
+  layoutSeed: number;
 }) {
   const urgent = useGame((s) => {
     const a = s.auction;
@@ -229,7 +231,7 @@ const HallStage = memo(function HallStage({
     <div className="stage fixed inset-0 z-0 overflow-hidden">
       <div className="absolute inset-0">
         <HallBoundary>
-          <Hall3D holderId={holderId} userId={userId} strikeSeq={strikeSeq} urgent={urgent} board={board} fpp />
+          <Hall3D holderId={holderId} userId={userId} strikeSeq={strikeSeq} urgent={urgent} board={board} layoutSeed={layoutSeed} fpp />
         </HallBoundary>
       </div>
       {done && (
@@ -1310,6 +1312,7 @@ function AuctionView() {
   const spinCategory = useGame((s) => s.spinCategory);
   const simulateRest = useGame((s) => s.simulateRest);
 
+  const seed = useGame((s) => s.auction!.seed);
   const userId = useGame((s) => s.auction!.userId);
   const franchises = useGame((s) => s.auction!.franchises);
   const pool = useGame((s) => s.auction!.pool);
@@ -1436,7 +1439,7 @@ function AuctionView() {
     <MotionConfig reducedMotion="user">
       <div className="relative h-dvh w-screen overflow-hidden bg-ink" style={{ ['--team' as string]: team.primaryColor }}>
         {/* Layer 0: Full-bleed First-Person Perspective 3D Auction Hall */}
-        <HallStage holderId={holderId} userId={userId} strikeSeq={sales.length} board={board} done={done} allocatedCount={allocatedLen} />
+        <HallStage holderId={holderId} userId={userId} strikeSeq={sales.length} board={board} done={done} allocatedCount={allocatedLen} layoutSeed={seed} />
         <UrgentEdgeGlow />
 
         {/* Layer 1: Single-row floating top bar (never wraps onto the 3D LED wall on narrow phones) */}

@@ -1,4 +1,5 @@
 import { FRANCHISES, type FranchiseProfile } from '@/data/franchises';
+import { makeRng, shuffle } from '@/lib/rng';
 
 /**
  * Floor plan of the photographic hall, in metres. Y is up, the stage is at -Z and the room at +Z.
@@ -68,12 +69,12 @@ export function tableToWorld(table: { x: number; z: number; angle: number }, lx:
   return [table.x + lx * c + lz * s, table.z - lx * s + lz * c];
 }
 
-function buildTables(): TableSpot[] {
-  const perRow = Math.ceil(FRANCHISES.length / ROWS.length);
-  return FRANCHISES.map((team, index) => {
+function buildTables(franchises: readonly FranchiseProfile[] = FRANCHISES): TableSpot[] {
+  const perRow = Math.ceil(franchises.length / ROWS.length);
+  return franchises.map((team, index) => {
     const row = Math.min(ROWS.length - 1, Math.floor(index / perRow));
     const inRow = index - row * perRow;
-    const count = Math.min(perRow, FRANCHISES.length - row * perRow);
+    const count = Math.min(perRow, franchises.length - row * perRow);
     const { radius, pitch } = ROWS[row];
     const angle = (inRow - (count - 1) / 2) * pitch;
     const x = Math.sin(angle) * radius;
@@ -93,8 +94,19 @@ function buildTables(): TableSpot[] {
   });
 }
 
+/** Deterministic per-auction seating chart: shuffles all 10 franchises across the 10 floor table slots. */
+export function tablesForSeed(seed?: number): TableSpot[] {
+  if (seed === undefined) return TABLES;
+  const rng = makeRng(seed ^ 0x5f3759df);
+  return buildTables(shuffle(FRANCHISES, rng));
+}
+
+export function indexTablesByTeam(tables: TableSpot[]): Record<string, TableSpot> {
+  return Object.fromEntries(tables.map((t) => [t.team.id, t]));
+}
+
 export const TABLES: TableSpot[] = buildTables();
-export const TABLE_BY_TEAM: Record<string, TableSpot> = Object.fromEntries(TABLES.map((t) => [t.team.id, t]));
+export const TABLE_BY_TEAM: Record<string, TableSpot> = indexTablesByTeam(TABLES);
 
 /** Deterministic pseudo-random number in [0, 1) from an integer seed (the hall must look the same on every visit). */
 export function hash01(seed: number): number {

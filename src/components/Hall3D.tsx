@@ -17,7 +17,7 @@ import {
 import Backdrop from './hall/Backdrop';
 import { useWallTexture } from './hall/board';
 import { publishReport, useHallControl } from './hall/control';
-import { LECTERN, STAGE, TABLE_BY_TEAM, tableToWorld, WALL, WALL_CENTRE_Y } from './hall/layout';
+import { indexTablesByTeam, LECTERN, STAGE, tablesForSeed, tableToWorld, WALL, WALL_CENTRE_Y, type TableSpot } from './hall/layout';
 import HallLights from './hall/Lights';
 import People, { hasCast } from './hall/People';
 import { PROCEDURAL_CAMERA, ProceduralScene } from './hall/ProceduralHall';
@@ -41,8 +41,8 @@ interface FppLook {
   pitch: number;
 }
 
-function fppSeatPose(userId: string) {
-  const table = TABLE_BY_TEAM[userId] ?? Object.values(TABLE_BY_TEAM)[0];
+function fppSeatPose(userId: string, tableByTeam: Record<string, TableSpot>) {
+  const table = tableByTeam[userId] ?? Object.values(tableByTeam)[0];
   const lead = table.seats.find((s) => s.lead) ?? table.seats[0];
   const [ex, ez] = tableToWorld(table, lead.lx, lead.lz - 0.08);
   const eye = new Vector3(ex, FPP_EYE_Y, ez);
@@ -170,7 +170,15 @@ interface Shot {
   fov: number;
 }
 
-function shotPose(name: Exclude<CamName, 'auto'>, t: number, aspect: number, holderId: string | null, userId: string, urgent: boolean): Shot {
+function shotPose(
+  name: Exclude<CamName, 'auto'>,
+  t: number,
+  aspect: number,
+  holderId: string | null,
+  userId: string,
+  urgent: boolean,
+  tableByTeam: Record<string, TableSpot>,
+): Shot {
   const narrow = aspect < 1 ? 18 : aspect < 1.5 ? 8 : 0;
   const push = urgent ? 1.1 : 0;
   switch (name) {
@@ -187,7 +195,7 @@ function shotPose(name: Exclude<CamName, 'auto'>, t: number, aspect: number, hol
         fov: 40 + narrow * 0.9,
       };
     case 'table': {
-      const table = TABLE_BY_TEAM[holderId ?? userId] ?? TABLE_BY_TEAM[userId] ?? Object.values(TABLE_BY_TEAM)[0];
+      const table = tableByTeam[holderId ?? userId] ?? tableByTeam[userId] ?? Object.values(tableByTeam)[0];
       const [cx, cz] = tableToWorld(table, 0.85, -2.9);
       const [lx, lz] = tableToWorld(table, 0, 0.3);
       return {
@@ -197,7 +205,7 @@ function shotPose(name: Exclude<CamName, 'auto'>, t: number, aspect: number, hol
       };
     }
     case 'user': {
-      const { eye } = fppSeatPose(userId);
+      const { eye } = fppSeatPose(userId, tableByTeam);
       return {
         pos: eye,
         look: new Vector3(0, 2.1, WALL.z + 1.0),
@@ -223,9 +231,9 @@ function shotPose(name: Exclude<CamName, 'auto'>, t: number, aspect: number, hol
 }
 
 function BroadcastDirector({
-  cam, holderId, userId, strikeSeq, urgent, status, still,
+  cam, holderId, userId, strikeSeq, urgent, status, still, tableByTeam,
 }: {
-  cam: CamName; holderId: string | null; userId: string; strikeSeq: number; urgent: boolean; status: HallBoard['status']; still: boolean;
+  cam: CamName; holderId: string | null; userId: string; strikeSeq: number; urgent: boolean; status: HallBoard['status']; still: boolean; tableByTeam: Record<string, TableSpot>;
 }) {
   const { camera, size } = useThree();
   const state = useRef({
@@ -250,7 +258,7 @@ function BroadcastDirector({
     let cut = false;
     if (still) {
       s.active = cam === 'auto' ? 'wide' : cam;
-      const pose = shotPose(s.active, 0, aspect, holderId, userId, false);
+      const pose = shotPose(s.active, 0, aspect, holderId, userId, false, tableByTeam);
       camera.position.copy(pose.pos);
       camera.lookAt(pose.look);
       if (Math.abs(camera.fov - pose.fov) > 0.05) {
@@ -304,7 +312,7 @@ function BroadcastDirector({
     }
 
     s.shake = Math.max(0, s.shake - dt * 2.6);
-    const pose = shotPose(s.active, t, aspect, holderId, userId, urgent);
+    const pose = shotPose(s.active, t, aspect, holderId, userId, urgent, tableByTeam);
     if (!s.initialized || cut) {
       s.initialized = true;
       camera.position.copy(pose.pos);
@@ -340,12 +348,12 @@ function ReadySignal({ tier, standIns }: { tier: Quality; standIns: string[] }) 
 }
 
 function FppDirector({
-  userId, still, lookRef,
+  userId, still, lookRef, tableByTeam,
 }: {
-  userId: string; still: boolean; lookRef: RefObject<FppLook>;
+  userId: string; still: boolean; lookRef: RefObject<FppLook>; tableByTeam: Record<string, TableSpot>;
 }) {
   const { camera, size } = useThree();
-  const seat = useMemo(() => fppSeatPose(userId), [userId]);
+  const seat = useMemo(() => fppSeatPose(userId, tableByTeam), [userId, tableByTeam]);
   const state = useRef({
     yaw: seat.baseYaw,
     pitch: seat.basePitch,
@@ -353,9 +361,11 @@ function FppDirector({
   });
 
   useEffect(() => {
+    lookRef.current.yaw = 0;
+    lookRef.current.pitch = 0;
     state.current.yaw = seat.baseYaw;
     state.current.pitch = seat.basePitch;
-  }, [seat]);
+  }, [seat, lookRef]);
 
   useFrame((_, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
@@ -393,7 +403,7 @@ function FppDirector({
 }
 
 function PhotoHallScene({
-  assets, manifest, rig, tier, cam, holderId, userId, strikeSeq, urgent, board, still, fpp, lookRef,
+  assets, manifest, rig, tier, cam, holderId, userId, strikeSeq, urgent, board, still, fpp, lookRef, tables, tableByTeam,
 }: HallProps & {
   assets: HallAssets;
   manifest: AssetManifest | null;
@@ -403,6 +413,8 @@ function PhotoHallScene({
   still: boolean;
   fpp: boolean;
   lookRef: RefObject<FppLook>;
+  tables: TableSpot[];
+  tableByTeam: Record<string, TableSpot>;
 }) {
   const gl = useThree((s) => s.gl);
   const holderTeam = FRANCHISES.find((f) => f.id === holderId);
@@ -421,7 +433,7 @@ function PhotoHallScene({
       <color attach="background" args={['#07080d']} />
       <fog attach="fog" args={['#07080d', 16, 42]} />
       <Backdrop env={assets.env} backdropUrl={backdropUrl} house={house} anisotropy={anisotropy} />
-      <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} />
+      <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} tableByTeam={tableByTeam} />
       <HallSet
         assets={assets}
         anisotropy={anisotropy}
@@ -434,13 +446,13 @@ function PhotoHallScene({
         dustCount={still ? 0 : tier === 'high' ? 160 : 72}
         still={still}
       />
-      <Tables assets={assets} manifest={manifest} userId={userId} holderId={holderId} />
-      <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} />
+      <Tables assets={assets} manifest={manifest} userId={userId} holderId={holderId} tables={tables} />
+      <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} tables={tables} />
       {!still && <HallConfetti strikeSeq={strikeSeq} color={color} secondary={secondary} />}
       {fpp ? (
-        <FppDirector userId={userId} still={still} lookRef={lookRef} />
+        <FppDirector userId={userId} still={still} lookRef={lookRef} tableByTeam={tableByTeam} />
       ) : (
-        <BroadcastDirector cam={cam} holderId={holderId} userId={userId} strikeSeq={strikeSeq} urgent={urgent} status={board.status} still={still} />
+        <BroadcastDirector cam={cam} holderId={holderId} userId={userId} strikeSeq={strikeSeq} urgent={urgent} status={board.status} still={still} tableByTeam={tableByTeam} />
       )}
       <ReadySignal tier={tier} standIns={standIns} />
       <EffectComposer multisampling={0}>
@@ -462,6 +474,8 @@ export default function Hall3D(props: HallProps) {
   const [autoTier, setAutoTier] = useState<Quality>(() => rememberedQuality() ?? initialQuality(gpu));
   const [photoFailed, setPhotoFailed] = useState(false);
   const fpp = !!props.fpp;
+  const tables = useMemo(() => tablesForSeed(props.layoutSeed), [props.layoutSeed]);
+  const tableByTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
   const lookRef = useRef<FppLook>({ yaw: 0, pitch: 0 });
   const dragRef = useRef<{ active: boolean; x: number; y: number; yaw: number; pitch: number }>({ active: false, x: 0, y: 0, yaw: 0, pitch: 0 });
   const lastTapRef = useRef(0);
@@ -567,7 +581,7 @@ export default function Hall3D(props: HallProps) {
   const rigReady = !assets.rigUrl || rig !== undefined;
   const renderPhoto = usePhoto && rigReady;
   const fallbackScene = <ProceduralScene {...props} still={reduced} lite={tier === 'low'} lookRef={lookRef} />;
-  const fppInit = fpp ? fppSeatPose(props.userId) : null;
+  const fppInit = fpp ? fppSeatPose(props.userId, tableByTeam) : null;
 
   return (
     <div
@@ -604,6 +618,8 @@ export default function Hall3D(props: HallProps) {
                 still={reduced}
                 fpp={fpp}
                 lookRef={lookRef}
+                tables={tables}
+                tableByTeam={tableByTeam}
               />
             </Suspense>
           </PhotoErrorBoundary>

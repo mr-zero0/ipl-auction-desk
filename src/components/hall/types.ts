@@ -25,6 +25,8 @@ export interface HallProps {
   board: HallBoard;
   /** True for first-person view from the user's lead seat at their franchise table. */
   fpp?: boolean;
+  /** Seed used to randomize each franchise's table slot and first-person POV per auction. */
+  layoutSeed?: number;
 }
 
 /** high and medium render the photographic hall; low is the procedural hall. */

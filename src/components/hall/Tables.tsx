@@ -10,13 +10,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { AssetManifest } from '@/lib/assets';
 import { tileMaps, type HallAssets } from './assets';
 import { useTableBoards } from './board';
-import { clothColor, hash01, TABLE, TABLES, tableToWorld } from './layout';
+import { clothColor, hash01, TABLE, TABLES, tableToWorld, type TableSpot } from './layout';
 import { InstancedProp, placeAt } from './props';
 import { buildRoundClothGeometry, createGlowDiscTexture, createSoftShadowTexture, usePbr } from './surfaces';
 
 /** The ten delegation tables: cloth in the franchise colour, printed board, chairs, laptops, bottles, papers. */
-
-const TEAMS = TABLES.map((t) => t.team);
 
 function instanced(geometry: BufferGeometry, material: Material, matrices: Matrix4[], shadows = true): InstancedMesh {
   const mesh = new InstancedMesh(geometry, material, matrices.length);
@@ -34,7 +32,7 @@ function disposeInstanced(mesh: InstancedMesh) {
   mesh.dispose();
 }
 
-function Cloths({ assets }: { assets: HallAssets }) {
+function Cloths({ assets, tables }: { assets: HallAssets; tables: TableSpot[] }) {
   const set = assets.textures.tablecloth;
   const maps = usePbr(set);
   const { mesh, rim } = useMemo(() => {
@@ -53,9 +51,9 @@ function Cloths({ assets }: { assets: HallAssets }) {
       envMapIntensity: 0.9,
     });
     material.normalScale.set(0.75, 0.75);
-    const inst = instanced(geometry, material, TABLES.map((t) => placeAt(t.x, 0, t.z, t.angle)));
+    const inst = instanced(geometry, material, tables.map((t) => placeAt(t.x, 0, t.z, t.angle)));
     const color = new Color();
-    TABLES.forEach((t, i) => inst.setColorAt(i, color.set(clothColor(t.team.primaryColor))));
+    tables.forEach((t, i) => inst.setColorAt(i, color.set(clothColor(t.team.primaryColor))));
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
 
     // Gold piped trim around the edge of every round table top.
@@ -63,10 +61,10 @@ function Cloths({ assets }: { assets: HallAssets }) {
     rimGeo.rotateX(Math.PI / 2);
     rimGeo.translate(0, TABLE.height - 0.005, 0);
     const rimMat = new MeshStandardMaterial({ color: '#d4af37', metalness: 0.85, roughness: 0.28 });
-    const rimInst = instanced(rimGeo, rimMat, TABLES.map((t) => placeAt(t.x, 0, t.z, t.angle)), false);
+    const rimInst = instanced(rimGeo, rimMat, tables.map((t) => placeAt(t.x, 0, t.z, t.angle)), false);
 
     return { mesh: inst, rim: rimInst };
-  }, [maps, set]);
+  }, [maps, set, tables]);
   useEffect(
     () => () => {
       disposeInstanced(mesh);
@@ -82,14 +80,15 @@ function Cloths({ assets }: { assets: HallAssets }) {
   );
 }
 
-function Boards({ manifest, userId }: { manifest: AssetManifest | null; userId: string }) {
-  const textures = useTableBoards(manifest, TEAMS, userId);
+function Boards({ manifest, userId, tables }: { manifest: AssetManifest | null; userId: string; tables: TableSpot[] }) {
+  const teams = useMemo(() => tables.map((t) => t.team), [tables]);
+  const textures = useTableBoards(manifest, teams, userId);
   const arc = 1.72;
   const thetaStart = Math.PI - arc / 2;
   const boardR = TABLE.radius + 0.068;
   return (
     <>
-      {TABLES.map((t) => (
+      {tables.map((t) => (
         <group key={t.team.id} position={[t.x, 0, t.z]} rotation={[0, t.angle, 0]}>
           {/* Curved stage-facing franchise banner wrapping smoothly around the round table skirt */}
           <mesh position={[0, 0.39, 0]} castShadow receiveShadow>
@@ -385,7 +384,7 @@ function LaptopGlowPools() {
 }
 
 /** Subtle franchise-coloured skirt bounce ring on the carpet (pulses gently for the leading bidder). */
-function SkirtBounceRings({ holderId }: { holderId?: string | null }) {
+function SkirtBounceRings({ holderId, tables }: { holderId?: string | null; tables: TableSpot[] }) {
   const matRef = useRef<MeshBasicMaterial | null>(null);
   const { mesh, glowTex } = useMemo(() => {
     const tex = createGlowDiscTexture();
@@ -399,12 +398,12 @@ function SkirtBounceRings({ holderId }: { holderId?: string | null }) {
       depthWrite: false,
     });
     matRef.current = mat;
-    const inst = instanced(geo, mat, TABLES.map((t) => placeAt(t.x, 0.011, t.z, t.angle)), false);
+    const inst = instanced(geo, mat, tables.map((t) => placeAt(t.x, 0.011, t.z, t.angle)), false);
     const c = new Color();
-    TABLES.forEach((t, i) => inst.setColorAt(i, c.set(t.team.primaryColor)));
+    tables.forEach((t, i) => inst.setColorAt(i, c.set(t.team.primaryColor)));
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     return { mesh: inst, glowTex: tex };
-  }, []);
+  }, [tables]);
   useFrame(({ clock }) => {
     if (matRef.current) matRef.current.opacity = holderId ? 0.16 + Math.sin(clock.elapsedTime * 3.2) * 0.04 : 0.14;
   });
@@ -423,15 +422,16 @@ interface TablesProps {
   manifest: AssetManifest | null;
   userId: string;
   holderId?: string | null;
+  tables?: TableSpot[];
 }
 
-export default function Tables({ assets, manifest, userId, holderId = null }: TablesProps) {
+export default function Tables({ assets, manifest, userId, holderId = null, tables = TABLES }: TablesProps) {
   return (
     <group>
       <ContactAO />
-      <SkirtBounceRings holderId={holderId} />
-      <Cloths assets={assets} />
-      <Boards manifest={manifest} userId={userId} />
+      <SkirtBounceRings holderId={holderId} tables={tables} />
+      <Cloths assets={assets} tables={tables} />
+      <Boards manifest={manifest} userId={userId} tables={tables} />
       <Chairs assets={assets} />
       <TableLamps />
       <Laptops assets={assets} />

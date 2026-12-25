@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Color, CylinderGeometry, Object3D, Vector3, type DirectionalLight, type Mesh, type PointLight, type SpotLight } from 'three';
-import { AUCTIONEER, STAGE, STAGE_CENTRE_Z, TABLE_BY_TEAM, TRUSS, WALL, WALL_CENTRE_Y } from './layout';
+import { AUCTIONEER, STAGE, STAGE_CENTRE_Z, TABLE_BY_TEAM, TRUSS, WALL, WALL_CENTRE_Y, type TableSpot } from './layout';
 import { createBeamMaterial } from './surfaces';
 import type { Quality } from './types';
 
@@ -140,7 +140,7 @@ function WallGlow({ color, strikeSeq }: { color: string; strikeSeq: number }) {
 }
 
 /** The follow spot on the delegation that holds the bid, with its shaft of light. */
-function FollowSpot({ holderId, color, beams }: { holderId: string | null; color: string; beams: boolean }) {
+function FollowSpot({ holderId, color, beams, tableByTeam }: { holderId: string | null; color: string; beams: boolean; tableByTeam: Record<string, TableSpot> }) {
   const light = useRef<SpotLight>(null);
   const shaft = useRef<Mesh>(null);
   const origin = useMemo(() => new Vector3(0, TRUSS.y - 0.5, TRUSS.z + 0.3), []);
@@ -154,7 +154,7 @@ function FollowSpot({ holderId, color, beams }: { holderId: string | null; color
   // Unit-length cone along +Z, stretched to reach the table: narrow at the lamp, wide at the floor.
   const cone = useMemo(() => new CylinderGeometry(0.09, 1.5, 1, 32, 1, true).rotateX(-Math.PI / 2), []);
   const aim = useMemo(() => new Vector3(), []);
-  const table = holderId ? TABLE_BY_TEAM[holderId] : undefined;
+  const table = holderId ? tableByTeam[holderId] : undefined;
 
   useEffect(() => {
     if (light.current) light.current.target = target;
@@ -209,9 +209,10 @@ interface LightsProps {
   color: string;
   beams: boolean;
   strikeSeq?: number;
+  tableByTeam?: Record<string, TableSpot>;
 }
 
-export default function HallLights({ tier, lightDirection, holderId, color, beams, strikeSeq = 0 }: LightsProps) {
+export default function HallLights({ tier, lightDirection, holderId, color, beams, strikeSeq = 0, tableByTeam = TABLE_BY_TEAM }: LightsProps) {
   const direction = useMemo(() => {
     if (!lightDirection) return KEY_FALLBACK;
     const v = new Vector3(...lightDirection).normalize();
@@ -228,7 +229,7 @@ export default function HallLights({ tier, lightDirection, holderId, color, beam
       <StageWash tier={tier} />
       <Rims tier={tier} color={color} />
       <WallGlow color={color} strikeSeq={strikeSeq} />
-      <FollowSpot holderId={holderId} color={color} beams={beams} />
+      <FollowSpot holderId={holderId} color={color} beams={beams} tableByTeam={tableByTeam} />
     </>
   );
 }
