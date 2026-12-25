@@ -1,0 +1,172 @@
+{
+  "class": "props",
+  "generatedBy": "scripts/assets/fetch-props.mjs",
+  "items": [
+    {
+      "id": "chair",
+      "kind": "prop",
+      "files": {
+        "glb": "props/chair.glb"
+      },
+      "source": {
+        "name": "Poly Haven (dining_chair_02)",
+        "url": "https://polyhaven.com/a/dining_chair_02",
+        "author": "Kuutti Siitonen (Poly Haven)",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Dining Chair 02 by Kuutti Siitonen, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Wooden banquet/dining chair",
+        "height": 0.9,
+        "yaw": 0,
+        "size": [
+          0.401,
+          0.9,
+          0.533
+        ],
+        "triangles": 22013
+      },
+      "bytes": {
+        "glb": 517776
+      },
+      "sha256": {
+        "glb": "d68b6cc4e85e312fc49b5bca9aa2941ba44a4fe7627b02979bd3eee5e5c8969c"
+      }
+    },
+    {
+      "id": "laptop",
+      "kind": "prop",
+      "files": {
+        "glb": "props/laptop.glb"
+      },
+      "source": {
+        "name": "Poly Haven (classic_laptop)",
+        "url": "https://polyhaven.com/a/classic_laptop",
+        "author": "Arrangemonk",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Classic Laptop by Arrangemonk, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Classic laptop computer",
+        "width": 0.34,
+        "yaw": 180,
+        "size": [
+          0.34,
+          0.283,
+          0.253
+        ],
+        "triangles": 14450
+      },
+      "bytes": {
+        "glb": 575608
+      },
+      "sha256": {
+        "glb": "968ee8864585b01555182ba779e098f9993693692606baa8d02138daefb6580b"
+      }
+    },
+    {
+      "id": "water-bottle",
+      "kind": "prop",
+      "files": {
+        "glb": "props/water-bottle.glb"
+      },
+      "source": {
+        "name": "Khronos glTF Sample Assets (WaterBottle)",
+        "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle",
+        "author": "Microsoft / Khronos Group",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "WaterBottle sample asset, Khronos glTF-Sample-Assets (CC0)."
+      },
+      "meta": {
+        "name": "Water bottle prop",
+        "height": 0.22,
+        "yaw": 0,
+        "size": [
+          0.092,
+          0.22,
+          0.092
+        ],
+        "triangles": 4510
+      },
+      "bytes": {
+        "glb": 197268
+      },
+      "sha256": {
+        "glb": "f01c0977a32f441ea57d285678ccfdd014a4eef91b26a3c1e4f33c56c476030e"
+      }
+    },
+    {
+      "id": "tv-camera",
+      "kind": "prop",
+      "files": {
+        "glb": "props/tv-camera.glb"
+      },
+      "source": {
+        "name": "Poly Haven (vintage_video_camera)",
+        "url": "https://polyhaven.com/a/vintage_video_camera",
+        "author": "James Ray Cock, Jenelle van Heerden",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Vintage Video Camera by James Ray Cock, Jenelle van Heerden, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Broadcast studio video camera",
+        "height": 1.75,
+        "yaw": 0,
+        "size": [
+          0.859,
+          1.75,
+          1.6
+        ],
+        "triangles": 18682
+      },
+      "bytes": {
+        "glb": 851560
+      },
+      "sha256": {
+        "glb": "191e2dae564552ae2d494dc7175f83efc592c3cff9ae25b5e603cdc1707854ab"
+      }
+    },
+    {
+      "id": "trophy",
+      "kind": "prop",
+      "files": {
+        "glb": "props/trophy.glb"
+      },
+      "source": {
+        "name": "Poly Haven (brass_vase_01)",
+        "url": "https://polyhaven.com/a/brass_vase_01",
+        "author": "Rico Cilliers",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Brass Vase 01 by Rico Cilliers, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Ornate brass trophy vessel",
+        "height": 0.62,
+        "yaw": 0,
+        "size": [
+          0.204,
+          0.62,
+          0.204
+        ],
+        "triangles": 21440
+      },
+      "bytes": {
+        "glb": 456408
+      },
+      "sha256": {
+        "glb": "7c0e9b1476bdb0b03d344d6a55fa04f2a46d8e433d9cd417c87b4d61544bb0fd"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "lectern and microphone use detailed procedural geometry with CC0 scanned walnut PBR in src/components/hall/Set.tsx.",
+    "stumps use detailed procedural cricket stumps and bails in src/components/stadium/Wickets.tsx.",
+    "Drop custom GLB/FBX/OBJ files into .assets-cache/props/dropin/<id>.<ext> to override any prop."
+  ]
+}

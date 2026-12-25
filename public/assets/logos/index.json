@@ -1,0 +1,242 @@
+{
+  "class": "logos",
+  "generatedBy": "scripts/assets/fetch-logos.mjs",
+  "items": [
+    {
+      "id": "ipl",
+      "kind": "league-logo",
+      "files": {
+        "img": "logos/ipl.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "competition": "ipl",
+        "name": "Indian Premier League"
+      },
+      "bytes": {
+        "img": 25798
+      },
+      "sha256": {
+        "img": "a34454915d61e41bcff4aa769fb4bb7242139733021291a022eebd63232e52d7"
+      }
+    },
+    {
+      "id": "csk",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/csk.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "csk"
+      },
+      "bytes": {
+        "img": 74571
+      },
+      "sha256": {
+        "img": "c1ca54a198db2a974981eda2564993377f5e7b31a5203629efb5d8463fbeeec4"
+      }
+    },
+    {
+      "id": "mi",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/mi.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "mi"
+      },
+      "bytes": {
+        "img": 35360
+      },
+      "sha256": {
+        "img": "3560c186caeed6c79f80452b25db6f8460dff007b39d2ab8e9eddbbc7439bc47"
+      }
+    },
+    {
+      "id": "rcb",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/rcb.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "rcb"
+      },
+      "bytes": {
+        "img": 124656
+      },
+      "sha256": {
+        "img": "46adbc8eba475ddc62131cbe3e91fe9f6aa06bfd29679ad823ae7f6459a91d5d"
+      }
+    },
+    {
+      "id": "kkr",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/kkr.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "kkr"
+      },
+      "bytes": {
+        "img": 59750
+      },
+      "sha256": {
+        "img": "4998b04febef9013e3085067e9282e1983398c032f7d8dd42b77d9e5d351afb9"
+      }
+    },
+    {
+      "id": "rr",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/rr.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "rr"
+      },
+      "bytes": {
+        "img": 43756
+      },
+      "sha256": {
+        "img": "13691e0755c02bccf60dcd2c5cce9b08aff725c00670793f84d221f46af4886c"
+      }
+    },
+    {
+      "id": "srh",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/srh.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "srh"
+      },
+      "bytes": {
+        "img": 184739
+      },
+      "sha256": {
+        "img": "3469b3bea4571ad2608e4cfabf31caeb0b24137009670daba3086f7d165e85c8"
+      }
+    },
+    {
+      "id": "gt",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/gt.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "gt"
+      },
+      "bytes": {
+        "img": 18868
+      },
+      "sha256": {
+        "img": "7ac0e426ff6e8d3f98788e1d6b524f47c229ff10bf8be41f42162f8c09d65323"
+      }
+    },
+    {
+      "id": "lsg",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/lsg.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "lsg"
+      },
+      "bytes": {
+        "img": 614016
+      },
+      "sha256": {
+        "img": "f5e3b78bf483c1c6f3b62266b41f91096997ec2ae78f49f6d5bd027b605c6a6a"
+      }
+    },
+    {
+      "id": "dc",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/dc.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "dc"
+      },
+      "bytes": {
+        "img": 43171
+      },
+      "sha256": {
+        "img": "e7a4cbfcb333ee140a398b208d17381aa9c55d1b6d8cbf57d6513ebeb710d2d3"
+      }
+    },
+    {
+      "id": "pbks",
+      "kind": "team-logo",
+      "files": {
+        "img": "logos/pbks.svg"
+      },
+      "source": {
+        "name": "FootyLogos (supplied by the owner)",
+        "url": "https://www.footylogos.com/competition/indian-premier-league",
+        "licence": "Supplied by the owner (trademarked; not redistributable)"
+      },
+      "meta": {
+        "teamId": "pbks"
+      },
+      "bytes": {
+        "img": 25926
+      },
+      "sha256": {
+        "img": "ad2972c1546d7ffcd486ca21736d3e769a8cd7c03b95fd8458e30f50eb44151d"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "Nothing is downloaded by this script."
+  ]
+}

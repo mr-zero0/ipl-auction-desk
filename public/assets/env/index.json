@@ -1,0 +1,140 @@
+{
+  "class": "env",
+  "generatedBy": "scripts/assets/fetch-env.mjs",
+  "items": [
+    {
+      "id": "hall",
+      "kind": "hdri",
+      "files": {
+        "light": "env/hall-light.hdr",
+        "backdrop": "env/hall-backdrop.webp",
+        "backdropLow": "env/hall-backdrop-low.webp"
+      },
+      "source": {
+        "name": "Poly Haven (music_hall_01)",
+        "url": "https://polyhaven.com/a/music_hall_01",
+        "author": "Sergej Majboroda",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Music Hall 01 by Sergej Majboroda, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Auction Hall Environment",
+        "ground": {
+          "height": 1.6,
+          "radius": 28
+        },
+        "exposure": 0.9,
+        "suggestedYaw": 0,
+        "rotationDeg": 0,
+        "dominantLightDirection": [
+          -0.0564,
+          0.9675,
+          -0.2466
+        ],
+        "nightGrade": false
+      },
+      "bytes": {
+        "light": 6462080,
+        "backdrop": 374944,
+        "backdropLow": 92104
+      },
+      "sha256": {
+        "light": "5a073442c6863dadd116405a443190ee834196815ff14923af89a4720e79f0e0",
+        "backdrop": "cc5bfc145802c8443fcdb20fd4903a12edddacc287e5ab10e586a31e9be51b6e",
+        "backdropLow": "3353c8fdf1f413e023ec28b2c19001d13852f8caf95abd17a485e6eeb6cf3798"
+      }
+    },
+    {
+      "id": "stadium",
+      "kind": "hdri",
+      "files": {
+        "light": "env/stadium-light.hdr",
+        "backdrop": "env/stadium-backdrop.webp",
+        "backdropLow": "env/stadium-backdrop-low.webp"
+      },
+      "source": {
+        "name": "Poly Haven (orlando_stadium)",
+        "url": "https://polyhaven.com/a/orlando_stadium",
+        "author": "Greg Zaal, Dimitrios Savva",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Orlando Stadium by Greg Zaal, Dimitrios Savva, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Stadium Daylight Environment",
+        "ground": {
+          "height": 1.6,
+          "radius": 170
+        },
+        "exposure": 0.9,
+        "suggestedYaw": 0,
+        "rotationDeg": 0,
+        "dominantLightDirection": [
+          0.3767,
+          0.7814,
+          -0.4976
+        ],
+        "nightGrade": false
+      },
+      "bytes": {
+        "light": 6149118,
+        "backdrop": 328472,
+        "backdropLow": 58912
+      },
+      "sha256": {
+        "light": "a6eaf9376bb188b8283825581c67b8c4e2cea10d520bb217a8e4ec4c9e027a0c",
+        "backdrop": "70b5707f95a16882fa1c9ef72feea34475cba7c3ea611958713bee92a0974421",
+        "backdropLow": "3088d7400a91fe39872bb9baf059e7bcf1951c2f2de5571867ec4bc881211fc7"
+      }
+    },
+    {
+      "id": "stadium-night",
+      "kind": "hdri",
+      "files": {
+        "light": "env/stadium-night-light.hdr",
+        "backdrop": "env/stadium-night-backdrop.webp",
+        "backdropLow": "env/stadium-night-backdrop-low.webp"
+      },
+      "source": {
+        "name": "Poly Haven (stadium_01)",
+        "url": "https://polyhaven.com/a/stadium_01",
+        "author": "Sergej Majboroda",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Stadium 01 by Sergej Majboroda, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Stadium Night Environment",
+        "ground": {
+          "height": 1.6,
+          "radius": 170
+        },
+        "exposure": 0.55,
+        "suggestedYaw": 0,
+        "rotationDeg": 0,
+        "dominantLightDirection": [
+          0.3118,
+          0.8832,
+          -0.3503
+        ],
+        "nightGrade": true
+      },
+      "bytes": {
+        "light": 8388659,
+        "backdrop": 98682,
+        "backdropLow": 21378
+      },
+      "sha256": {
+        "light": "6991661a05b05be73df3087e59d46020228966455dbd97553f2c27f5b7c12726",
+        "backdrop": "dafd9cc9b151fb675507910036053809814286576d040bbb525e2d773979d4af",
+        "backdropLow": "33236f9426f81943308dfa5596325a8334c052245d581a25361837e9621a465a"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "All HDRIs are CC0 1.0 photographed panoramas from Poly Haven.",
+    "stadium-night uses a night-graded stadium_01 HDRI to match floodlit night IPL cricket conditions."
+  ]
+}

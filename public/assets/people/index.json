@@ -1,0 +1,493 @@
+{
+  "class": "people",
+  "generatedBy": "scripts/assets/fetch-people.mjs",
+  "items": [
+    {
+      "id": "avatar/business-male-01",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-male-01.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-male-01",
+        "gender": "male",
+        "style": "black suit, white shirt, red tie",
+        "height": 1.806,
+        "triangles": 7435
+      },
+      "bytes": {
+        "glb": 559204
+      },
+      "sha256": {
+        "glb": "ab34b188827512d176f870f31dfaf1776dc4d609a33d36a3a3a6a62dba587664"
+      }
+    },
+    {
+      "id": "avatar/business-male-02",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-male-02.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-male-02",
+        "gender": "male",
+        "style": "navy suit, blue tie",
+        "height": 1.813,
+        "triangles": 7448
+      },
+      "bytes": {
+        "glb": 484960
+      },
+      "sha256": {
+        "glb": "133bfc5450a75bcfac2df93b4297677668141cd926b0ba31f58879ea79160e55"
+      }
+    },
+    {
+      "id": "avatar/business-male-03",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-male-03.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-male-03",
+        "gender": "male",
+        "style": "charcoal suit, pale tie",
+        "height": 1.812,
+        "triangles": 7810
+      },
+      "bytes": {
+        "glb": 567184
+      },
+      "sha256": {
+        "glb": "95a25009bcb6ede8c2b0234ceeac82274f4827f80f9f4d547742b64e50afdeda"
+      }
+    },
+    {
+      "id": "avatar/business-male-04",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-male-04.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-male-04",
+        "gender": "male",
+        "style": "grey waistcoat and shirt, bald",
+        "height": 1.801,
+        "triangles": 7326
+      },
+      "bytes": {
+        "glb": 359304
+      },
+      "sha256": {
+        "glb": "34dad998a9dfe25ffbe372c7e5ade430767a5551137a3ad70b84f392d24a44a0"
+      }
+    },
+    {
+      "id": "avatar/business-male-05",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-male-05.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-male-05",
+        "gender": "male",
+        "style": "dark check suit, purple tie",
+        "height": 1.802,
+        "triangles": 7164
+      },
+      "bytes": {
+        "glb": 385048
+      },
+      "sha256": {
+        "glb": "5a84b4d137485dde1e0f1257f235dfc58bc90738a4a9089803c5061887477ca7"
+      }
+    },
+    {
+      "id": "avatar/business-female-01",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-female-01.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-female-01",
+        "gender": "female",
+        "style": "dark trouser suit, white blouse",
+        "height": 1.733,
+        "triangles": 8966
+      },
+      "bytes": {
+        "glb": 632468
+      },
+      "sha256": {
+        "glb": "355f40b3ac9f1b8bee8362330e07d06b7b651a6af52ef5d63fe9f87d2cc306e9"
+      }
+    },
+    {
+      "id": "avatar/business-female-02",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-female-02.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-female-02",
+        "gender": "female",
+        "style": "burgundy jacket, dark trousers, spectacles",
+        "height": 1.727,
+        "triangles": 8640
+      },
+      "bytes": {
+        "glb": 991288
+      },
+      "sha256": {
+        "glb": "242af1d3ac6b333313689eb79182dcfae4a9fd1e3ed6bbeee58f4cac82aa0c04"
+      }
+    },
+    {
+      "id": "avatar/business-female-03",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-female-03.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-female-03",
+        "gender": "female",
+        "style": "taupe skirt suit",
+        "height": 1.739,
+        "triangles": 8438
+      },
+      "bytes": {
+        "glb": 583216
+      },
+      "sha256": {
+        "glb": "db976645e627090a9780447adab546d569d40a7a0b433861efc36ecd13ddd0ce"
+      }
+    },
+    {
+      "id": "avatar/business-female-04",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/business-female-04.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "business-female-04",
+        "gender": "female",
+        "style": "black trouser suit",
+        "height": 1.733,
+        "triangles": 8270
+      },
+      "bytes": {
+        "glb": 413348
+      },
+      "sha256": {
+        "glb": "4e64f448e634b6c43063485c1a30683a719dc5f17e6d8358bf97a651501cfdcc"
+      }
+    },
+    {
+      "id": "avatar/male-adult-03",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/male-adult-03.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "male-adult-03",
+        "gender": "male",
+        "style": "grey tweed blazer, red shirt, silver hair",
+        "height": 1.807,
+        "triangles": 7200
+      },
+      "bytes": {
+        "glb": 789408
+      },
+      "sha256": {
+        "glb": "4f7dedebd583a4e78ac85a9d339f92b63e6b8efd965240e58807c2c44226cb85"
+      }
+    },
+    {
+      "id": "avatar/male-adult-15",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/male-adult-15.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "male-adult-15",
+        "gender": "male",
+        "style": "white kurta pyjama, cap, beard",
+        "height": 1.819,
+        "triangles": 7292
+      },
+      "bytes": {
+        "glb": 402860
+      },
+      "sha256": {
+        "glb": "af92b7bbe2394fc5bc7bc3c93e147980aa8837903f5ba8fa88d822586253dffe"
+      }
+    },
+    {
+      "id": "avatar/female-adult-05",
+      "kind": "avatar",
+      "files": {
+        "glb": "people/avatars/female-adult-05.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "female-adult-05",
+        "gender": "female",
+        "style": "pink blazer, jeans",
+        "height": 1.735,
+        "triangles": 8288
+      },
+      "bytes": {
+        "glb": 679020
+      },
+      "sha256": {
+        "glb": "7f2aa6721ca25e98877198cc801064ea808075eb5f65ad019d7e801935d8c50f"
+      }
+    },
+    {
+      "id": "anim/hall",
+      "kind": "animation",
+      "files": {
+        "glb": "people/anim/hall-anims.glb"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "Hall motion-capture clips",
+        "clips": [
+          {
+            "name": "sit_idle_neutral_1",
+            "tags": [
+              "sit-idle"
+            ],
+            "duration": 11.967,
+            "loop": true
+          },
+          {
+            "name": "sit_idle_neutral_2",
+            "tags": [
+              "sit-idle"
+            ],
+            "duration": 6.233,
+            "loop": true
+          },
+          {
+            "name": "sit_idle_relaxed",
+            "tags": [
+              "sit-idle"
+            ],
+            "duration": 7.5,
+            "loop": true
+          },
+          {
+            "name": "sit_look_around",
+            "tags": [
+              "sit-look"
+            ],
+            "duration": 8.267,
+            "loop": true
+          },
+          {
+            "name": "sit_think",
+            "tags": [
+              "sit-think"
+            ],
+            "duration": 10,
+            "loop": true
+          },
+          {
+            "name": "sit_talk_shrug",
+            "tags": [
+              "sit-talk"
+            ],
+            "duration": 3.1,
+            "loop": true
+          },
+          {
+            "name": "sit_fidget_wait",
+            "tags": [
+              "sit-fidget"
+            ],
+            "duration": 6.933,
+            "loop": true
+          },
+          {
+            "name": "sit_fidget_face",
+            "tags": [
+              "sit-fidget"
+            ],
+            "duration": 3,
+            "loop": true
+          },
+          {
+            "name": "stand_talk_host",
+            "tags": [
+              "stand-talk"
+            ],
+            "duration": 12,
+            "loop": true
+          },
+          {
+            "name": "clap_01",
+            "tags": [
+              "clap"
+            ],
+            "duration": 5,
+            "loop": true
+          },
+          {
+            "name": "clap_02",
+            "tags": [
+              "clap"
+            ],
+            "duration": 5.5,
+            "loop": true
+          },
+          {
+            "name": "cheer_01",
+            "tags": [
+              "cheer"
+            ],
+            "duration": 4.7,
+            "loop": true
+          }
+        ]
+      },
+      "bytes": {
+        "glb": 332368
+      },
+      "sha256": {
+        "glb": "32a847240e7e17ecd6bc6ae549d8a3b1c2dcd3c8c7fd627ff5e86e49e68c3b52"
+      }
+    },
+    {
+      "id": "rig",
+      "kind": "rig",
+      "files": {
+        "json": "people/rig.json"
+      },
+      "source": {
+        "name": "Microsoft Rocketbox",
+        "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+        "author": "Microsoft Corporation (Rocketbox Studios GmbH)",
+        "licence": "MIT",
+        "licenceUrl": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+        "attribution": "Avatars and motion capture: Microsoft Rocketbox avatar library, © Microsoft Corporation, MIT licence."
+      },
+      "meta": {
+        "name": "Rocketbox Biped rig metadata"
+      },
+      "bytes": {
+        "json": 2312
+      },
+      "sha256": {
+        "json": "06a176e600391842fe01263e4c6f13334b99335eb20f63b4d3013b7934bbd102"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "Avatars and motion capture are Microsoft Rocketbox (MIT licence).",
+    "12 business/adult avatars include male-adult-15 (white kurta pyjama)."
+  ]
+}

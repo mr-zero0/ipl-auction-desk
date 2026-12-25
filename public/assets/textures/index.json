@@ -1,0 +1,274 @@
+{
+  "class": "textures",
+  "generatedBy": "scripts/assets/fetch-textures.mjs",
+  "items": [
+    {
+      "id": "carpet",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/carpet-color.webp",
+        "normal": "textures/carpet-normal.webp",
+        "roughness": "textures/carpet-roughness.webp"
+      },
+      "source": {
+        "name": "ambientCG (Carpet016)",
+        "url": "https://ambientcg.com/view?id=Carpet016",
+        "author": "Lennart Demes (ambientCG)",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Carpet016 by Lennart Demes, ambientCG (CC0)."
+      },
+      "meta": {
+        "name": "Dark patterned hotel/ballroom carpet",
+        "tileMeters": 2,
+        "tileMetres": 2,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 156504,
+        "normal": 515038,
+        "roughness": 207594
+      },
+      "sha256": {
+        "color": "a05ceb29e8d751f99da54174b2bc457094420a38f1e140e79f6ab89ce0eeb01a",
+        "normal": "a391652a05e97c9c79214d77bccfaa0ee9af30f3229b4beacace5374b9433f61",
+        "roughness": "f9672cac9626dbdfdcd7afdab2c9ad9f574792a896b034c1095f1196059202fa"
+      }
+    },
+    {
+      "id": "stage-floor",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/stage-floor-color.webp",
+        "normal": "textures/stage-floor-normal.webp",
+        "roughness": "textures/stage-floor-roughness.webp"
+      },
+      "source": {
+        "name": "Poly Haven (black_painted_planks)",
+        "url": "https://polyhaven.com/a/black_painted_planks",
+        "author": "Dimitrios Savva",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Black Painted Planks by Dimitrios Savva, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Dark painted stage deck planks",
+        "tileMeters": 2,
+        "tileMetres": 2,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 110478,
+        "normal": 185780,
+        "roughness": 20296
+      },
+      "sha256": {
+        "color": "b01596a1677669d57c73fdf7f582b75f6cedf8ee96c81494d7db61dc35b2536e",
+        "normal": "71e6cf105689efb965bf42f3a923645908d9f21b13eaecee266a603e6e6e6df7",
+        "roughness": "6eb5a519e664acf22c967d1ebddd8943c157f80ba60e91829e6c1546dc5c8029"
+      }
+    },
+    {
+      "id": "curtain",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/curtain-color.webp",
+        "normal": "textures/curtain-normal.webp",
+        "roughness": "textures/curtain-roughness.webp"
+      },
+      "source": {
+        "name": "Poly Haven (velour_velvet)",
+        "url": "https://polyhaven.com/a/velour_velvet",
+        "author": "colormass, Rico Cilliers",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Velour Velvet by colormass, Rico Cilliers, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Velour velvet stage drape fabric",
+        "tileMeters": 1,
+        "tileMetres": 1,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 173128,
+        "normal": 224016,
+        "roughness": 388724
+      },
+      "sha256": {
+        "color": "9b6a1d0f61024be7e9ffe582b8cc234b0e8fbbf2efeb1cf5e68f340415cc8a87",
+        "normal": "bb3df49112e553673c4b0881e94489e9fe57f2b6d030694b9564e4737350e9a2",
+        "roughness": "787931e14c8e8c56dbd4fb01a5905b569e529be2b585f24a6dab3ce3c744b85c"
+      }
+    },
+    {
+      "id": "wood",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/wood-color.webp",
+        "normal": "textures/wood-normal.webp",
+        "roughness": "textures/wood-roughness.webp"
+      },
+      "source": {
+        "name": "Poly Haven (american_walnut_veneer)",
+        "url": "https://polyhaven.com/a/american_walnut_veneer",
+        "author": "Jenelle van Heerden",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "American Walnut Veneer by Jenelle van Heerden, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "American walnut veneer for the lectern",
+        "tileMeters": 1,
+        "tileMetres": 1,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 97658,
+        "normal": 41882,
+        "roughness": 192670
+      },
+      "sha256": {
+        "color": "b77dd1c185db3fcc16c8cfe943388d2027faa44c3dd49af87519b75aa841512a",
+        "normal": "65b2cafe9cfdd890a141db5a61c4a53fc98092795e909aeb0dadff7c4be4be9b",
+        "roughness": "5142a3eb07c6be9a062034db7272c8d5c2fd05f5f2547addb008b1b023237d3a"
+      }
+    },
+    {
+      "id": "tablecloth",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/tablecloth-color.webp",
+        "normal": "textures/tablecloth-normal.webp",
+        "roughness": "textures/tablecloth-roughness.webp"
+      },
+      "source": {
+        "name": "Poly Haven (rough_linen)",
+        "url": "https://polyhaven.com/a/rough_linen",
+        "author": "colormass, Rico Cilliers",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Rough Linen by colormass, Rico Cilliers, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Woven linen cloth for delegation tables",
+        "tileMeters": 0.5,
+        "tileMetres": 0.5,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 267684,
+        "normal": 442734,
+        "roughness": 443590
+      },
+      "sha256": {
+        "color": "2b3aedaeb647e7d9196076f59141c085a9122775e20cf406618898232b029cc9",
+        "normal": "8d70646937efab010380a1982be57cc8d6b9068616feb8c1e5bab573e61efdf5",
+        "roughness": "f7a042f34d3411b9f7612f91f18018e22d87c132efcd4167c0d592613227cddf"
+      }
+    },
+    {
+      "id": "fabric-chair",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/fabric-chair-color.webp",
+        "normal": "textures/fabric-chair-normal.webp",
+        "roughness": "textures/fabric-chair-roughness.webp"
+      },
+      "source": {
+        "name": "ambientCG (Fabric026)",
+        "url": "https://ambientcg.com/view?id=Fabric026",
+        "author": "Lennart Demes (ambientCG)",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Fabric026 by Lennart Demes, ambientCG (CC0)."
+      },
+      "meta": {
+        "name": "Woven upholstery fabric for seating",
+        "tileMeters": 0.4,
+        "tileMetres": 0.4,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 264460,
+        "normal": 443218,
+        "roughness": 117808
+      },
+      "sha256": {
+        "color": "65f1806a152547cf62f9c787f5d9676083e6d4be032afcc23e7c9bfd7ea49f5e",
+        "normal": "c528f1fa602997ccd272e169cb0011a055ff51c3c6e6ddd3c15296686539ff2f",
+        "roughness": "a2a5a60dfd14311540cffdb80e060fd88b6adcbe1094a5ec619f43410118325f"
+      }
+    },
+    {
+      "id": "grass",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/grass-color.webp",
+        "normal": "textures/grass-normal.webp",
+        "roughness": "textures/grass-roughness.webp"
+      },
+      "source": {
+        "name": "ambientCG (Grass004)",
+        "url": "https://ambientcg.com/view?id=Grass004",
+        "author": "Lennart Demes (ambientCG)",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Grass004 by Lennart Demes, ambientCG (CC0)."
+      },
+      "meta": {
+        "name": "Manicured turf outfield grass",
+        "tileMeters": 2.4,
+        "tileMetres": 2.4,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 430988,
+        "normal": 586362,
+        "roughness": 390768
+      },
+      "sha256": {
+        "color": "d478c43db22ce695476fd565bad5aefaf5906c4bc2db0f1cfe1914790cafc1c7",
+        "normal": "2d0606c3a4d25628f836385adc7fa3fead665c340cc1e25284951b0f5547940a",
+        "roughness": "8872f30c5e70c56915fc793cc1ea6a6a474e764acbdbd87be5be16c69a9cbf65"
+      }
+    },
+    {
+      "id": "pitch",
+      "kind": "pbr",
+      "files": {
+        "color": "textures/pitch-color.webp",
+        "normal": "textures/pitch-normal.webp",
+        "roughness": "textures/pitch-roughness.webp"
+      },
+      "source": {
+        "name": "Poly Haven (clay_floor_001)",
+        "url": "https://polyhaven.com/a/clay_floor_001",
+        "author": "Dimitrios Savva, Rico Cilliers",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Clay Floor 001 by Dimitrios Savva, Rico Cilliers, Poly Haven (CC0)."
+      },
+      "meta": {
+        "name": "Compacted dry clay cricket pitch",
+        "tileMeters": 2,
+        "tileMetres": 2,
+        "size": 1024
+      },
+      "bytes": {
+        "color": 65138,
+        "normal": 78086,
+        "roughness": 57778
+      },
+      "sha256": {
+        "color": "a49605a88f348f14ae80e142d7190d86f082c6f57c47cfdfa10625979752f51c",
+        "normal": "a08ac0f2f498677d6fe493abe89f9f23952b937fcd3489a3f49bc8b5fe3b6173",
+        "roughness": "307f2ed8cca636b153ac806a659bf4c739ee5d3b70c507d3f7d6fa9543019ea6"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "All textures are CC0 1.0 scanned PBR sets from Poly Haven and ambientCG, optimised to 1024 px WebP."
+  ]
+}

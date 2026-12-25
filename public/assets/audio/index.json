@@ -1,0 +1,318 @@
+{
+  "class": "audio",
+  "generatedBy": "scripts/assets/fetch-audio.mjs",
+  "items": [
+    {
+      "id": "hall-ambience",
+      "kind": "loop",
+      "files": {
+        "ogg": "audio/hall-ambience.ogg",
+        "m4a": "audio/hall-ambience.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons (Beeld en Geluid)",
+        "url": "https://commons.wikimedia.org/wiki/File:Geroezemoes_voor_aanvang_van_een_voorstelling_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+        "author": "Beeld en Geluid",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Room murmur before a performance by Beeld en Geluid, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "hall-ambience",
+        "gain": 0.6,
+        "seamless": false
+      },
+      "bytes": {
+        "ogg": 338031,
+        "m4a": 342732
+      },
+      "sha256": {
+        "ogg": "348d522b241d9e315a040230ed8d2495d9c9abad0e844354630c73177ca0b0e3",
+        "m4a": "0137431be3bb94db9b2c37ce6fce82d993e7e323e6059707da52a8be033eadeb"
+      }
+    },
+    {
+      "id": "gavel",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/gavel.ogg",
+        "m4a": "audio/gavel.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg",
+        "author": "stephan",
+        "licence": "Public domain",
+        "attribution": "Knocking on wood by stephan, Public domain, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "gavel",
+        "gain": 0.95
+      },
+      "bytes": {
+        "ogg": 8499,
+        "m4a": 9122
+      },
+      "sha256": {
+        "ogg": "b28b51ab388ee3681f1b537f7857cd1f1683c308a02e9c9b64eaaf8c9084eca5",
+        "m4a": "f467ce9fd608c0f6d54425f6ff90b66558d67cf5476362a17dfb72ee0d6e6887"
+      }
+    },
+    {
+      "id": "applause-short",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/applause-short.ogg",
+        "m4a": "audio/applause-short.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons (Beeld en Geluid)",
+        "url": "https://commons.wikimedia.org/wiki/File:Applaus_van_een_middelgroot_gezelschap_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+        "author": "Beeld en Geluid",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Applause of a medium-sized audience by Beeld en Geluid, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "applause-short",
+        "gain": 0.78
+      },
+      "bytes": {
+        "ogg": 41407,
+        "m4a": 45110
+      },
+      "sha256": {
+        "ogg": "833bfae907a1753de400a41ae7f5ae99ffd17c81993f2001ba05eece0e8e347d",
+        "m4a": "7a704e55db69ee8f0f20f6022a21fbaed796b43bbf2f2aad3812ec1f816a6c96"
+      }
+    },
+    {
+      "id": "applause-long",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/applause-long.ogg",
+        "m4a": "audio/applause-long.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons (Beeld en Geluid)",
+        "url": "https://commons.wikimedia.org/wiki/File:Applaus_en_bijval_van_een_middelgroot_gezelschap_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+        "author": "Beeld en Geluid",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Applause and cheers by Beeld en Geluid, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "applause-long",
+        "gain": 0.85
+      },
+      "bytes": {
+        "ogg": 75001,
+        "m4a": 80621
+      },
+      "sha256": {
+        "ogg": "ff3dd7b9dc475fbe3734566581eb4df3618885ee40d355b92a36430fbdacb0b2",
+        "m4a": "4026b6f2ec8d05233299b741e4ecc17f7c12f33e3fb6d9c2c32b1e918ac69ed6"
+      }
+    },
+    {
+      "id": "crowd-gasp",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/crowd-gasp.ogg",
+        "m4a": "audio/crowd-gasp.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ohhh_ahhh.ogg",
+        "author": "starlite",
+        "licence": "Public domain",
+        "attribution": "Ohhh ahhh crowd reaction by starlite, Public domain, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "crowd-gasp",
+        "gain": 0.82
+      },
+      "bytes": {
+        "ogg": 24559,
+        "m4a": 33438
+      },
+      "sha256": {
+        "ogg": "2c158da1ee213a572fa17d5605bef46c876b741e878e41944a48001d6dbfc6e1",
+        "m4a": "27c20518a06a37e8b99aa43d3d67d5f4c27f81cc42382b01b1e2458f0f954740"
+      }
+    },
+    {
+      "id": "stadium-ambience",
+      "kind": "loop",
+      "files": {
+        "ogg": "audio/stadium-ambience.ogg",
+        "m4a": "audio/stadium-ambience.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons (Beeld en Geluid)",
+        "url": "https://commons.wikimedia.org/wiki/File:Wielerstadion_Amsterdam,_geroezemoes_bij_een_wielerwedstrijd_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+        "author": "Beeld en Geluid",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Stadium atmosphere by Beeld en Geluid, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "stadium-ambience",
+        "gain": 0.55,
+        "seamless": false
+      },
+      "bytes": {
+        "ogg": 294489,
+        "m4a": 290556
+      },
+      "sha256": {
+        "ogg": "f057f869862d7e5a4ea6ed212463d1e77a414e2698e1cdcc61b047cbd3b092d1",
+        "m4a": "b325758c39422ed2e06d56eba07fddfa531aaa024d0a84748c55762254dc32c0"
+      }
+    },
+    {
+      "id": "crowd-cheer",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/crowd-cheer.ogg",
+        "m4a": "audio/crowd-cheer.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Arrowhead_Stadium_crowd_noise.wav",
+        "author": "Kj1595",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Stadium crowd cheer by Kj1595, CC BY-SA 4.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "crowd-cheer",
+        "gain": 0.8
+      },
+      "bytes": {
+        "ogg": 46591,
+        "m4a": 52407
+      },
+      "sha256": {
+        "ogg": "d1eb9736e2254ce6ed461079bcd7a5980d72f01dfc0c3097c861b6bf9c81ed0f",
+        "m4a": "29973da985669e19f0c813b317fedd21e0ca11103316a8399308c287d99b6d79"
+      }
+    },
+    {
+      "id": "crowd-roar-big",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/crowd-roar-big.ogg",
+        "m4a": "audio/crowd-roar-big.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Viborg_FF_oprykning_2013.ogg",
+        "author": "Lars Schmidt",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Stadium crowd roar by Lars Schmidt, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "crowd-roar-big",
+        "gain": 0.88
+      },
+      "bytes": {
+        "ogg": 52919,
+        "m4a": 71971
+      },
+      "sha256": {
+        "ogg": "0f0c5b530c1cdd8fed5f5c44e59f8f36d4804f826094abee33f819ced3c8a03a",
+        "m4a": "c1b495c9f2e68913e5bd0d7f9269762f363225ade2704c15bf15fa4dc086e7d9"
+      }
+    },
+    {
+      "id": "crowd-groan",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/crowd-groan.ogg",
+        "m4a": "audio/crowd-groan.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons (Beeld en Geluid)",
+        "url": "https://commons.wikimedia.org/wiki/File:Wielerstadion_Amsterdam,_afkeurende_reacties_bij_een_wielerwedstrijd_-_SoundCloud_-_Beeld_en_Geluid.ogg",
+        "author": "Beeld en Geluid",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": "Stadium crowd groan by Beeld en Geluid, CC BY-SA 3.0, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "crowd-groan",
+        "gain": 0.78
+      },
+      "bytes": {
+        "ogg": 32074,
+        "m4a": 40203
+      },
+      "sha256": {
+        "ogg": "2bbcfb4ef67028a3dc16d14dd0640ce705f17e65a684f90e8766221f69bc7ea8",
+        "m4a": "031ab5a8b6f4c27b303d1d536d0fd525f5b062b0d855594ed62a048ae77b8423"
+      }
+    },
+    {
+      "id": "bat-hit",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/bat-hit.ogg",
+        "m4a": "audio/bat-hit.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hitting_wooden_pole.ogg",
+        "author": "stephan",
+        "licence": "Public domain",
+        "attribution": "Wooden strike (used for bat impact) by stephan, Public domain, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "bat-hit",
+        "gain": 0.9
+      },
+      "bytes": {
+        "ogg": 5880,
+        "m4a": 5674
+      },
+      "sha256": {
+        "ogg": "fd02263878b702a97fcb54e3c5539ede49c035b605e8b0af8d4c400d3a3ba3c6",
+        "m4a": "56bcdda249885534568742316eb99b359c8a38c472d63834b601a4cf48fc9836"
+      }
+    },
+    {
+      "id": "stumps",
+      "kind": "sfx",
+      "files": {
+        "ogg": "audio/stumps.ogg",
+        "m4a": "audio/stumps.m4a"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Hitting_wooden_pole.ogg",
+        "author": "stephan",
+        "licence": "Public domain",
+        "attribution": "Wooden clatter (stumps effect) by stephan, Public domain, via Wikimedia Commons."
+      },
+      "meta": {
+        "name": "stumps",
+        "gain": 0.88
+      },
+      "bytes": {
+        "ogg": 9360,
+        "m4a": 11590
+      },
+      "sha256": {
+        "ogg": "1d89a4dce8be3db6d50dff86ea6ec5a1755b981512d8c9bb249f6fc105a08ccd",
+        "m4a": "94f42ed88bf2ff5e928adf746d9b5d1bf8a0c35253615aa58bd67f6cafb0969d"
+      }
+    }
+  ],
+  "blocked": [],
+  "notes": [
+    "Every effect ships in both OGG Vorbis and AAC/M4A for cross-browser playback.",
+    "All recordings come from Wikimedia Commons under CC BY-SA or Public Domain.",
+    "Drop replacement files into public/assets/audio/ under the same filenames to swap in custom recordings."
+  ]
+}
