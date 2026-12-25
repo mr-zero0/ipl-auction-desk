@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
@@ -406,8 +406,9 @@ function PhotoHallScene({
   const holderTeam = FRANCHISES.find((f) => f.id === holderId);
   const color = holderTeam?.primaryColor ?? NEUTRAL;
   const secondary = holderTeam?.secondaryColor ?? '#e8b84b';
-  const wallTexture = useWallTexture(manifest, board, holderId, urgent);
-  const anisotropy = Math.min(tier === 'high' ? 8 : 4, gl.capabilities.getMaxAnisotropy());
+  const wallAnisotropy = Math.min(tier === 'high' ? 16 : 8, gl.capabilities.getMaxAnisotropy());
+  const wallTexture = useWallTexture(manifest, board, holderId, urgent, wallAnisotropy);
+  const anisotropy = wallAnisotropy;
   const backdropUrl = tier === 'high' ? assets.env?.backdrop ?? assets.env?.backdropLow ?? null : assets.env?.backdropLow ?? assets.env?.backdrop ?? null;
   const beams = tier === 'high' && !still;
   const house = urgent ? 0.24 : 0.34;
@@ -419,7 +420,7 @@ function PhotoHallScene({
       <fog attach="fog" args={['#07080d', 16, 42]} />
       <Backdrop env={assets.env} backdropUrl={backdropUrl} house={house} anisotropy={anisotropy} />
       <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} />
-      <HallSet assets={assets} anisotropy={anisotropy} wallTexture={wallTexture} wallGain={urgent ? 1.42 : 1.18} fadeFloor={!!backdropUrl} beams={beams} />
+      <HallSet assets={assets} anisotropy={anisotropy} wallTexture={wallTexture} wallGain={urgent ? 1.04 : 0.98} fadeFloor={!!backdropUrl} beams={beams} />
       <Tables assets={assets} manifest={manifest} userId={userId} />
       <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} />
       {!still && <HallConfetti strikeSeq={strikeSeq} color={color} secondary={secondary} />}
@@ -430,9 +431,8 @@ function PhotoHallScene({
       )}
       <ReadySignal tier={tier} standIns={standIns} />
       <EffectComposer multisampling={0}>
-        <Bloom mipmapBlur luminanceThreshold={1.05} intensity={tier === 'high' ? 0.32 : 0.25} luminanceSmoothing={0.2} />
-        <Vignette offset={0.26} darkness={0.62} />
-        {tier === 'high' && !still ? <Noise opacity={0.018} /> : <></>}
+        <Bloom mipmapBlur luminanceThreshold={1.18} intensity={tier === 'high' ? 0.26 : 0.2} luminanceSmoothing={0.14} />
+        <Vignette offset={0.28} darkness={0.56} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </>

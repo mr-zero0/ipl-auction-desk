@@ -332,8 +332,8 @@ async function searchCommonsPhoto(query, thumbWidth, preferLandscape = false) {
 async function savePortrait(src, dest) {
   await sharp(src)
     .rotate()
-    .resize(480, 600, { fit: 'cover', position: 'attention' })
-    .webp({ quality: 82, effort: 4 })
+    .resize(480, 600, { fit: 'cover', position: 'top' })
+    .webp({ quality: 86, effort: 4 })
     .toFile(dest);
 }
 

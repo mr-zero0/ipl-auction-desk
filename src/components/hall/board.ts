@@ -14,6 +14,7 @@ const STOP = '#f87171';
 const NEUTRAL = '#6f83b5';
 
 export const WALL_PX = { width: 2048, height: 640 };
+const WALL_TEX_SCALE = 1.5;
 
 const ROLE_NAME: Record<string, string> = { BAT: 'Batter', BOWL: 'Bowler', AR: 'All-rounder', WK: 'Wicketkeeper' };
 
@@ -142,7 +143,14 @@ export interface WallContent {
 export function paintWall(canvas: HTMLCanvasElement, { board, team, urgent, photo, badge, leagueBadge }: WallContent): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const { width: w, height: h } = canvas;
+  const w = WALL_PX.width;
+  const h = WALL_PX.height;
+  const sx = canvas.width / w;
+  const sy = canvas.height / h;
+  ctx.save();
+  ctx.setTransform(sx, 0, 0, sy, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const accent = team?.primaryColor ?? NEUTRAL;
   const sold = board.status === 'SOLD';
   const unsold = board.status === 'UNSOLD';
@@ -375,13 +383,14 @@ export function paintWall(canvas: HTMLCanvasElement, { board, team, urgent, phot
   }
   ctx.textAlign = 'left';
 
-  // Cabinet seams: a video wall is built from half-metre tiles and the joins show faintly.
-  ctx.fillStyle = 'rgba(0,0,0,0.16)';
-  for (let x = w / 24; x < w - 1; x += w / 24) ctx.fillRect(Math.round(x), 0, 2, h);
-  for (let y = h / 8; y < h - 1; y += h / 8) ctx.fillRect(0, Math.round(y), w, 2);
+  // Subtle cabinet seams so the video wall reads realistically without blurring fine stats or faces.
+  ctx.fillStyle = 'rgba(0,0,0,0.05)';
+  for (let x = w / 24; x < w - 1; x += w / 24) ctx.fillRect(Math.round(x), 0, 1, h);
+  for (let y = h / 8; y < h - 1; y += h / 8) ctx.fillRect(0, Math.round(y), w, 1);
+  ctx.restore();
 }
 
-function makeTexture(width: number, height: number, mipmaps: boolean): { canvas: HTMLCanvasElement; texture: CanvasTexture } {
+function makeTexture(width: number, height: number, mipmaps: boolean, anisotropy = 8): { canvas: HTMLCanvasElement; texture: CanvasTexture } {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -390,7 +399,7 @@ function makeTexture(width: number, height: number, mipmaps: boolean): { canvas:
   texture.generateMipmaps = mipmaps;
   texture.minFilter = mipmaps ? LinearMipmapLinearFilter : LinearFilter;
   texture.magFilter = LinearFilter;
-  texture.anisotropy = 4;
+  texture.anisotropy = anisotropy;
   return { canvas, texture };
 }
 
@@ -401,8 +410,16 @@ function fontsReady(): Promise<unknown> {
 }
 
 /** The live texture of the LED wall. Repaints when the lot, the bid or the holder changes. */
-export function useWallTexture(manifest: AssetManifest | null, board: HallBoard, holderId: string | null, urgent: boolean): CanvasTexture {
-  const { canvas, texture } = useMemo(() => makeTexture(WALL_PX.width, WALL_PX.height, true), []);
+export function useWallTexture(manifest: AssetManifest | null, board: HallBoard, holderId: string | null, urgent: boolean, anisotropy = 8): CanvasTexture {
+  const { canvas, texture } = useMemo(
+    () => makeTexture(Math.round(WALL_PX.width * WALL_TEX_SCALE), Math.round(WALL_PX.height * WALL_TEX_SCALE), true, anisotropy),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- allocate once and update anisotropy dynamically below
+    [],
+  );
+  useEffect(() => {
+    texture.anisotropy = anisotropy;
+    texture.needsUpdate = true;
+  }, [texture, anisotropy]);
   const team = holderId ? FRANCHISE_BY_ID[holderId] ?? null : null;
   const photoRel = board.playerKey ? findAsset(manifest, 'photos', `player/${board.playerKey}`)?.files.img : undefined;
   const photo = useImage(photoRel ? assetUrl(photoRel) : null);

@@ -702,20 +702,20 @@
       },
       "source": {
         "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:David_Miller_2025_interview_(cropped).png",
-        "author": "Michael Sherman",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-        "attribution": "Michael Sherman, CC BY 4.0, via Wikimedia Commons"
+        "url": "https://commons.wikimedia.org/wiki/File:DAVID_MILLER_(15704846295).jpg",
+        "author": "NAPARAZZI",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
       },
       "meta": {
         "name": "David Miller"
       },
       "bytes": {
-        "img": 20300
+        "img": 46136
       },
       "sha256": {
-        "img": "992700af897b62e0cf83efada842e1052da68b222c1becaae99b646fcb37b950"
+        "img": "063e16bd07479c9d2c7f11662f3fd317532433de2b0261a37269317cbaf4a6dc"
       }
     },
     {
@@ -1140,10 +1140,10 @@
         "name": "Jason Holder"
       },
       "bytes": {
-        "img": 19680
+        "img": 27994
       },
       "sha256": {
-        "img": "0a9051b82c3ff6147f98d171173be6c2a4429082b060b46a14aa004ab1b2fe2b"
+        "img": "6b55059e9817869b71658624741a4f0daef8ca218f5ff7c37befe68add606316"
       }
     },
     {
@@ -1544,10 +1544,10 @@
         "name": "Lockie Ferguson"
       },
       "bytes": {
-        "img": 18918
+        "img": 26680
       },
       "sha256": {
-        "img": "127962ea2e857a65009cf14bd7ae8ce5e6b642b3514662a62bbcf343fcc2d93a"
+        "img": "e82925e099086d109a66355d32074863abb2ed5e1af461cd4d730b5f10b3f106"
       }
     },
     {
@@ -1952,30 +1952,6 @@
       },
       "sha256": {
         "img": "928c444dea38bad993589a9d8ced78ab2a2bb196d14728e026a23dd3460dbf82"
-      }
-    },
-    {
-      "id": "player/prasidh-krishna",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/prasidh-krishna.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Prasidh_Krishna.jpg",
-        "author": "JaumeBG",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "JaumeBG, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Prasidh Krishna"
-      },
-      "bytes": {
-        "img": 29946
-      },
-      "sha256": {
-        "img": "388652179ea49812c673e1109a83924b689829ae9c8f3ef2c585232706fb4ff5"
       }
     },
     {
@@ -2384,30 +2360,6 @@
       }
     },
     {
-      "id": "player/sameer-rizvi",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/sameer-rizvi.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Sameer_rizvi_With_Rashid_Zirak.jpg",
-        "author": "Akshayparmar.gu",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Akshayparmar.gu, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Sameer Rizvi"
-      },
-      "bytes": {
-        "img": 63808
-      },
-      "sha256": {
-        "img": "350b20a75248b29240047c1fab3eef32adce3d82cca59eeb34f88b94a020a1a8"
-      }
-    },
-    {
       "id": "player/sanju-samson",
       "kind": "player",
       "files": {
@@ -2497,10 +2449,10 @@
         "name": "Shimron Hetmyer"
       },
       "bytes": {
-        "img": 18340
+        "img": 24788
       },
       "sha256": {
-        "img": "e4061ece2acdd5773094ba3f892755b8feea96a0043190fb3fb6e1b91fb3096f"
+        "img": "8eb5acbf6188692be1f23c7d52ecd50d257b8da25522c0c5b5ddbdb9fe9d7379"
       }
     },
     {
@@ -3122,30 +3074,6 @@
       },
       "sha256": {
         "img": "a1fca9ea76db5a0aaa474779645d526d98b693a360566c327f1558fb12529243"
-      }
-    },
-    {
-      "id": "player/anrich-nortje",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/anrich-nortje.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Nortje_and_Maharaj_run_out_Labuschagne_-_Day_2_Boxing_Day_Test.jpg",
-        "author": "Neb",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Neb, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Anrich Nortje"
-      },
-      "bytes": {
-        "img": 50348
-      },
-      "sha256": {
-        "img": "c2b50ee2f3b39f773af435cb7b4485634ce57248d617c159c8448ee06de75cf4"
       }
     },
     {

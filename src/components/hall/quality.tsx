@@ -76,7 +76,7 @@ export function initialQuality(gpu: GpuInfo): Quality {
 /** Device pixel ratio cap of a tier: the frame-rate governor scales down from here. */
 export function tierDpr(tier: Quality): number {
   const device = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
-  return Math.min(device, tier === 'high' ? 1.5 : 1);
+  return Math.min(device, tier === 'high' ? 2 : 1.5);
 }
 
 const WARM_UP_MS = 4500;

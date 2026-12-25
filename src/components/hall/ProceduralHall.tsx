@@ -38,7 +38,7 @@ function makeCanvas(width: number, height: number) {
   canvas.height = height;
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   return { canvas, texture };
 }
 
@@ -53,7 +53,12 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, weight: number, si
 function drawBoard(canvas: HTMLCanvasElement, board: HallBoard, color: string) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const { width: w, height: h } = canvas;
+  const w = 1536;
+  const h = 480;
+  ctx.save();
+  ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const base = ctx.createLinearGradient(0, 0, w, h);
   base.addColorStop(0, '#040814');
   base.addColorStop(1, '#0d1730');
@@ -113,14 +118,15 @@ function drawBoard(canvas: HTMLCanvasElement, board: HallBoard, color: string) {
   }
   ctx.textAlign = 'left';
 
-  // Fine dark grid so the wall reads as an LED panel rather than a flat print.
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 1.5, h);
-  for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1.5);
+  // Subtle dark seams so the wall reads as an LED panel without blurring text.
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 1, h);
+  for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1);
+  ctx.restore();
 }
 
 function useBoardTexture(board: HallBoard, color: string) {
-  const { canvas, texture } = useMemo(() => makeCanvas(1536, 480), []);
+  const { canvas, texture } = useMemo(() => makeCanvas(2048, 640), []);
   const { set, name, amount, holder, status } = board;
   useEffect(() => {
     const paint = () => {
@@ -603,7 +609,7 @@ export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, st
       {!still && <Confetti strikeSeq={strikeSeq} color={color} />}
       {!lite && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.72} luminanceSmoothing={0.2} />
+          <Bloom mipmapBlur intensity={0.32} luminanceThreshold={1.15} luminanceSmoothing={0.14} />
           <Vignette offset={0.22} darkness={0.78} />
         </EffectComposer>
       )}

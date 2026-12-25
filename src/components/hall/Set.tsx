@@ -110,10 +110,10 @@ function LedWall({ texture, gain }: { texture: CanvasTexture; gain: number }) {
         <boxGeometry args={[WALL.width + 0.16, WALL.height + 0.16, 0.16]} />
         <meshStandardMaterial color="#050506" roughness={0.55} metalness={0.4} />
       </mesh>
-      {/* The emitting surface: brighter than white, so that it blooms a little and reads as a light source. */}
+      {/* Keep toneMapped={false} and color <= Bloom threshold so LED text, stats, and portraits stay razor sharp. */}
       <mesh>
         <planeGeometry args={[WALL.width, WALL.height]} />
-        <meshBasicMaterial map={texture} color={[gain, gain, gain]} fog={false} />
+        <meshBasicMaterial map={texture} color={[gain, gain, gain]} fog={false} toneMapped={false} />
       </mesh>
       {/* Ground support: the wall stands on a low black base. */}
       <mesh position={[0, -WALL.height / 2 - (WALL.bottom - STAGE.height) / 2, -0.12]} castShadow>
