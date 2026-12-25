@@ -1,0 +1,195 @@
+// Rebuilds the auction pool and the player profiles from real IPL records.
+//
+//   node --use-system-ca scripts/data/build-players.mjs            write the files, print a summary
+//   node --use-system-ca scripts/data/build-players.mjs --report   also print the top-25 lists and the gaps
+//
+// Reads (nothing from the network):
+//   .assets-cache/ipl-data/            Cricsheet ball-by-ball IPL matches and people register
+//                                      (https://cricsheet.org, Open Data Commons Attribution License 1.0,
+//                                      https://cricsheet.org/licensing/), as redistributed by
+//                                      github.com/ritesh-ojha/IPL-DATASET (MIT). The imgUrl column of
+//                                      2024_players_details.csv is never read.
+//   scripts/data/players/wiki-snapshot.json   squads, auctions, nationalities and biographies from English
+//                                      Wikipedia (CC BY-SA 4.0) and Wikidata (CC0); refreshed by fetch-wiki.mjs
+//   scripts/data/players/legacy-ratings.mjs   the hand ratings the data is blended with
+//
+// Writes, deterministically (same inputs, same bytes):
+//   src/data/players.generated.json    the pool, compact; decoded by src/data/players.ts
+//   src/data/profiles.json             Record<Player.key, PlayerProfile> (src/lib/profile-types.ts), 2022-2026
+//   src/data/player-links.json         key -> Cricsheet, ESPNcricinfo, Wikidata and Wikipedia identifiers,
+//                                      for build scripts (photographs); never imported by the app
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { aggregateMatches } from './players/aggregate.mjs';
+import { linkPeople } from './players/identity.mjs';
+import { legacyRatings } from './players/legacy-ratings.mjs';
+import { DATA_SOURCE, ROOT, readAlternateNames, readMatches, readPlayerDetails2024, readRegister } from './players/load.mjs';
+import { AUCTION_DATE, LATEST_SEASON, TEAM_CODES, bowlingTypeOf, describePerson, linkLegacy } from './players/metadata.mjs';
+import { PROFILE_SPAN, RECENT_SPAN, buildPool, composition, overall, shortfalls } from './players/pool.mjs';
+
+const OUT = path.join(ROOT, 'src', 'data');
+const SNAPSHOT = path.join(ROOT, 'scripts', 'data', 'players', 'wiki-snapshot.json');
+
+/** Order of the values in one row of players.generated.json; src/data/players.ts reads them by position. */
+export const FIELDS = [
+  'name', 'cricsheetName', 'cricsheetId', 'country', 'capped', 'role', 'bowlingType', 'basePrice', 'bat', 'bowl',
+  'born', 'batting', 'bowling', 'lastTeam', 'iplTeams', 'career', 'recent', 'real',
+];
+export const CAREER_FIELDS = [
+  'matches', 'innings', 'notOuts', 'runs', 'ballsFaced', 'highest', 'highestNotOut', 'fifties', 'hundreds', 'fours', 'sixes',
+  'bowlingInnings', 'ballsBowled', 'runsConceded', 'wickets', 'bestWickets', 'bestRuns', 'catches', 'stumpings',
+  'firstSeason', 'lastSeason', 'seasons',
+];
+export const RECENT_FIELDS = ['matches', 'runs', 'ballsFaced', 'outs', 'wickets', 'ballsBowled', 'runsConceded'];
+
+/** Compact, diff-friendly JSON: one element of each top-level list or record per line. */
+function stringify(value) {
+  const lines = Object.entries(value).map(([key, v]) => {
+    if (Array.isArray(v) && v.length && Array.isArray(v[0])) return `${JSON.stringify(key)}:[\n${v.map((row) => JSON.stringify(row)).join(',\n')}\n]`;
+    return `${JSON.stringify(key)}:${JSON.stringify(v)}`;
+  });
+  return `{\n${lines.join(',\n')}\n}\n`;
+}
+const stringifyRecord = (record) => `{\n${Object.entries(record).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}\n}\n`;
+
+function encode(players) {
+  const countries = [...new Set(players.map((p) => p.country))].sort();
+  const bowlingStyles = [...new Set(players.map((p) => p.bowlingStyle).filter(Boolean))].sort();
+  const rows = players.map((p) => {
+    const c = p.career;
+    const r = p.recent;
+    return [
+      p.name,
+      p.cricsheetName,
+      p.cricsheetId,
+      countries.indexOf(p.country),
+      p.isCapped ? 1 : 0,
+      p.role,
+      p.bowlingType ? p.bowlingType[0] : '',
+      p.basePrice,
+      p.bat,
+      p.bowl,
+      p.born,
+      p.battingStyle ? p.battingStyle[0] : '',
+      p.bowlingStyle ? bowlingStyles.indexOf(p.bowlingStyle) : -1,
+      p.lastTeam,
+      p.iplTeams.join('/'),
+      c
+        ? [
+            c.matches, c.innings, c.notOuts, c.runs, c.ballsFaced, c.highest, c.highestNotOut ? 1 : 0, c.fifties, c.hundreds, c.fours, c.sixes,
+            c.bowlingInnings, c.ballsBowled, c.runsConceded, c.wickets, c.best[0], c.best[1], c.catches, c.stumpings,
+            c.firstSeason, c.lastSeason, c.seasons,
+          ]
+        : 0,
+      r ? [r.matches, r.runs, r.ballsFaced, r.outs, r.wickets, r.ballsBowled, r.runsConceded] : 0,
+      p.real ? 1 : 0,
+    ];
+  });
+  return {
+    about: 'Auction pool generated by scripts/data/build-players.mjs from real IPL records. Do not edit: re-run the script.',
+    sources: [
+      `${DATA_SOURCE.attribution} Via ${DATA_SOURCE.via}.`,
+      'Squads, auction lists, nationalities and biographies: English Wikipedia (CC BY-SA 4.0) and Wikidata (CC0).',
+    ],
+    auctionDate: AUCTION_DATE,
+    dataThrough: LATEST_SEASON,
+    recentSpan: RECENT_SPAN,
+    countries,
+    bowlingStyles,
+    fields: FIELDS,
+    careerFields: CAREER_FIELDS,
+    recentFields: RECENT_FIELDS,
+    players: rows,
+  };
+}
+
+const pad = (v, n) => String(v).padEnd(n);
+const line = (p) =>
+  `  ${pad(p.name, 24)} ${pad(p.role === 'BOWL' ? p.bowlingType : p.role, 5)} ${pad(p.country.slice(0, 11), 12)} ${p.isCapped ? 'capped  ' : 'uncapped'} bat ${pad(p.bat, 3)} bowl ${pad(p.bowl, 3)} overall ${pad(overall(p), 3)} base ${pad(p.basePrice, 4)}` +
+  ` | ${p.career ? `${p.career.matches} M, ${p.career.runs} runs, ${p.career.wickets} wkts` : 'no IPL match'}${p.evidence.hand ? ` | hand ${p.evidence.hand.join('/')}` : ''}`;
+
+function report(players, people, snapshot) {
+  const top = (title, list, n = 25) => console.log(`\n${title}\n${list.slice(0, n).map(line).join('\n')}`);
+  const by = (f) => (a, b) => f(b) - f(a) || (a.key < b.key ? -1 : 1);
+  top('Top 25 batters (BAT and WK, by batting rating)', players.filter((p) => p.role === 'BAT' || p.role === 'WK').sort(by((p) => p.bat)));
+  top('Top 25 bowlers (by bowling rating)', players.filter((p) => p.role === 'BOWL').sort(by((p) => p.bowl)));
+  top('Top 25 all-rounders (by overall)', players.filter((p) => p.role === 'AR').sort(by(overall)));
+  top('Top 15 without a hand rating (by overall)', players.filter((p) => !p.evidence.handRated).sort(by(overall)), 15);
+
+  const names = (list) => list.map((p) => p.name).join(', ') || 'none';
+  console.log('\nGaps');
+  console.log(`  no IPL match in the data (${players.filter((p) => !p.career).length}): ${names(players.filter((p) => !p.career))}`);
+  console.log(`  no Wikipedia article (${players.filter((p) => !p.evidence.wikipedia).length}): ${names(players.filter((p) => !p.evidence.wikipedia))}`);
+  console.log(`  no date of birth: ${names(players.filter((p) => !p.born))}`);
+  console.log(`  no batting hand: ${names(players.filter((p) => !p.battingStyle))}`);
+  console.log(`  no bowling style (not keepers): ${names(players.filter((p) => !p.bowlingStyle && p.role !== 'WK'))}`);
+  console.log(`  bowlers whose type is a guess: ${names(players.filter((p) => p.role === 'BOWL' && !bowlingTypeOf(p.bowlingStyle) && !p.evidence.listedBowlingType && !p.evidence.handRated))}`);
+  console.log(`  role changed from the hand list: ${players.filter((p) => p.evidence.handRole && p.evidence.handRole !== p.role).map((p) => `${p.name} ${p.evidence.handRole}>${p.role}`).join(', ') || 'none'}`);
+  const retired = people.filter((p) => p.rows.some((r) => r.kind === 'retired') && (p.cricsheet?.lastSeason ?? 0) >= LATEST_SEASON - 1);
+  console.log(`  left out as retired: ${retired.map((p) => describePerson(p, { snapshot }).name).join(', ') || 'none'}`);
+}
+
+async function main() {
+  const wantReport = process.argv.includes('--report');
+  const snapshot = JSON.parse(await fs.readFile(SNAPSHOT, 'utf8'));
+  const [register, altNames, details2024] = await Promise.all([readRegister(), readAlternateNames(), readPlayerDetails2024()]);
+  const matches = [];
+  for await (const match of readMatches()) matches.push(match);
+
+  // First pass: who played, so that people can be identified and every bowler given a type.
+  const first = aggregateMatches(matches);
+  const recentEnough = (p) => p.lastSeason >= 2018;
+  const link = (store) => linkPeople({ players: [...store.players.values()].filter(recentEnough), register, altNames, details2024, snapshot, teamCodes: TEAM_CODES });
+  const hand = legacyRatings();
+  const firstLink = link(first);
+  const firstHand = linkLegacy(hand, firstLink.people).byPerson;
+  const bowlerTypes = new Map();
+  for (const person of firstLink.people) {
+    if (!person.cricsheet) continue;
+    const meta = describePerson(person, { snapshot, legacy: firstHand.get(person), details: details2024.get(person.cricinfo) });
+    const type = firstHand.get(person)?.bowlingType || meta.bowlingType || meta.listedBowlingType;
+    if (type) bowlerTypes.set(person.cricsheet.id, type);
+  }
+
+  // Second pass: the same aggregation, now splitting every batter's record by pace and spin.
+  const store = aggregateMatches(matches, { bowlerType: (id) => bowlerTypes.get(id) });
+  const { people, unmatched } = link(store);
+  const { byPerson: handRated, missing } = linkLegacy(hand, people);
+  const { players, profiles, links } = buildPool({ people, handRated, snapshot, details2024, league: store.league });
+
+  const keys = new Set(players.map((p) => p.key));
+  if (keys.size !== players.length) {
+    const seen = new Set();
+    const twice = players.filter((p) => (seen.has(p.key) ? true : (seen.add(p.key), false))).map((p) => p.key);
+    throw new Error(`Two players share a key: ${twice.join(', ')}`);
+  }
+  const short = shortfalls(players);
+  if (short.length) throw new Error(`The pool cannot fill ten legal squads (${short.join('; ')}). Add players before shipping it.`);
+
+  const generated = stringify(encode(players));
+  await fs.mkdir(OUT, { recursive: true });
+  await fs.writeFile(path.join(OUT, 'players.generated.json'), generated);
+  await fs.writeFile(path.join(OUT, 'profiles.json'), stringifyRecord(profiles));
+  await fs.writeFile(path.join(OUT, 'player-links.json'), stringifyRecord(links));
+
+  const c = composition(players);
+  const typed = [...store.players.values()].filter((p) => p.lastSeason >= PROFILE_SPAN[0]);
+  console.log(`Matches read: ${store.matches} (${Math.min(...Object.keys(store.league))}-${Math.max(...Object.keys(store.league))}); players in them: ${store.players.size}`);
+  console.log(`Bowlers since ${PROFILE_SPAN[0]} with a known type (for the pace and spin splits): ${typed.filter((p) => bowlerTypes.has(p.id) && p.bowl.balls).length} of ${typed.filter((p) => p.bowl.balls).length}`);
+  console.log(`Pool: ${c.lots} lots, ${c.real} real, ${c.fictional} fictional | ${c.domestic} Indian, ${c.overseas} overseas | ${c.capped} capped, ${c.uncapped} uncapped`);
+  console.log(`Roles: ${c.BAT} batters, ${c.WK} keepers, ${c.AR} all-rounders, ${c.BOWL} bowlers (${c.PACE} pace, ${c.SPIN} spin)`);
+  console.log(`Hand-rated players in the pool: ${players.filter((p) => p.evidence.handRated).length} of ${hand.length} (${missing.length} not found in the data; the rest have left the IPL)`);
+  console.log(`Profiles: ${Object.keys(profiles).length} players with a ${PROFILE_SPAN.join('-')} sample`);
+  console.log(`Base prices: ${[200, 150, 125, 100, 75, 50, 40, 30].map((s) => `${s}L x${players.filter((p) => p.basePrice === s).length}`).join(', ')}`);
+  if (unmatched.length) console.log(`Listed as IPL players but not found in the scorecards: ${unmatched.map((u) => u.name).join(', ')}`);
+  console.log(`Wrote players.generated.json (${(Buffer.byteLength(generated) / 1024).toFixed(1)} KB), profiles.json (${(Buffer.byteLength(stringifyRecord(profiles)) / 1024).toFixed(1)} KB), player-links.json`);
+  if (wantReport) report(players, people, snapshot);
+}
+
+if (import.meta.url === new URL(`file://${process.argv[1].replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1')}`).href) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
