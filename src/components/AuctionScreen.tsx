@@ -336,7 +336,7 @@ function Gauge({ player, compact = false }: { player: Player; compact?: boolean 
 
   return (
     <div
-      className={`relative shrink-0 rounded-full shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] backdrop-blur-md ${compact ? 'h-[78px] w-[78px] sm:h-[88px] sm:w-[88px]' : 'h-24 w-24 sm:h-32 sm:w-32'}`}
+      className={`relative shrink-0 rounded-full shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] backdrop-blur-md ${compact ? 'h-[70px] w-[70px] sm:h-[86px] sm:w-[86px]' : 'h-24 w-24 sm:h-32 sm:w-32'}`}
       role="timer"
       aria-label={`${clock.toFixed(0)} seconds left`}
     >
@@ -486,11 +486,11 @@ export const PlayerCard = memo(function PlayerCard({ player, compact = false }: 
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 14, transition: { duration: 0.14 } }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="liquid-glass sheen-sweep relative flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-[18px] p-2"
+        className="liquid-glass sheen-sweep relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-[18px] p-1.5 sm:gap-2.5 sm:p-2"
         aria-label={`On the block: ${player.name}`}
       >
         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: `linear-gradient(${accent}, #e8b84b)` }} />
-        <div className="relative h-12 w-12 shrink-0 pl-0.5 sm:h-14 sm:w-14">
+        <div className="relative h-11 w-11 shrink-0 pl-0.5 sm:h-14 sm:w-14">
           <div aria-hidden className="hex absolute inset-0" style={{ background: `linear-gradient(160deg, #ffffff, ${colorOr(player.country)})` }} />
           <div className="hex absolute inset-[2px] overflow-hidden">
             <PlayerPhoto player={player} priority className="h-full w-full align-top" fallback={<Silhouette player={player} color={accent} />} />
@@ -503,16 +503,16 @@ export const PlayerCard = memo(function PlayerCard({ player, compact = false }: 
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h2 className="display truncate text-lg font-bold uppercase leading-none tracking-wide sm:text-2xl">{player.name}</h2>
-            {player.setCode && <span className="display shrink-0 rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">{player.setCode}</span>}
+            <h2 className="display truncate text-base font-bold uppercase leading-none tracking-wide sm:text-2xl">{player.name}</h2>
+            {player.setCode && <span className="display hidden shrink-0 rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold sm:inline">{player.setCode}</span>}
           </div>
-          <p className="mt-1 truncate text-[11px] text-muted sm:text-xs">
+          <p className="mt-0.5 truncate text-[11px] text-muted sm:mt-1 sm:text-xs">
             {roleText(player)} · {player.country}{bio.age !== undefined && ` · ${bio.age}y`}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-semibold">
-            <span className="rounded bg-white/10 px-1.5 py-0.5 uppercase text-text/90">{player.isCapped ? 'Capped' : 'Uncapped'}</span>
-            {player.isOverseas && <span className="rounded bg-gold/20 px-1.5 py-0.5 uppercase text-gold">Overseas</span>}
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-text/90">Base {formatMoney(player.basePrice)}</span>
+          <p className="mt-0.5 flex flex-nowrap items-center gap-1 overflow-hidden whitespace-nowrap text-[9px] font-semibold sm:mt-1 sm:flex-wrap sm:text-[10px]">
+            <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 uppercase text-text/90">{player.isCapped ? 'Cap' : 'Uncap'}<span className="hidden sm:inline">ped</span></span>
+            {player.isOverseas && <span className="shrink-0 rounded bg-gold/20 px-1.5 py-0.5 uppercase text-gold">OS<span className="hidden sm:inline"> · Overseas</span></span>}
+            <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-text/90">Base {formatMoney(player.basePrice)}</span>
           </p>
         </div>
       </motion.article>
@@ -646,7 +646,7 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-        className={compact ? 'liquid-glass flex w-full flex-col justify-center rounded-[18px] border-gold/45 p-2 lg:w-[320px]' : 'glass rounded-2xl p-2'}
+        className={compact ? 'liquid-glass flex w-full shrink-0 flex-col justify-center rounded-[18px] border-gold/45 p-1.5 md:w-[292px] lg:w-[330px]' : 'glass rounded-2xl p-2'}
         style={compact ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         aria-label="Lot settled"
       >
@@ -665,12 +665,12 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
 
   return (
     <section
-      className={compact ? 'liquid-glass w-full rounded-[18px] p-1.5 lg:w-[340px]' : 'glass rounded-2xl p-2'}
+      className={compact ? 'liquid-glass w-full shrink-0 rounded-[18px] p-1.5 md:w-[292px] lg:w-[340px]' : 'glass rounded-2xl p-2'}
       style={compact ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       aria-label="Bidding controls"
     >
       {!compact && <p className="mb-1 min-h-4 truncate text-center text-[11px] text-muted sm:text-xs" aria-live="polite">{hint}</p>}
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-1">
+      <div className="grid grid-cols-4 gap-1">
         {([2, 4] as const).map((steps) => {
           const disabled = !open || (steps === 2 ? block2 : block4) !== null;
           return (
@@ -678,7 +678,7 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
               key={steps}
               disabled={disabled}
               onClick={() => bid(steps)}
-              className="num min-h-11 rounded-lg border border-line bg-white/5 px-1 text-[11px] font-semibold transition hover:bg-white/12 disabled:opacity-35 sm:min-h-9"
+              className="num min-h-10 rounded-lg border border-line bg-white/5 px-1 text-[11px] font-semibold transition hover:bg-white/12 disabled:opacity-35 sm:min-h-9"
             >
               <span className="block text-[8px] uppercase tracking-wider text-muted">{steps === 2 ? '+2' : '+4'}</span>
               {formatMoney(amount(steps))}
@@ -688,14 +688,14 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         <button
           disabled={!open || holding || userPassed}
           onClick={pass}
-          className="display flex min-h-11 items-center justify-center gap-1 rounded-lg border border-line bg-white/5 text-xs font-semibold uppercase tracking-wider transition hover:bg-white/12 disabled:opacity-35 sm:min-h-9"
+          className="display flex min-h-10 items-center justify-center gap-1 rounded-lg border border-line bg-white/5 text-xs font-semibold uppercase tracking-wider transition hover:bg-white/12 disabled:opacity-35 sm:min-h-9"
         >
           {userPassed ? 'Passed' : 'Pass'}
           {!userPassed && <kbd className="kbd hidden lg:inline-flex">P</kbd>}
         </button>
         <button
           onClick={skipLot}
-          className="display flex min-h-11 items-center justify-center gap-1 rounded-lg border border-gold/60 bg-gold/15 px-1 text-xs font-bold uppercase tracking-wider text-gold transition hover:bg-gold/25 sm:min-h-9"
+          className="display flex min-h-10 items-center justify-center gap-1 rounded-lg border border-gold/60 bg-gold/15 px-1 text-xs font-bold uppercase tracking-wider text-gold transition hover:bg-gold/25 sm:min-h-9"
           title="Skip the bidding timer and show the final price and buyer (S)"
         >
           Skip ⏭
@@ -708,7 +708,7 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         disabled={!open || block1 !== null}
         onClick={() => bid(1)}
         title={hint}
-        className={`display mt-1.5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-bold uppercase tracking-wider transition hover:brightness-110 disabled:opacity-40 sm:mt-1 sm:min-h-10 sm:text-lg ${open && block1 === null ? 'cta-shimmer' : ''}`}
+        className={`display mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-base font-bold uppercase tracking-wider transition hover:brightness-110 disabled:opacity-40 sm:min-h-10 sm:text-lg ${open && block1 === null ? 'cta-shimmer' : ''}`}
         style={{ background: `linear-gradient(140deg, ${team.primaryColor}, ${team.secondaryColor})`, color: textOn(team.primaryColor), boxShadow: `0 10px 28px -10px ${team.primaryColor}` }}
       >
         {holding ? 'Bid is with you' : <>Raise paddle <span className="num">{formatMoney(amount(1))}</span></>}
@@ -963,7 +963,8 @@ const LeftWing = memo(function LeftWing({
       exit={{ opacity: 0, x: -24 }}
       transition={{ type: 'spring', stiffness: 320, damping: 30 }}
       aria-label="Live franchise and category display"
-      className="scroll-thin pointer-events-none fixed bottom-[128px] left-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pr-0.5 lg:flex xl:w-[258px]"
+      className="scroll-thin pointer-events-none fixed bottom-[136px] left-2.5 top-[58px] z-10 hidden w-[252px] flex-col gap-2 overflow-y-auto pr-0.5 xl:flex"
+      style={{ left: 'max(0.625rem, env(safe-area-inset-left))' }}
     >
       <section className={WING_CARD}>
         <div className="mb-1.5 flex items-center justify-between">
@@ -1093,7 +1094,8 @@ const RightWing = memo(function RightWing({
       exit={{ opacity: 0, x: 24 }}
       transition={{ type: 'spring', stiffness: 320, damping: 30 }}
       aria-label="War-room purse, live bids, and top sales display"
-      className="scroll-thin pointer-events-none fixed bottom-[128px] right-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pl-0.5 lg:flex xl:w-[258px]"
+      className="scroll-thin pointer-events-none fixed bottom-[136px] right-2.5 top-[58px] z-10 hidden w-[252px] flex-col gap-2 overflow-y-auto pl-0.5 xl:flex"
+      style={{ right: 'max(0.625rem, env(safe-area-inset-right))' }}
     >
       <section className={WING_CARD}>
         <div className="mb-1.5 flex items-center justify-between gap-1">
@@ -1310,13 +1312,17 @@ function AuctionView() {
   const [drawer, setDrawer] = useState<DrawerKind>(null);
   const [xiTeamId, setXiTeamId] = useState<string>(userId);
   const [showWings, setShowWings] = useState(true);
+  const [mobileMenu, setMobileMenu] = useState(false);
   const [confirmSim, setConfirmSim] = useState(false);
   const [credits, setCredits] = useState(false);
   const [catBanner, setCatBanner] = useState<{ set: string; setCode: string; count: number; seq: number } | null>(null);
   const paused = confirmSim || credits;
 
   const toggleDrawer = useMemo(
-    () => (kind: DrawerKind) => setDrawer((prev) => (prev === kind ? null : kind)),
+    () => (kind: DrawerKind) => {
+      setMobileMenu(false);
+      setDrawer((prev) => (prev === kind ? null : kind));
+    },
     [],
   );
   const toggleWings = useMemo(() => () => setShowWings((prev) => !prev), []);
@@ -1339,15 +1345,16 @@ function AuctionView() {
   }, [currentSetName, currentSetCode, done, pool]);
 
   useEffect(() => {
-    if (!drawer && !confirmSim) return;
+    if (!drawer && !confirmSim && !mobileMenu) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setDrawer(null);
       setConfirmSim(false);
+      setMobileMenu(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawer, confirmSim]);
+  }, [drawer, confirmSim, mobileMenu]);
 
   const unsoldIds = useMemo(() => new Set(unsold.map((u) => u.id)), [unsold]);
   const team = franchises.find((f) => f.id === userId);
@@ -1390,7 +1397,7 @@ function AuctionView() {
 
   if (!team) return null;
 
-  const toolButton = 'liquid-pill pointer-events-auto flex min-h-9 min-w-9 items-center justify-center gap-1.5 px-2.5 text-xs font-semibold transition hover:border-white/35 hover:brightness-110';
+  const toolButton = 'liquid-pill pointer-events-auto flex min-h-9 min-w-9 items-center justify-center gap-1 px-2 text-xs font-semibold transition hover:border-white/35 hover:brightness-110 sm:gap-1.5 sm:px-2.5';
   const drawerActive = (kind: DrawerKind) => (drawer === kind ? '!border-gold/75 text-gold' : '');
   const drawerTitle = drawer === 'lots' ? 'Category Lots' : drawer === 'teams' ? 'Franchise Tracker' : drawer === 'bids' ? 'Bids & Room Feed' : drawer === 'squad' ? `${team.name}` : drawer === 'xi' ? 'Live Playing XI' : '';
   const isLeftDrawer = drawer === 'lots' || drawer === 'teams';
@@ -1403,23 +1410,25 @@ function AuctionView() {
         <HallStage holderId={holderId} userId={userId} strikeSeq={sales.length} board={board} done={done} allocatedCount={allocatedLen} />
         <UrgentEdgeGlow />
 
-        {/* Layer 1: Minimal floating top bar (secondary drawers stay closed until opened) */}
-        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 p-2 sm:p-3">
-          <div className="pointer-events-auto flex min-w-0 items-center gap-1.5">
+        {/* Layer 1: Single-row floating top bar (never wraps onto the 3D LED wall on narrow phones) */}
+        <header
+          className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-nowrap items-center justify-between gap-1.5 pb-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:gap-2 sm:px-3 sm:py-3"
+        >
+          <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
             <button
               type="button"
               onClick={() => toggleDrawer('lots')}
               aria-expanded={drawer === 'lots'}
               title="Open category lot schedule (L)"
-              className={`liquid-pill display flex min-h-9 max-w-[68vw] items-center gap-2 px-3 text-xs font-semibold uppercase tracking-wider transition hover:brightness-110 sm:max-w-md sm:text-sm ${drawer === 'lots' ? '!border-gold/75' : ''}`}
+              className={`liquid-pill display flex min-h-9 min-w-0 max-w-full items-center gap-1.5 px-2.5 text-xs font-semibold uppercase tracking-wider transition hover:brightness-110 sm:max-w-xs sm:gap-2 sm:px-3 sm:text-sm md:max-w-md ${drawer === 'lots' ? '!border-gold/75' : ''}`}
             >
               <span className={`h-2 w-2 shrink-0 rounded-full ${done ? 'bg-muted' : 'urgent bg-stop'}`} aria-hidden />
               {player?.setCode && (
                 <span className="shrink-0 rounded bg-gold/20 px-1.5 py-0.5 text-[10px] font-bold text-gold">{player.setCode}</span>
               )}
-              <span className="truncate text-gold">{player?.set ?? 'Closed'}</span>
-              {player && <span className="num hidden shrink-0 text-muted sm:inline">Lot {lotIndex + 1}/{poolLen}</span>}
-              <span aria-hidden className="text-[10px] text-muted">▾</span>
+              <span className={`truncate text-gold ${player?.setCode ? 'hidden sm:inline' : ''}`}>{player?.set ?? 'Closed'}</span>
+              {player && <span className="num hidden shrink-0 text-muted md:inline">Lot {lotIndex + 1}/{poolLen}</span>}
+              <span aria-hidden className="shrink-0 text-[10px] text-muted">▾</span>
             </button>
             <span className="hidden rounded-lg border border-white/10 bg-[#070d1b]/55 px-2 py-1 text-[10px] text-muted backdrop-blur-sm xl:inline">
               360° free look · Drag / arrows · R or dbl-click reset
@@ -1432,12 +1441,12 @@ function AuctionView() {
               onClick={toggleWings}
               aria-pressed={showWings}
               title={showWings ? 'Hide side displays for pure FPP view (H)' : 'Show side displays (H)'}
-              className={`${toolButton} hidden lg:flex ${showWings ? 'border-gold/55 text-gold' : ''}`}
+              className={`${toolButton} hidden xl:flex ${showWings ? 'border-gold/55 text-gold' : ''}`}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v16M16 4v16" />
               </svg>
-              <span className="hidden xl:inline">{showWings ? 'HUD' : 'Show HUD'}</span>
+              <span>{showWings ? 'HUD' : 'Show HUD'}</span>
             </button>
             <button
               type="button"
@@ -1450,7 +1459,7 @@ function AuctionView() {
               className={`${toolButton} ${drawerActive('xi')}`}
             >
               <span className="display text-[11px] font-bold uppercase tracking-wider text-gold">XI</span>
-              <span className="num text-[11px]">{Math.min(11, team.squad.length)}/11</span>
+              <span className="num hidden text-[11px] sm:inline">{Math.min(11, team.squad.length)}/11</span>
             </button>
             <button
               type="button"
@@ -1460,8 +1469,8 @@ function AuctionView() {
               className={`${toolButton} ${drawerActive('squad')}`}
             >
               <TeamChip id={team.id} size="sm" decorative />
-              <span className="num font-bold">₹{formatCr(team.purseRemaining)} Cr</span>
-              <span className="num hidden text-[10px] text-muted sm:inline">{team.squad.length}/{MAX_SQUAD}</span>
+              <span className="num font-bold">₹{formatCr(team.purseRemaining)}<span className="hidden sm:inline"> Cr</span></span>
+              <span className="num hidden text-[10px] text-muted md:inline">{team.squad.length}/{MAX_SQUAD}</span>
             </button>
             <button
               type="button"
@@ -1480,30 +1489,122 @@ function AuctionView() {
               aria-expanded={drawer === 'bids'}
               aria-label="Bids and room feed"
               title="Bids on this lot & live ticker (B)"
-              className={`${toolButton} ${drawerActive('bids')}`}
+              className={`${toolButton} relative ${drawerActive('bids')}`}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
               <span className="hidden md:inline">Bids</span>
-              {bids.length > 0 && <span className="num rounded bg-gold/25 px-1 text-[10px] font-bold text-gold">{bids.length}</span>}
+              {bids.length > 0 && (
+                <span className="num rounded bg-gold/25 px-1 text-[10px] font-bold text-gold max-sm:absolute max-sm:-right-1 max-sm:-top-1 max-sm:bg-gold max-sm:text-[9px] max-sm:text-ink">
+                  {bids.length}
+                </span>
+              )}
             </button>
-            <button className={toolButton} onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Speed ${speed}x, tap to change`} title="Cycle speed (keys 1, 2, 4)">
+
+            {/* Full secondary controls directly visible on tablet/desktop */}
+            <button className={`${toolButton} hidden md:flex`} onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Speed ${speed}x, tap to change`} title="Cycle speed (keys 1, 2, 4)">
               <span className="num">{speed}×</span>
             </button>
-            <button className={toolButton} onClick={toggleVoice} aria-pressed={voice} aria-label={voice ? 'Auctioneer voice on' : 'Auctioneer voice off'} style={{ color: voice ? '#e8b84b' : undefined }}>
+            <button className={`${toolButton} hidden md:flex`} onClick={toggleVoice} aria-pressed={voice} aria-label={voice ? 'Auctioneer voice on' : 'Auctioneer voice off'} style={{ color: voice ? '#e8b84b' : undefined }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
             </button>
-            <button className={toolButton} onClick={toggleMuted} aria-pressed={muted} aria-label={muted ? 'Sound off' : 'Sound on'} style={{ color: muted ? '#f87171' : undefined }} title="Mute audio (M)">
+            <button className={`${toolButton} hidden md:flex`} onClick={toggleMuted} aria-pressed={muted} aria-label={muted ? 'Sound off' : 'Sound on'} style={{ color: muted ? '#f87171' : undefined }} title="Mute audio (M)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M4 9v6h4l5 4V5L8 9H4Z" />{muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 8.5a5 5 0 0 1 0 7" />}
               </svg>
             </button>
-            <button className={`${toolButton} hidden sm:flex`} onClick={() => setCredits(true)} aria-label="Credits and licences">
+            <button className={`${toolButton} hidden md:flex`} onClick={() => setCredits(true)} aria-label="Credits and licences">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.6v.1" /></svg>
             </button>
-            <button className={toolButton} onClick={() => setConfirmSim(true)} aria-label="End auction and simulate all remaining lots" title="Simulate the entire rest of the auction">
+            <button className={`${toolButton} hidden md:flex`} onClick={() => setConfirmSim(true)} aria-label="End auction and simulate all remaining lots" title="Simulate the entire rest of the auction">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M4 5l8 7-8 7V5Zm9 0l8 7-8 7V5Z" /></svg>
               <span className="hidden lg:inline">End</span>
             </button>
+
+            {/* Compact overflow controls menu on phones (< md) */}
+            <div className="relative md:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenu((open) => !open)}
+                aria-expanded={mobileMenu}
+                aria-label="More auction controls"
+                className={`${toolButton} ${mobileMenu ? '!border-gold/75 text-gold' : ''}`}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+                </svg>
+              </button>
+              <AnimatePresence>
+                {mobileMenu && (
+                  <div key="menu-backdrop" className="fixed inset-0 z-30 md:hidden" aria-hidden onClick={() => setMobileMenu(false)} />
+                )}
+                {mobileMenu && (
+                  <motion.div
+                    key="menu-popover"
+                    initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                    transition={{ duration: 0.16 }}
+                    className="liquid-glass absolute right-0 top-11 z-40 w-52 space-y-1 rounded-2xl p-2"
+                    role="menu"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
+                      className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-xs font-semibold hover:bg-white/10"
+                    >
+                      <span>Auction speed</span>
+                      <span className="num rounded bg-white/12 px-2 py-0.5 text-gold">{speed}×</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={toggleVoice}
+                      className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-xs font-semibold hover:bg-white/10"
+                    >
+                      <span>Auctioneer voice</span>
+                      <span className={voice ? 'text-gold' : 'text-muted'}>{voice ? 'On' : 'Off'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={toggleMuted}
+                      className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-xs font-semibold hover:bg-white/10"
+                    >
+                      <span>Sound effects</span>
+                      <span className={muted ? 'text-stop' : 'text-go'}>{muted ? 'Muted' : 'On'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMobileMenu(false);
+                        setCredits(true);
+                      }}
+                      className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-xs font-semibold hover:bg-white/10"
+                    >
+                      <span>Credits &amp; licences</span>
+                      <span aria-hidden className="text-muted">›</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMobileMenu(false);
+                        setConfirmSim(true);
+                      }}
+                      className="flex min-h-10 w-full items-center justify-between rounded-xl border border-gold/35 bg-gold/10 px-3 text-xs font-bold text-gold hover:bg-gold/20"
+                    >
+                      <span>Simulate rest</span>
+                      <span aria-hidden>⏭</span>
+                    </button>
+                    <p className="border-t border-white/10 px-3 pt-1.5 text-[10px] text-muted">
+                      Drag anywhere for 360° look · Double-tap to reset
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </header>
 
@@ -1542,29 +1643,33 @@ function AuctionView() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.28 }}
-              className="pointer-events-none fixed left-1/2 top-14 z-20 -translate-x-1/2 sm:top-16"
+              className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3rem)] z-20 max-w-[calc(100vw-1rem)] -translate-x-1/2 sm:top-[calc(max(0.5rem,env(safe-area-inset-top))+3.35rem)]"
             >
-              <div className="flex items-center gap-2 rounded-full border border-gold/55 bg-[#070d1b]/88 px-4 py-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,.9)] backdrop-blur-md">
-                <span className="display text-[10px] font-bold uppercase tracking-[0.22em] text-muted">Category Lot</span>
-                {catBanner.setCode && <span className="display rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold text-ink">{catBanner.setCode}</span>}
-                <span className="display text-sm font-bold uppercase tracking-wider text-gold whitespace-nowrap">{catBanner.set}</span>
-                <span className="num text-[11px] text-muted whitespace-nowrap">· {catBanner.count} players</span>
+              <div className="flex max-w-full items-center gap-1.5 rounded-full border border-gold/55 bg-[#070d1b]/88 px-3 py-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,.9)] backdrop-blur-md sm:gap-2 sm:px-4">
+                <span className="display hidden text-[10px] font-bold uppercase tracking-[0.22em] text-muted sm:inline">Category Lot</span>
+                {catBanner.setCode && <span className="display shrink-0 rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold text-ink">{catBanner.setCode}</span>}
+                <span className="display truncate text-xs font-bold uppercase tracking-wider text-gold sm:text-sm">{catBanner.set}</span>
+                <span className="num shrink-0 whitespace-nowrap text-[10px] text-muted sm:text-[11px]">· {catBanner.count}</span>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Layer 3: Ultra-slim bottom-edge dock (stats live on the 3D LED wall; zero duplication below) */}
+        {/* Layer 3: Ultra-slim bottom-edge dock (switches side-by-side from md+ so landscape phones stay wide open) */}
         {player && !done && (
           <div
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[960px] space-y-1.5 px-2 pb-2 sm:px-3 xl:max-w-[1060px]"
-            style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[960px] space-y-1 sm:space-y-1.5 xl:max-w-[1060px]"
+            style={{
+              paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+              paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+              paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+            }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
               <motion.p
                 key={fxSeq}
                 initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }}
-                className="pointer-events-auto flex min-w-0 max-w-xl items-center gap-2 rounded-lg border border-white/12 bg-[#070d1b]/78 py-0.5 pl-1 pr-2.5 text-[11px] backdrop-blur-md sm:text-xs"
+                className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-white/12 bg-[#070d1b]/78 py-0.5 pl-1 pr-2 text-[11px] backdrop-blur-md sm:max-w-xl sm:gap-2 sm:pr-2.5 sm:text-xs [@media(max-height:460px)]:hidden"
               >
                 <span className="display shrink-0 rounded bg-gold px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-ink">Auctioneer</span>
                 <span className="truncate">{callout}</span>
@@ -1577,7 +1682,7 @@ function AuctionView() {
                     animate={{ scale: 1, opacity: 1, rotate: 0 }}
                     exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.14 } }}
                     transition={{ type: 'spring', stiffness: 460, damping: 22 }}
-                    className="pointer-events-auto sheen-sweep flex items-center gap-2 rounded-xl border-2 px-3 py-1 text-xs font-bold shadow-xl backdrop-blur-md sm:text-sm"
+                    className="pointer-events-auto sheen-sweep flex max-w-full items-center gap-2 rounded-xl border-2 px-2.5 py-1 text-xs font-bold shadow-xl backdrop-blur-md sm:px-3 sm:text-sm"
                     style={soldTo
                       ? { borderColor: soldTo.primaryColor, background: `${soldTo.primaryColor}38`, color: '#fff', boxShadow: `0 8px 28px -8px ${soldTo.primaryColor}` }
                       : { borderColor: '#93a0bd', background: 'rgba(15,23,42,.82)', color: '#d0d8ea' }}
@@ -1585,19 +1690,19 @@ function AuctionView() {
                     {soldTo ? (
                       <>
                         <TeamChip id={soldTo.id} size="sm" decorative />
-                        <span className="display uppercase tracking-wider">Sold to {soldTo.name}</span>
-                        <span className="num text-sm text-gold sm:text-base">{formatMoney(currentBid ?? player.basePrice)}</span>
+                        <span className="display truncate uppercase tracking-wider">Sold · <span className="sm:hidden">{soldTo.code}</span><span className="hidden sm:inline">{soldTo.name}</span></span>
+                        <span className="num shrink-0 text-sm text-gold sm:text-base">{formatMoney(currentBid ?? player.basePrice)}</span>
                       </>
                     ) : (
-                      <span className="display uppercase tracking-wider">Unsold · {player.name}</span>
+                      <span className="display truncate uppercase tracking-wider">Unsold · {player.name}</span>
                     )}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
-            <div className="pointer-events-auto flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-2">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="pointer-events-auto flex flex-col gap-1.5 md:flex-row md:items-center md:gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
                 <AnimatePresence mode="wait">
                   <PlayerCard key={player.id} player={player} compact />
                 </AnimatePresence>
@@ -1621,7 +1726,7 @@ function AuctionView() {
               <motion.div
                 role="dialog"
                 aria-label="Live Playing XI"
-                className="liquid-glass scroll-thin max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-4 sm:p-6"
+                className="liquid-glass scroll-thin max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-[24px] p-3.5 sm:max-h-[92dvh] sm:rounded-[28px] sm:p-6"
                 initial={{ opacity: 0, scale: 0.94, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -1669,9 +1774,17 @@ function AuctionView() {
               <motion.aside
                 role="dialog"
                 aria-label={drawerTitle}
-                className={`liquid-glass scroll-thin absolute inset-y-2 w-[min(92vw,400px)] overflow-y-auto rounded-[24px] p-4 ${
+                className={`liquid-glass scroll-thin absolute overflow-y-auto rounded-[24px] p-4 ${
                   isLeftDrawer ? 'left-2' : 'right-2'
                 }`}
+                style={{
+                  width: 'min(94vw, 400px)',
+                  top: 'max(0.5rem, env(safe-area-inset-top))',
+                  bottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+                  ...(isLeftDrawer
+                    ? { left: 'max(0.5rem, env(safe-area-inset-left))' }
+                    : { right: 'max(0.5rem, env(safe-area-inset-right))' }),
+                }}
                 initial={{ x: isLeftDrawer ? '-105%' : '105%' }}
                 animate={{ x: 0 }}
                 exit={{ x: isLeftDrawer ? '-105%' : '105%' }}

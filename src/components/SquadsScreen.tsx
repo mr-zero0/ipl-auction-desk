@@ -94,7 +94,7 @@ export default function SquadsScreen() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <main className="mx-auto max-w-6xl px-3 pb-52 pt-6 sm:px-6 sm:pb-36">
+    <main className="mx-auto max-w-6xl overflow-x-clip px-3 pb-56 pt-6 sm:px-6 sm:pb-36">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="display text-sm font-semibold uppercase tracking-[0.3em] text-gold">{auction.done ? 'Squads locked' : 'Auction in progress'}</p>
@@ -160,7 +160,7 @@ export default function SquadsScreen() {
           return (
             <section key={f.id} className="glass overflow-hidden rounded-2xl transition-colors" style={{ borderColor: f.id === auction.userId ? f.primaryColor : undefined }}>
               <button
-                className="relative flex min-h-18 w-full items-center gap-3 overflow-hidden p-3 text-left"
+                className="relative flex min-h-18 w-full items-center gap-2 overflow-hidden p-2.5 text-left sm:gap-3 sm:p-3"
                 onClick={() => setOpen((prev) => ({ ...prev, [f.id]: !prev[f.id] }))}
                 aria-expanded={expanded}
               >
@@ -171,20 +171,21 @@ export default function SquadsScreen() {
                   </span>
                 )}
                 <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: f.primaryColor }} />
-                <span className="relative pl-1"><TeamChip id={f.id} size="lg" decorative /></span>
+                <span className="relative pl-1 sm:hidden"><TeamChip id={f.id} size="md" decorative /></span>
+                <span className="relative hidden pl-1 sm:block"><TeamChip id={f.id} size="lg" decorative /></span>
                 <span className="relative min-w-0 flex-1">
-                  <span className="display block truncate text-lg font-bold leading-tight">
-                    {f.name}{f.id === auction.userId && <span className="ml-2 text-sm text-gold">Your team</span>}
+                  <span className="display block truncate text-base font-bold leading-tight sm:text-lg">
+                    {f.name}{f.id === auction.userId && <span className="ml-1.5 text-xs text-gold sm:ml-2 sm:text-sm">Your team</span>}
                   </span>
-                  <span className="num block text-xs text-muted">
-                    {f.squad.length} players · {f.overseasCount}/{MAX_OVERSEAS} overseas · WK {c.WK} · BAT {c.BAT} · AR {c.AR} · BOWL {c.BOWL}
+                  <span className="num block truncate text-[11px] text-muted sm:text-xs">
+                    {f.squad.length} · {f.overseasCount}/{MAX_OVERSEAS} OS · W{c.WK} B{c.BAT} A{c.AR} Bo{c.BOWL}
                   </span>
                 </span>
                 <span className="relative shrink-0 text-right">
-                  <span className="num block text-base font-bold">₹{formatCr(f.purseRemaining)} Cr</span>
-                  <span className={`block text-xs font-semibold ${valid ? 'text-go' : 'text-stop'}`}>{valid ? '✓ Compliant' : '✕ Incomplete'}</span>
+                  <span className="num block text-sm font-bold sm:text-base">₹{formatCr(f.purseRemaining)} Cr</span>
+                  <span className={`block text-[11px] font-semibold sm:text-xs ${valid ? 'text-go' : 'text-stop'}`}>{valid ? '✓ OK' : '✕ Short'}</span>
                 </span>
-                <span aria-hidden className={`relative ml-1 text-lg text-muted transition-transform ${expanded ? 'rotate-90 text-gold' : ''}`}>›</span>
+                <span aria-hidden className={`relative ml-0.5 text-lg text-muted transition-transform sm:ml-1 ${expanded ? 'rotate-90 text-gold' : ''}`}>›</span>
               </button>
               <AnimatePresence initial={false}>
                 {expanded && (
@@ -204,7 +205,9 @@ export default function SquadsScreen() {
         })}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/90 p-3 backdrop-blur-xl sm:p-4" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <div
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/90 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-3 backdrop-blur-xl sm:px-4 sm:pt-4"
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-stretch gap-2 sm:flex-nowrap sm:gap-3">
           {confirmNew ? (
             <div className="order-3 flex w-full items-center gap-2 sm:order-1 sm:w-auto" role="group" aria-label="Start a new auction">

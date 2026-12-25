@@ -361,17 +361,20 @@ function FppDirector({
     const dt = Math.min(delta, 0.1);
     const s = state.current;
     const aspect = size.width / Math.max(1, size.height);
-    const baseFov = aspect < 1 ? 76 : aspect < 1.5 ? 64 : 56;
+    // Widen vertical FOV on tall portrait phones so the LED wall stays framed without heavy horizontal cropping.
+    const baseFov = aspect < 0.62 ? 88 : aspect < 0.85 ? 80 : aspect < 1 ? 74 : aspect < 1.5 ? 64 : 56;
     if (Math.abs(camera.fov - baseFov) > 0.05) {
       s.fov = baseFov;
       camera.fov = baseFov;
       camera.updateProjectionMatrix();
     }
 
+    // Lift default pitch slightly on portrait phones so the LED wall sits clearly above the bottom dock.
+    const portraitPitchLift = aspect < 0.72 ? -0.14 : 0;
     // Strictly manual free 360° user-controlled camera: never auto-pans, zooms, shakes, or glances.
     const userLook = lookRef.current;
     const targetYaw = seat.baseYaw + userLook.yaw;
-    const targetPitch = Math.max(-1.25, Math.min(1.25, seat.basePitch + userLook.pitch));
+    const targetPitch = Math.max(-1.25, Math.min(1.25, seat.basePitch + portraitPitchLift + userLook.pitch));
     const k = still ? 1 : 1 - Math.exp(-dt * 14);
     s.yaw += (targetYaw - s.yaw) * k;
     s.pitch += (targetPitch - s.pitch) * k;

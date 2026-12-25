@@ -241,7 +241,7 @@ export default function LiveXIPitch({ team, compact = false, onExpand }: LiveXIP
       </div>
 
       {/* Full emerald pitch graphic */}
-      <div className="relative h-[400px] w-full overflow-hidden rounded-[22px] border border-white/25 shadow-[0_24px_60px_-20px_rgba(0,0,0,.95)] sm:h-[460px]">
+      <div className="relative h-[320px] w-full overflow-hidden rounded-[22px] border border-white/25 shadow-[0_24px_60px_-20px_rgba(0,0,0,.95)] sm:h-[460px]">
         <CricketFieldSurface />
         {xi.slots.map((slot) => {
           const p = slot.player;
@@ -260,33 +260,33 @@ export default function LiveXIPitch({ team, compact = false, onExpand }: LiveXIP
                   className="flex flex-col items-center"
                 >
                   <div
-                    className="relative h-12 w-12 overflow-hidden rounded-full border-2 bg-[#0b1326] shadow-[0_8px_22px_rgba(0,0,0,.65)] sm:h-14 sm:w-14"
+                    className="relative h-9 w-9 overflow-hidden rounded-full border-2 bg-[#0b1326] shadow-[0_8px_22px_rgba(0,0,0,.65)] sm:h-14 sm:w-14"
                     style={{ borderColor: team.primaryColor }}
                   >
                     <PlayerPhoto
                       player={p}
                       priority
                       className="h-full w-full object-cover object-top"
-                      fallback={<span className="display flex h-full w-full items-center justify-center text-sm font-bold">{initials(p.name)}</span>}
+                      fallback={<span className="display flex h-full w-full items-center justify-center text-xs font-bold sm:text-sm">{initials(p.name)}</span>}
                     />
                   </div>
-                  <div className="mt-1 rounded-lg border border-white/18 bg-[#060c19]/82 px-2 py-0.5 text-center shadow-lg backdrop-blur-md">
-                    <p className="display max-w-[96px] truncate text-xs font-bold leading-tight text-white sm:max-w-[116px] sm:text-sm">
+                  <div className="mt-0.5 rounded-md border border-white/18 bg-[#060c19]/86 px-1 py-0.5 text-center shadow-lg backdrop-blur-md sm:mt-1 sm:rounded-lg sm:px-2">
+                    <p className="display max-w-[58px] truncate text-[10px] font-bold leading-tight text-white sm:max-w-[116px] sm:text-sm">
                       {shortLastName(p.name)}
                     </p>
-                    <p className="num flex items-center justify-center gap-1 text-[9px] font-semibold text-muted">
+                    <p className="num flex items-center justify-center gap-0.5 text-[8px] font-semibold text-muted sm:gap-1 sm:text-[9px]">
                       <span className="text-gold">{roleDot(p)}</span>
                       {p.isOverseas && <span className="text-sky-300">OS</span>}
-                      {p.soldPrice !== undefined && <span>{formatMoney(p.soldPrice)}</span>}
+                      {p.soldPrice !== undefined && <span className="hidden sm:inline">{formatMoney(p.soldPrice)}</span>}
                     </p>
                   </div>
                 </motion.div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-white/45 bg-black/28 backdrop-blur-sm sm:h-12 sm:w-12">
-                    <span className="display text-[10px] font-bold uppercase tracking-wider text-white/80">{slot.shortRole}</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-white/45 bg-black/28 backdrop-blur-sm sm:h-12 sm:w-12">
+                    <span className="display text-[9px] font-bold uppercase tracking-wider text-white/80 sm:text-[10px]">{slot.shortRole}</span>
                   </div>
-                  <span className="mt-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white/75">
+                  <span className="mt-0.5 rounded-md bg-black/55 px-1 py-px text-[8px] font-semibold uppercase tracking-wider text-white/75 sm:mt-1 sm:px-1.5 sm:py-0.5 sm:text-[9px]">
                     Open
                   </span>
                 </div>
@@ -300,7 +300,7 @@ export default function LiveXIPitch({ team, compact = false, onExpand }: LiveXIP
       {xi.bench.length > 0 && (
         <section>
           <h4 className="display mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Bench / Squad depth · {xi.bench.length}</h4>
-          <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2 sm:grid-cols-3">
             {xi.bench.map((p) => (
               <li key={p.id} className="liquid-pill flex items-center gap-2 px-2 py-1.5 text-xs">
                 <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-white/20 bg-panel">

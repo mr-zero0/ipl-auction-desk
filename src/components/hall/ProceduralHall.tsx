@@ -419,8 +419,10 @@ function Rig({
 
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    // Narrow screens need a wider lens to keep the whole arc of tables in shot.
-    camera.fov = fpp ? (aspect < 1 ? 76 : aspect < 1.5 ? 64 : 56) : (aspect < 1 ? 66 : aspect < 1.5 ? 52 : 42);
+    // Narrow portrait screens need a wider vertical lens so the main LED wall stays framed.
+    camera.fov = fpp
+      ? (aspect < 0.62 ? 88 : aspect < 0.85 ? 80 : aspect < 1 ? 74 : aspect < 1.5 ? 64 : 56)
+      : (aspect < 1 ? 66 : aspect < 1.5 ? 52 : 42);
     camera.near = 0.1;
     camera.far = 80;
     camera.updateProjectionMatrix();
@@ -430,8 +432,9 @@ function Rig({
     if (seat) {
       const dt = Math.min(delta, 0.1);
       if (!lookState.current) lookState.current = { yaw: baseYaw, pitch: basePitch };
+      const portraitPitchLift = aspect < 0.72 ? -0.14 : 0;
       const targetYaw = baseYaw + (lookRef?.current.yaw ?? 0);
-      const targetPitch = Math.max(-1.25, Math.min(1.25, basePitch + (lookRef?.current.pitch ?? 0)));
+      const targetPitch = Math.max(-1.25, Math.min(1.25, basePitch + portraitPitchLift + (lookRef?.current.pitch ?? 0)));
       const k = still ? 1 : 1 - Math.exp(-dt * 14);
       lookState.current.yaw += (targetYaw - lookState.current.yaw) * k;
       lookState.current.pitch += (targetPitch - lookState.current.pitch) * k;

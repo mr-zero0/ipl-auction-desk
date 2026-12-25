@@ -36,13 +36,13 @@ interface MatchControlsProps {
 
 /** Transport for a live match: step, auto-play at a chosen speed, or simulate ahead. */
 export default function MatchControls({ playing, speed, disabled = false, onTogglePlay, onNextBall, onNextOver, onSpeed, onFinishInnings, onFinishMatch }: MatchControlsProps) {
-  const step = 'min-h-12 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-white/5 disabled:opacity-40';
+  const step = 'min-h-11 rounded-xl border border-line px-2 text-xs font-semibold hover:bg-white/5 disabled:opacity-40 sm:min-h-12 sm:px-3 sm:text-sm';
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         <button
           type="button" onClick={onTogglePlay} aria-pressed={playing}
-          className="display min-h-12 rounded-xl bg-gold px-3 text-lg font-bold uppercase tracking-wider text-ink"
+          className="display min-h-11 whitespace-nowrap rounded-xl bg-gold px-2 text-sm font-bold uppercase tracking-wider text-ink sm:min-h-12 sm:px-3 sm:text-lg"
         >
           {playing ? '❚❚ Pause' : '▶ Auto-play'}
         </button>

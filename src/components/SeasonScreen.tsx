@@ -239,20 +239,20 @@ function MatchCentre({ teams }: { teams: SeasonTeam[] }) {
                 wagon={showWagon ? activeWagon : undefined}
               />
             </StadiumBoundary>
-            <div className="absolute right-2 top-2 flex flex-wrap gap-1.5">
+            <div className="absolute inset-x-2 top-2 flex flex-nowrap justify-end gap-1 overflow-x-auto sm:gap-1.5">
               {(['broadcast', 'side', 'top'] as StadiumView[]).map((v) => (
                 <button
                   key={v}
                   onClick={() => setStadiumView(v)}
-                  className={`min-h-8 rounded-lg border px-2.5 text-xs font-semibold backdrop-blur-md ${stadiumView === v ? 'border-gold bg-gold text-ink' : 'border-white/20 bg-black/55 text-text'}`}
+                  className={`min-h-8 shrink-0 rounded-lg border px-2 text-[11px] font-semibold backdrop-blur-md sm:px-2.5 sm:text-xs ${stadiumView === v ? 'border-gold bg-gold text-ink' : 'border-white/20 bg-black/55 text-text'}`}
                 >
                   {v}
                 </button>
               ))}
-              <button onClick={() => setNight((n) => !n)} className="min-h-8 rounded-lg border border-white/20 bg-black/55 px-2.5 text-xs font-semibold backdrop-blur-md">
+              <button onClick={() => setNight((n) => !n)} className="min-h-8 shrink-0 rounded-lg border border-white/20 bg-black/55 px-2 text-[11px] font-semibold backdrop-blur-md sm:px-2.5 sm:text-xs">
                 {night ? 'Night' : 'Day'}
               </button>
-              <button onClick={() => setShowWagon((w) => !w)} className={`min-h-8 rounded-lg border px-2.5 text-xs font-semibold backdrop-blur-md ${showWagon ? 'border-gold bg-gold text-ink' : 'border-white/20 bg-black/55 text-text'}`}>
+              <button onClick={() => setShowWagon((w) => !w)} className={`min-h-8 shrink-0 rounded-lg border px-2 text-[11px] font-semibold backdrop-blur-md sm:px-2.5 sm:text-xs ${showWagon ? 'border-gold bg-gold text-ink' : 'border-white/20 bg-black/55 text-text'}`}>
                 Wagon
               </button>
             </div>
@@ -608,7 +608,14 @@ function Hub({ teams, onCredits }: { teams: SeasonTeam[]; onCredits: () => void 
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/90 p-3 backdrop-blur-xl" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+      <div
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/90 p-3 backdrop-blur-xl"
+        style={{
+          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        }}
+      >
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="hidden flex-1 text-sm text-muted sm:block">
             {done ? 'Season complete. Your full scorecard archive and awards are above.' : `Progress saved automatically (${played}/${total} played).`}
@@ -672,7 +679,7 @@ export default function SeasonScreen() {
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-6 sm:pt-6">
+    <main className="mx-auto max-w-[1440px] overflow-x-clip px-3 pt-4 sm:px-6 sm:pt-6">
       {view === 'prematch' || view === 'live' ? (
         <MatchCentre teams={teams} />
       ) : (

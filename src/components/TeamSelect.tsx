@@ -136,7 +136,7 @@ function FranchiseCard({
             ? `0 0 0 1.5px ${f.primaryColor}, 0 22px 54px -16px ${f.primaryColor}`
             : undefined,
         }}
-        className={`group liquid-glass relative block w-full overflow-hidden rounded-[24px] p-4 text-left transition-colors ${active ? '' : 'hover:border-white/32'}`}
+        className={`group liquid-glass relative block w-full overflow-hidden rounded-[22px] p-3 text-left transition-colors sm:rounded-[24px] sm:p-4 ${active ? '' : 'hover:border-white/32'}`}
       >
         {/* Real home ground photograph tinted in team colours */}
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -293,7 +293,9 @@ export default function TeamSelect() {
           ))}
         </div>
 
-        <main className="relative z-10 mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-36 pt-6 sm:px-8 sm:pt-9">
+        <main
+          className="relative z-10 mx-auto flex min-h-dvh max-w-6xl flex-col pb-32 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8 sm:pb-36 sm:pt-9"
+        >
           <motion.header
             initial="hidden"
             animate="show"
@@ -339,7 +341,7 @@ export default function TeamSelect() {
               </div>
             </motion.div>
 
-            <motion.h1 variants={HERO_ITEM} className="display mt-7 text-[3.3rem] font-bold leading-[0.9] tracking-tight sm:text-7xl lg:text-[5.25rem]">
+            <motion.h1 variants={HERO_ITEM} className="display mt-6 text-[clamp(2.55rem,11.5vw,5.25rem)] font-bold leading-[0.9] tracking-tight sm:mt-7">
               Ten tables.
               <br />
               <span className="gold-liquid-text">₹120 crore each.</span>
@@ -439,8 +441,7 @@ export default function TeamSelect() {
 
         {/* Floating liquid-glass capsule launch bar */}
         <div
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4"
-          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center pb-[max(0.65rem,env(safe-area-inset-bottom))] pl-[max(0.65rem,env(safe-area-inset-left))] pr-[max(0.65rem,env(safe-area-inset-right))] pt-2.5 sm:p-4"
         >
           <motion.div
             initial={{ y: 40, opacity: 0 }}
