@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import {
-  BoxGeometry, CanvasTexture, Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+  AdditiveBlending, BoxGeometry, CanvasTexture, Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   PlaneGeometry, SRGBColorSpace, TorusGeometry, type BufferGeometry, type Material,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -11,7 +12,7 @@ import { tileMaps, type HallAssets } from './assets';
 import { useTableBoards } from './board';
 import { clothColor, hash01, TABLE, TABLES, tableToWorld } from './layout';
 import { InstancedProp, placeAt } from './props';
-import { usePbr } from './surfaces';
+import { buildRoundClothGeometry, createGlowDiscTexture, createSoftShadowTexture, usePbr } from './surfaces';
 
 /** The ten delegation tables: cloth in the franchise colour, printed board, chairs, laptops, bottles, papers. */
 
@@ -37,22 +38,21 @@ function Cloths({ assets }: { assets: HallAssets }) {
   const set = assets.textures.tablecloth;
   const maps = usePbr(set);
   const { mesh, rim } = useMemo(() => {
-    const geometry = new CylinderGeometry(TABLE.radius, TABLE.radius + 0.085, TABLE.height, 48, 1, false);
-    geometry.translate(0, TABLE.height / 2, 0);
-    const tiled = tileMaps(maps, set?.tileMeters ?? 0.5, 6, 1.5, 4);
-    // Draped round franchise banquet tablecloth with subtle grazing sheen.
+    const geometry = buildRoundClothGeometry(TABLE.radius, TABLE.height, 0.55);
+    const tiled = tileMaps(maps, set?.tileMeters ?? 0.5, 1, 1, 4);
+    // Draped pleated round franchise banquet tablecloth with subtle satin sheen.
     const material = new MeshPhysicalMaterial({
       color: '#ffffff',
       normalMap: tiled.normalMap,
       roughnessMap: tiled.roughnessMap,
-      roughness: tiled.roughnessMap ? 1 : 0.9,
+      roughness: tiled.roughnessMap ? 1 : 0.88,
       metalness: 0,
-      sheen: 0.6,
-      sheenRoughness: 0.58,
+      sheen: 0.65,
+      sheenRoughness: 0.54,
       sheenColor: new Color('#ffffff'),
-      envMapIntensity: 0.85,
+      envMapIntensity: 0.9,
     });
-    material.normalScale.set(0.7, 0.7);
+    material.normalScale.set(0.75, 0.75);
     const inst = instanced(geometry, material, TABLES.map((t) => placeAt(t.x, 0, t.z, t.angle)));
     const color = new Color();
     TABLES.forEach((t, i) => inst.setColorAt(i, color.set(clothColor(t.team.primaryColor))));
@@ -268,19 +268,174 @@ function Papers() {
   return <primitive object={mesh} />;
 }
 
+/** Baked contact-AO floor shadow discs under all 10 tables & all 35 chairs (zero shadow-map cost). */
+function ContactAO() {
+  const { tablesAO, chairsAO, aoTex } = useMemo(() => {
+    const tex = createSoftShadowTexture();
+    const mat = new MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.78, depthWrite: false });
+    const tGeo = new PlaneGeometry(TABLE.radius * 2.85, TABLE.radius * 2.85).rotateX(-Math.PI / 2);
+    const cGeo = new PlaneGeometry(0.76, 0.82).rotateX(-Math.PI / 2);
+    const tMats = TABLES.map((t) => placeAt(t.x, 0.006, t.z, t.angle));
+    const cMats = TABLES.flatMap((t) =>
+      t.seats.map((s) => {
+        const r = Math.hypot(s.lx, s.lz) + 0.06;
+        const [x, z] = tableToWorld(t, Math.sin(s.arcAngle) * r, Math.cos(s.arcAngle) * r);
+        return placeAt(x, 0.005, z, s.heading);
+      }),
+    );
+    return { tablesAO: instanced(tGeo, mat, tMats, false), chairsAO: instanced(cGeo, mat.clone(), cMats, false), aoTex: tex };
+  }, []);
+  useEffect(
+    () => () => {
+      aoTex.dispose();
+      disposeInstanced(tablesAO);
+      disposeInstanced(chairsAO);
+    },
+    [tablesAO, chairsAO, aoTex],
+  );
+  return (
+    <>
+      <primitive object={tablesAO} />
+      <primitive object={chairsAO} />
+    </>
+  );
+}
+
+/** Cordless brass banquet lamps at the centre of every round table + soft tabletop glow discs (zero extra PointLights). */
+function TableLamps() {
+  const { bases, shades, pools, glowTex } = useMemo(() => {
+    const tex = createGlowDiscTexture();
+    const mats = TABLES.map((t) => placeAt(t.x, TABLE.height, t.z, t.angle));
+    const basePart = new CylinderGeometry(0.062, 0.072, 0.018, 16).translate(0, 0.009, 0);
+    const stemPart = new CylinderGeometry(0.01, 0.013, 0.2, 10).translate(0, 0.11, 0);
+    const finialPart = new CylinderGeometry(0.012, 0.012, 0.018, 10).translate(0, 0.285, 0);
+    const brass = new MeshStandardMaterial({ color: '#d4af37', metalness: 0.92, roughness: 0.26 });
+
+    const shadeGeo = new CylinderGeometry(0.056, 0.088, 0.115, 18, 1, false).translate(0, 0.228, 0);
+    const shadeMat = new MeshBasicMaterial({ color: new Color(1.06, 0.9, 0.64), toneMapped: false });
+
+    const poolGeo = new PlaneGeometry(1.05, 1.05).rotateX(-Math.PI / 2).translate(0, 0.003, 0);
+    const poolMat = new MeshBasicMaterial({
+      map: tex,
+      color: new Color('#ffcb7a'),
+      transparent: true,
+      opacity: 0.36,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    });
+
+    return {
+      bases: instanced(mergeGeometries([basePart, stemPart, finialPart])!, brass, mats, true),
+      shades: instanced(shadeGeo, shadeMat, mats, false),
+      pools: instanced(poolGeo, poolMat, mats, false),
+      glowTex: tex,
+    };
+  }, []);
+  useEffect(
+    () => () => {
+      glowTex.dispose();
+      disposeInstanced(bases);
+      disposeInstanced(shades);
+      disposeInstanced(pools);
+    },
+    [bases, shades, pools, glowTex],
+  );
+  return (
+    <>
+      <primitive object={bases} />
+      <primitive object={shades} />
+      <primitive object={pools} />
+    </>
+  );
+}
+
+/** Soft cool-blue screen light pools resting on the cloth directly in front of each open laptop. */
+function LaptopGlowPools() {
+  const { mesh, glowTex } = useMemo(() => {
+    const tex = createGlowDiscTexture();
+    const out: Matrix4[] = [];
+    TABLES.forEach((t) => {
+      t.seats.forEach((s, i) => {
+        const hasLaptop = i % 2 === (t.index % 2 === 0 ? 0 : 1) || s.lead;
+        if (!hasLaptop || s.lead) return;
+        const rad = TABLE.radius - 0.19;
+        const [x, z] = tableToWorld(t, Math.sin(s.arcAngle) * rad, Math.cos(s.arcAngle) * rad);
+        out.push(placeAt(x, TABLE.height + 0.003, z, s.heading));
+      });
+    });
+    const geo = new PlaneGeometry(0.46, 0.34).rotateX(-Math.PI / 2);
+    const mat = new MeshBasicMaterial({
+      map: tex,
+      color: new Color('#84b8ff'),
+      transparent: true,
+      opacity: 0.24,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    });
+    return { mesh: instanced(geo, mat, out, false), glowTex: tex };
+  }, []);
+  useEffect(
+    () => () => {
+      glowTex.dispose();
+      disposeInstanced(mesh);
+    },
+    [mesh, glowTex],
+  );
+  return <primitive object={mesh} />;
+}
+
+/** Subtle franchise-coloured skirt bounce ring on the carpet (pulses gently for the leading bidder). */
+function SkirtBounceRings({ holderId }: { holderId?: string | null }) {
+  const matRef = useRef<MeshBasicMaterial | null>(null);
+  const { mesh, glowTex } = useMemo(() => {
+    const tex = createGlowDiscTexture();
+    const geo = new PlaneGeometry(TABLE.radius * 3.1, TABLE.radius * 3.1).rotateX(-Math.PI / 2);
+    const mat = new MeshBasicMaterial({
+      map: tex,
+      color: new Color('#ffffff'),
+      transparent: true,
+      opacity: 0.16,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    });
+    matRef.current = mat;
+    const inst = instanced(geo, mat, TABLES.map((t) => placeAt(t.x, 0.011, t.z, t.angle)), false);
+    const c = new Color();
+    TABLES.forEach((t, i) => inst.setColorAt(i, c.set(t.team.primaryColor)));
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    return { mesh: inst, glowTex: tex };
+  }, []);
+  useFrame(({ clock }) => {
+    if (matRef.current) matRef.current.opacity = holderId ? 0.16 + Math.sin(clock.elapsedTime * 3.2) * 0.04 : 0.14;
+  });
+  useEffect(
+    () => () => {
+      glowTex.dispose();
+      disposeInstanced(mesh);
+    },
+    [mesh, glowTex],
+  );
+  return <primitive object={mesh} />;
+}
+
 interface TablesProps {
   assets: HallAssets;
   manifest: AssetManifest | null;
   userId: string;
+  holderId?: string | null;
 }
 
-export default function Tables({ assets, manifest, userId }: TablesProps) {
+export default function Tables({ assets, manifest, userId, holderId = null }: TablesProps) {
   return (
     <group>
+      <ContactAO />
+      <SkirtBounceRings holderId={holderId} />
       <Cloths assets={assets} />
       <Boards manifest={manifest} userId={userId} />
       <Chairs assets={assets} />
+      <TableLamps />
       <Laptops assets={assets} />
+      <LaptopGlowPools />
       <Bottles assets={assets} />
       <Papers />
     </group>

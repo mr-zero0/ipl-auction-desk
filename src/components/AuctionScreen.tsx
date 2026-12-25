@@ -14,6 +14,7 @@ import {
 import { playerKey } from '@/lib/slug';
 import type { Franchise, Player } from '@/lib/types';
 import { useGame } from '@/store/game';
+import { TABLE_BY_TEAM } from './hall/layout';
 import type { HallBoard } from './Hall3D';
 import LiveXIPitch from './LiveXI';
 import PlayerPhoto, { usePlayerPhoto } from './media/PlayerPhoto';
@@ -86,7 +87,8 @@ function useAuctionSound(fxSeq: number, fxKind: AuctionState['fx']['kind'], done
         audio.userBid();
         audio.haptic(50);
       } else {
-        audio.bid();
+        const tbl = state.holderId ? TABLE_BY_TEAM[state.holderId] : undefined;
+        audio.bid(tbl ? audio.panFor(tbl.x, tbl.z) : 0);
       }
     } else if (fxKind === 'sold') {
       audio.gavel();

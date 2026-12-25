@@ -539,7 +539,11 @@ function updateActor(actor: Actor, now: number, dt: number, camera: Camera, fram
 
   const looking = now >= actor.lookFrom && now < actor.lookUntil;
   actor.look += ((looking ? actor.lookTarget : 0) - actor.look) * Math.min(1, step * 3.2);
-  if (Math.abs(actor.look) > 0.004) turnAboutVertical(skeleton.bones.head, skeleton, actor.look);
+  if (Math.abs(actor.look) > 0.004) {
+    turnAboutVertical(skeleton.bones.head, skeleton, actor.look);
+    // The auctioneer naturally turns shoulders slightly toward whichever table is bidding.
+    if (!actor.seat) turnAboutVertical(skeleton.bones.spine, skeleton, actor.look * 0.28);
+  }
 
   if (actor.seat) {
     const raising = now < actor.raiseUntil;

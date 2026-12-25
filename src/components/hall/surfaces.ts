@@ -1,8 +1,8 @@
 import { useLoader } from '@react-three/fiber';
 import { useMemo } from 'react';
 import {
-  AdditiveBlending, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Matrix4, PlaneGeometry, Quaternion, ShaderMaterial,
-  TextureLoader, Vector3, Vector4, type MeshStandardMaterial, type Texture,
+  AdditiveBlending, BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Matrix4, PlaneGeometry, Quaternion, ShaderMaterial,
+  SRGBColorSpace, TextureLoader, Vector3, Vector4, type MeshStandardMaterial, type Texture,
 } from 'three';
 import type { PbrMaps, PbrSet } from './assets';
 
@@ -240,7 +240,169 @@ export function trussStruts(a: Vector3, b: Vector3, size = 0.3, bay = 0.5): Matr
   return out;
 }
 
-/** Light shaft through haze: brightest where the view crosses the middle of the cone, fading towards the floor. */
+/** Soft pleated round banquet tablecloth: flat top + hanging vertical satin folds with subtle flare. */
+export function buildRoundClothGeometry(radius: number, height: number, tile = 0.55): BufferGeometry {
+  const segs = 72;
+  const rows = [0, 0.025, 0.1, 0.28, 0.5, 0.72, 0.9, 1];
+  const folds = 22;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (const v of rows) {
+    const y = height - v * (height - 0.01);
+    const flare = 0.085 * Math.pow(v, 1.15);
+    const amp = v === 0 ? 0 : 0.004 + 0.022 * Math.pow(v, 1.3);
+    for (let i = 0; i < segs; i += 1) {
+      const a = (i / segs) * Math.PI * 2;
+      const fold = Math.sin(a * folds) * 0.65 + Math.sin(a * (folds * 2 + 3) + 1.4) * 0.35;
+      const r = radius + flare + amp * (0.5 + 0.5 * fold);
+      positions.push(Math.sin(a) * r, y, Math.cos(a) * r);
+      uvs.push((a * radius) / tile, (height - y) / tile);
+    }
+  }
+  for (let r = 0; r < rows.length - 1; r += 1) {
+    for (let i = 0; i < segs; i += 1) {
+      const a = r * segs + i;
+      const b = r * segs + ((i + 1) % segs);
+      const c = (r + 1) * segs + i;
+      const d = (r + 1) * segs + ((i + 1) % segs);
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  // Flat circular top fan
+  const topRingStart = positions.length / 3;
+  for (let i = 0; i < segs; i += 1) {
+    const a = (i / segs) * Math.PI * 2;
+    positions.push(Math.sin(a) * radius, height, Math.cos(a) * radius);
+    uvs.push((Math.sin(a) * radius) / tile, (Math.cos(a) * radius) / tile);
+  }
+  const centre = positions.length / 3;
+  positions.push(0, height, 0);
+  uvs.push(0, 0);
+  for (let i = 0; i < segs; i += 1) indices.push(centre, topRingStart + i, topRingStart + ((i + 1) % segs));
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/** Shared soft radial contact-AO shadow decal texture (grounds tables, chairs, and lectern at zero shadow-map cost). */
+export function createSoftShadowTexture(): CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(0,0,0,0.68)');
+    g.addColorStop(0.52, 'rgba(0,0,0,0.34)');
+    g.addColorStop(0.82, 'rgba(0,0,0,0.10)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+/** Shared soft additive glow disc (tabletop warm lamp halos, laptop screen pools, and floor skirt bounce). */
+export function createGlowDiscTexture(): CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.65)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.28)');
+    g.addColorStop(0.75, 'rgba(255,255,255,0.06)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+/** Pure GPU animated LED ribbon shader (stage ticker fascia & flanking wing pillars — zero canvas redraws). */
+export function createLedRibbonMaterial(color: string, vertical = false): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: {
+      uColor: { value: new Color(color) },
+      uTime: { value: 0 },
+      uVertical: { value: vertical ? 1 : 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uTime;
+      uniform float uVertical;
+      varying vec2 vUv;
+      void main() {
+        float axis = uVertical > 0.5 ? vUv.y : vUv.x;
+        float crossAxis = uVertical > 0.5 ? vUv.x : vUv.y;
+        float edgeFade = smoothstep(0.0, 0.14, axis) * smoothstep(1.0, 0.86, axis);
+        float pulse = 0.55 + 0.45 * sin(axis * 16.0 - uTime * 2.4);
+        float sweep = smoothstep(0.18, 0.0, abs(fract(axis - uTime * 0.18) - 0.5));
+        float grid = 0.86 + 0.14 * sin(vUv.x * 160.0) * sin(vUv.y * 120.0);
+        float centerCore = smoothstep(0.5, 0.08, abs(crossAxis - 0.5));
+        vec3 base = mix(vec3(0.08, 0.11, 0.19), uColor, 0.55 + 0.45 * centerCore);
+        vec3 col = base * (0.45 + 0.48 * pulse + 0.55 * sweep) * grid * edgeFade;
+        gl_FragColor = vec4(col, 0.92 * edgeFade);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  });
+}
+
+/** Pure GPU volumetric floating dust motes inside the spotlight cones (zero CPU updates per frame). */
+export function createDustMaterial(): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aPhase;
+      attribute float aSize;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vAlpha;
+      void main() {
+        vec3 p = position;
+        p.x += sin(uTime * 0.24 + aPhase) * 0.35;
+        p.y += sin(uTime * 0.19 + aPhase * 1.7) * 0.26;
+        p.z += cos(uTime * 0.21 + aPhase * 0.9) * 0.3;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = aSize * uPixelRatio * (18.0 / max(2.0, -mv.z));
+        vAlpha = 0.22 + 0.26 * (0.5 + 0.5 * sin(uTime * 0.8 + aPhase * 3.1));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float glow = smoothstep(0.5, 0.05, d);
+        gl_FragColor = vec4(vec3(1.0, 0.93, 0.78) * glow * vAlpha, glow * vAlpha);
+      }`,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+}
 export function createBeamMaterial(color: string, strength: number): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: { uColor: { value: new Color(color) }, uStrength: { value: strength } },

@@ -1,15 +1,20 @@
 'use client';
 
 import { RoundedBox } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
-  CylinderGeometry, DoubleSide, InstancedMesh, MeshStandardMaterial, Vector3, Vector4, type CanvasTexture, type Matrix4,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial,
+  MeshStandardMaterial, Object3D, PlaneGeometry, Vector3, Vector4, type CanvasTexture,
 } from 'three';
 import { tileMaps, type HallAssets } from './assets';
 import { useLecternSign } from './board';
-import { FLOOR_RADIUS, LECTERN, STAGE, STAGE_CENTRE_Z, TRUSS, WALL, WALL_CENTRE_Y } from './layout';
+import { FLOOR_RADIUS, GAVEL_BLOCK, hash01, LECTERN, STAGE, STAGE_CENTRE_Z, TRUSS, WALL, WALL_CENTRE_Y } from './layout';
 import { PropModel } from './props';
-import { addEdgeFade, addWallReflection, buildDrapeGeometry, createBeamMaterial, trussStruts, usePbr } from './surfaces';
+import {
+  addEdgeFade, addWallReflection, buildDrapeGeometry, createBeamMaterial, createDustMaterial, createLedRibbonMaterial,
+  createSoftShadowTexture, trussStruts, usePbr,
+} from './surfaces';
 
 /** The built set: carpet, stage, LED wall, drapes, lighting truss with fixtures, lectern. */
 
@@ -313,6 +318,201 @@ function Lectern({ assets }: { assets: HallAssets }) {
 
 const num = (value: unknown): number => (typeof value === 'number' ? value : 0);
 
+/** Flanking angled LED wing pillars + animated stage fascia ticker ribbon (pure GPU shaders, zero canvas redraws). */
+function LedAccents({ color, still }: { color: string; still: boolean }) {
+  const wingMat = useMemo(() => createLedRibbonMaterial('#6f83b5', true), []);
+  const fasciaMat = useMemo(() => createLedRibbonMaterial('#6f83b5', false), []);
+  const target = useMemo(() => new Color(color), [color]);
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const t = still ? 0 : clock.elapsedTime;
+    wingMat.uniforms.uTime.value = t;
+    fasciaMat.uniforms.uTime.value = t;
+    (wingMat.uniforms.uColor.value as Color).lerp(target, Math.min(1, dt * 4));
+    (fasciaMat.uniforms.uColor.value as Color).lerp(target, Math.min(1, dt * 4));
+  });
+  useEffect(
+    () => () => {
+      wingMat.dispose();
+      fasciaMat.dispose();
+    },
+    [wingMat, fasciaMat],
+  );
+  return (
+    <group>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * (WALL.width / 2 + 0.92), WALL_CENTRE_Y, WALL.z + 0.42]} rotation={[0, -side * 0.28, 0]}>
+          <mesh>
+            <boxGeometry args={[0.92, WALL.height + 0.2, 0.12]} />
+            <meshStandardMaterial color="#07080d" roughness={0.5} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, 0, 0.068]} material={wingMat}>
+            <planeGeometry args={[0.72, WALL.height - 0.16]} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, STAGE.height - 0.032, STAGE.frontZ + 0.032]} material={fasciaMat}>
+        <planeGeometry args={[STAGE.width - 0.4, 0.048]} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Pure GPU volumetric floating dust motes illuminated by the truss spots (zero CPU loop per frame). */
+function SpotlightDust({ count }: { count: number }) {
+  const { geometry, material } = useMemo(() => {
+    const geo = new BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const phase = new Float32Array(count);
+    const size = new Float32Array(count);
+    for (let i = 0; i < count; i += 1) {
+      pos[i * 3] = (hash01(i * 11 + 1) - 0.5) * 16;
+      pos[i * 3 + 1] = 1.2 + hash01(i * 17 + 2) * 5.0;
+      pos[i * 3 + 2] = -6.2 + hash01(i * 23 + 3) * 14.0;
+      phase[i] = hash01(i * 31 + 4) * Math.PI * 2;
+      size[i] = 0.8 + hash01(i * 37 + 5) * 1.9;
+    }
+    geo.setAttribute('position', new BufferAttribute(pos, 3));
+    geo.setAttribute('aPhase', new BufferAttribute(phase, 1));
+    geo.setAttribute('aSize', new BufferAttribute(size, 1));
+    return { geometry: geo, material: createDustMaterial() };
+  }, [count]);
+  useFrame(({ clock, gl }) => {
+    material.uniforms.uTime.value = clock.elapsedTime;
+    material.uniforms.uPixelRatio.value = Math.min(2, gl.getPixelRatio());
+  });
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+  if (count <= 0) return null;
+  return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={7} />;
+}
+
+/** Brief golden dust/spark puff bursting from the sound block when the gavel strikes. */
+function GavelSparks({ strikeSeq }: { strikeSeq: number }) {
+  const COUNT = 24;
+  const ref = useRef<InstancedMesh>(null);
+  const last = useRef(strikeSeq);
+  const life = useRef(0);
+  const dummy = useMemo(() => new Object3D(), []);
+  const parts = useMemo(() => Array.from({ length: COUNT }, () => ({ x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0 })), []);
+  useFrame((_, delta) => {
+    const inst = ref.current;
+    if (!inst) return;
+    if (last.current !== strikeSeq) {
+      last.current = strikeSeq;
+      life.current = 0.65;
+      parts.forEach((p, i) => {
+        const a = (i / COUNT) * Math.PI * 2 + (hash01(strikeSeq * 13 + i) - 0.5) * 0.4;
+        const sp = 0.45 + hash01(strikeSeq * 7 + i * 3) * 0.9;
+        p.x = GAVEL_BLOCK.x;
+        p.y = GAVEL_BLOCK.y + 0.02;
+        p.z = GAVEL_BLOCK.z;
+        p.vx = Math.cos(a) * sp;
+        p.vy = 0.8 + hash01(strikeSeq * 19 + i) * 1.1;
+        p.vz = Math.sin(a) * sp;
+      });
+    }
+    if (life.current <= 0) return;
+    const dt = Math.min(delta, 0.08);
+    life.current -= dt;
+    const hide = life.current <= 0;
+    const s = hide ? 0 : Math.min(1, life.current * 2.2) * 0.024;
+    parts.forEach((p, i) => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vy -= 3.2 * dt;
+      dummy.position.set(p.x, hide ? -10 : p.y, p.z);
+      dummy.scale.setScalar(s);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, COUNT]} frustumCulled={false}>
+      <octahedronGeometry args={[1, 0]} />
+      <meshBasicMaterial color={[1.6, 1.25, 0.55]} toneMapped={false} />
+    </instancedMesh>
+  );
+}
+
+/** Grand ballroom perimeter pilasters & warm sconce glow strips visible when looking 360° around the hall. */
+function BallroomDepth() {
+  const { pilasters, sconces } = useMemo(() => {
+    const pMats: Matrix4[] = [];
+    const sMats: Matrix4[] = [];
+    const q = new Object3D();
+    const put = (x: number, z: number, ry: number) => {
+      q.position.set(x, 3.6, z);
+      q.rotation.set(0, ry, 0);
+      q.updateMatrix();
+      pMats.push(q.matrix.clone());
+      q.position.set(x, 3.2, z);
+      q.translateZ(0.24);
+      q.updateMatrix();
+      sMats.push(q.matrix.clone());
+    };
+    for (let x = -14; x <= 14; x += 7) put(x, 18.8, Math.PI);
+    for (let z = -2; z <= 14; z += 8) {
+      put(-17.8, z, Math.PI / 2);
+      put(17.8, z, -Math.PI / 2);
+    }
+    const pGeo = new BoxGeometry(0.95, 7.2, 0.42);
+    const pMat = new MeshStandardMaterial({ color: '#0d111a', roughness: 0.72, metalness: 0.25 });
+    const sGeo = new PlaneGeometry(0.18, 2.2);
+    const sMat = new MeshBasicMaterial({ color: new Color(1.05, 0.76, 0.4), transparent: true, opacity: 0.45, toneMapped: false });
+    const pInst = new InstancedMesh(pGeo, pMat, pMats.length);
+    const sInst = new InstancedMesh(sGeo, sMat, sMats.length);
+    pMats.forEach((m, i) => pInst.setMatrixAt(i, m));
+    sMats.forEach((m, i) => sInst.setMatrixAt(i, m));
+    pInst.instanceMatrix.needsUpdate = true;
+    sInst.instanceMatrix.needsUpdate = true;
+    pInst.receiveShadow = true;
+    return { pilasters: pInst, sconces: sInst };
+  }, []);
+  useEffect(
+    () => () => {
+      pilasters.geometry.dispose();
+      (pilasters.material as MeshStandardMaterial).dispose();
+      pilasters.dispose();
+      sconces.geometry.dispose();
+      (sconces.material as MeshBasicMaterial).dispose();
+      sconces.dispose();
+    },
+    [pilasters, sconces],
+  );
+  return (
+    <group>
+      <primitive object={pilasters} />
+      <primitive object={sconces} />
+    </group>
+  );
+}
+
+/** Ground contact AO decals for the lectern and trophy plinth on the stage deck. */
+function StagePropsAO() {
+  const tex = useMemo(() => createSoftShadowTexture(), []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <>
+      <mesh position={[LECTERN.x, STAGE.height + 0.005, LECTERN.z]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.65, 1.35]} />
+        <meshBasicMaterial map={tex} transparent opacity={0.75} depthWrite={false} />
+      </mesh>
+      <mesh position={[5.6, STAGE.height + 0.005, -3.6]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.1, 1.1]} />
+        <meshBasicMaterial map={tex} transparent opacity={0.72} depthWrite={false} />
+      </mesh>
+    </>
+  );
+}
+
 interface SetProps {
   assets: HallAssets;
   anisotropy: number;
@@ -322,18 +522,30 @@ interface SetProps {
   /** Fade the carpet into the photographed floor (only when there is a photograph to fade into). */
   fadeFloor: boolean;
   beams: boolean;
+  holderColor?: string;
+  strikeSeq?: number;
+  dustCount?: number;
+  still?: boolean;
 }
 
-export default function HallSet({ assets, anisotropy, wallTexture, wallGain, fadeFloor, beams }: SetProps) {
+export default function HallSet({
+  assets, anisotropy, wallTexture, wallGain, fadeFloor, beams,
+  holderColor = '#6f83b5', strikeSeq = 0, dustCount = 0, still = false,
+}: SetProps) {
   const camera = assets.props['tv-camera'];
   const trophy = assets.props.trophy;
   return (
     <group>
       <Carpet assets={assets} anisotropy={anisotropy} fade={fadeFloor} />
       <StageRiser assets={assets} anisotropy={anisotropy} wallTexture={wallTexture} />
+      <StagePropsAO />
       <Drapes assets={assets} />
       <LedWall texture={wallTexture} gain={wallGain} />
+      <LedAccents color={holderColor} still={still} />
       <Truss beams={beams} />
+      {!still && <SpotlightDust count={dustCount} />}
+      <GavelSparks strikeSeq={strikeSeq} />
+      <BallroomDepth />
       <Lectern assets={assets} />
       {camera && (
         <>

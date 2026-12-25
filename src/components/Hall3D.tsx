@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { FRANCHISES } from '@/data/franchises';
 import { useManifest, type AssetManifest } from '@/lib/assets';
+import { audio } from '@/lib/audio';
 import {
   hasPhotoCore, preloadHall, resolveHallAssets, USED_PROPS, USED_TEXTURES, useRig, type HallAssets,
 } from './hall/assets';
@@ -384,6 +385,7 @@ function FppDirector({
     const lookY = seat.eye.y + Math.sin(s.pitch) * 10;
     const lookZ = seat.eye.z + Math.cos(s.yaw) * Math.cos(s.pitch) * 10;
     camera.lookAt(lookX, lookY, lookZ);
+    audio.setListener(seat.eye.x, seat.eye.z, s.yaw);
     publishReport({ cam: 'fpp' });
   });
 
@@ -420,8 +422,19 @@ function PhotoHallScene({
       <fog attach="fog" args={['#07080d', 16, 42]} />
       <Backdrop env={assets.env} backdropUrl={backdropUrl} house={house} anisotropy={anisotropy} />
       <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} />
-      <HallSet assets={assets} anisotropy={anisotropy} wallTexture={wallTexture} wallGain={urgent ? 1.04 : 0.98} fadeFloor={!!backdropUrl} beams={beams} />
-      <Tables assets={assets} manifest={manifest} userId={userId} />
+      <HallSet
+        assets={assets}
+        anisotropy={anisotropy}
+        wallTexture={wallTexture}
+        wallGain={urgent ? 1.04 : 0.98}
+        fadeFloor={!!backdropUrl}
+        beams={beams}
+        holderColor={color}
+        strikeSeq={strikeSeq}
+        dustCount={still ? 0 : tier === 'high' ? 160 : 72}
+        still={still}
+      />
+      <Tables assets={assets} manifest={manifest} userId={userId} holderId={holderId} />
       <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} />
       {!still && <HallConfetti strikeSeq={strikeSeq} color={color} secondary={secondary} />}
       {fpp ? (

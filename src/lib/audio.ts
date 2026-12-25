@@ -167,6 +167,8 @@ interface LoopVoice {
 export class AuctionAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private reverb: ConvolverNode | null = null;
+  private listener = { x: 0, z: 10, yaw: Math.PI };
   /** Synthesised room tone, used only when there is no recorded hall ambience. */
   private ambient: AudioBufferSourceNode | null = null;
   private ambientWanted = false;
@@ -197,8 +199,64 @@ export class AuctionAudio {
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 1;
     this.master.connect(this.ctx.destination);
+    // Lightweight procedural ballroom impulse response (~1.1s, computed once) for subtle natural acoustics.
+    if (typeof this.ctx.createConvolver === 'function') {
+      try {
+        const rate = this.ctx.sampleRate;
+        const len = Math.floor(rate * 1.1);
+        const ir = this.ctx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch += 1) {
+          const data = ir.getChannelData(ch);
+          for (let i = 0; i < len; i += 1) {
+            const decay = Math.pow(1 - i / len, 3.2);
+            data[i] = (Math.random() * 2 - 1) * decay;
+          }
+        }
+        const conv = this.ctx.createConvolver();
+        conv.buffer = ir;
+        const send = this.ctx.createGain();
+        send.gain.value = 0.16;
+        conv.connect(send).connect(this.master);
+        this.reverb = conv;
+      } catch {
+        this.reverb = null;
+      }
+    }
     // Learn what recordings exist now, so later calls can answer at once.
     void this.preload([]);
+  }
+
+  /** Update the FPP camera position & facing yaw so rival bids pan cleanly left/right as you look around 360°. */
+  setListener(x: number, z: number, yaw: number) {
+    this.listener.x = x;
+    this.listener.z = z;
+    this.listener.yaw = yaw;
+  }
+
+  /** Compute stereo pan (-0.85..+0.85) for a world (x, z) point relative to the user's current camera heading. */
+  panFor(x: number, z: number): number {
+    const dx = x - this.listener.x;
+    const dz = z - this.listener.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.01) return 0;
+    // Camera looks toward (sin(yaw), cos(yaw)), so camera right vector is (-cos(yaw), sin(yaw)).
+    const rightX = -Math.cos(this.listener.yaw);
+    const rightZ = Math.sin(this.listener.yaw);
+    const dot = (dx * rightX + dz * rightZ) / len;
+    return Math.max(-0.85, Math.min(0.85, dot));
+  }
+
+  private route(node: AudioNode, pan = 0, wet = false) {
+    if (!this.ctx || !this.master) return;
+    let out: AudioNode = node;
+    if (pan !== 0 && typeof this.ctx.createStereoPanner === 'function') {
+      const panner = this.ctx.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, pan));
+      out.connect(panner);
+      out = panner;
+    }
+    out.connect(this.master);
+    if (wet && this.reverb) out.connect(this.reverb);
   }
 
   setMuted(muted: boolean) {
@@ -278,7 +336,7 @@ export class AuctionAudio {
     return typeof gain === 'number' && Number.isFinite(gain) && gain > 0 ? gain : 1;
   }
 
-  private fire(id: string, gain: number, delay: number): boolean {
+  private fire(id: string, gain: number, delay: number, wet = false, pan = 0): boolean {
     if (!this.ctx || !this.master) return false;
     const takes = this.samples.get(id);
     if (!takes) {
@@ -296,7 +354,8 @@ export class AuctionAudio {
     const amp = this.ctx.createGain();
     source.buffer = takes[index];
     amp.gain.value = gain * this.sampleGain(id);
-    source.connect(amp).connect(this.master);
+    source.connect(amp);
+    this.route(amp, pan, wet);
     source.start(this.ctx.currentTime + delay);
     return true;
   }
@@ -398,7 +457,7 @@ export class AuctionAudio {
     return buffer;
   }
 
-  private tone(freq: number, start: number, duration: number, gain: number, type: OscillatorType = 'sine', endFreq?: number) {
+  private tone(freq: number, start: number, duration: number, gain: number, type: OscillatorType = 'sine', endFreq?: number, pan = 0, wet = false) {
     if (!this.ctx || !this.master) return;
     const osc = this.ctx.createOscillator();
     const amp = this.ctx.createGain();
@@ -408,7 +467,8 @@ export class AuctionAudio {
     if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
     amp.gain.setValueAtTime(gain, t);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(amp).connect(this.master);
+    osc.connect(amp);
+    this.route(amp, pan, wet);
     osc.start(t);
     osc.stop(t + duration + 0.02);
   }
@@ -459,7 +519,7 @@ export class AuctionAudio {
 
   /** The hammer: the recorded gavel when there is one, otherwise two synthesised knocks. */
   gavel() {
-    if (this.fire('gavel', 1, 0)) return;
+    if (this.fire('gavel', 1, 0, true)) return;
     this.knock(0);
     this.knock(0.16);
   }
@@ -468,17 +528,17 @@ export class AuctionAudio {
   applause(big = false) {
     const [first, second] = big ? ['applause-long', 'applause-short'] : ['applause-short', 'applause-long'];
     const gain = big ? 0.9 : 0.65;
-    if (this.fire(first, gain, 0.25) || this.fire(second, gain, 0.25)) return;
+    if (this.fire(first, gain, 0.25, true) || this.fire(second, gain, 0.25, true)) return;
     this.synthApplause(big ? 3.4 : 2, big ? 0.5 : 0.35, 0.25);
   }
 
   /** The intake of breath at a big jump. There is no convincing way to synthesise one, so without the recording there is none. */
   gasp() {
-    this.fire('crowd-gasp', 0.8, 0);
+    this.fire('crowd-gasp', 0.8, 0, true);
   }
 
-  bid() {
-    this.tone(620, 0, 0.09, 0.18, 'triangle', 880);
+  bid(pan = 0) {
+    this.tone(620, 0, 0.09, 0.18, 'triangle', 880, pan, true);
   }
 
   userBid() {
