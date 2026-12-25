@@ -368,13 +368,12 @@ function FppDirector({
       camera.updateProjectionMatrix();
     }
 
-    // Strictly manual user-controlled camera: never auto-pans, zooms, shakes, or glances on bids/strikes.
+    // Strictly manual free 360° user-controlled camera: never auto-pans, zooms, shakes, or glances.
     const userLook = lookRef.current;
     const targetYaw = seat.baseYaw + userLook.yaw;
-    const targetPitch = seat.basePitch + userLook.pitch;
-    const k = still ? 1 : 1 - Math.exp(-dt * 12);
-    const yawDiff = Math.atan2(Math.sin(targetYaw - s.yaw), Math.cos(targetYaw - s.yaw));
-    s.yaw += yawDiff * k;
+    const targetPitch = Math.max(-1.25, Math.min(1.25, seat.basePitch + userLook.pitch));
+    const k = still ? 1 : 1 - Math.exp(-dt * 14);
+    s.yaw += (targetYaw - s.yaw) * k;
     s.pitch += (targetPitch - s.pitch) * k;
 
     camera.position.set(seat.eye.x, seat.eye.y, seat.eye.z);
@@ -457,6 +456,7 @@ export default function Hall3D(props: HallProps) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!fpp) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const now = performance.now();
     if (e.pointerType === 'touch' && now - lastTapRef.current < 280) {
       lookRef.current.yaw = 0;
@@ -466,24 +466,54 @@ export default function Hall3D(props: HallProps) {
     }
     lastTapRef.current = now;
     dragRef.current = { active: true, x: e.clientX, y: e.clientY, yaw: lookRef.current.yaw, pitch: lookRef.current.pitch };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!fpp || !dragRef.current.active) return;
-    const dx = e.clientX - dragRef.current.x;
-    const dy = e.clientY - dragRef.current.y;
-    const sens = e.pointerType === 'touch' ? 0.0056 : 0.0045;
-    lookRef.current.yaw = Math.max(-1.35, Math.min(1.35, dragRef.current.yaw - dx * sens));
-    lookRef.current.pitch = Math.max(-0.28, Math.min(0.42, dragRef.current.pitch - dy * (sens * 0.72)));
-  };
-  const onPointerUp = () => {
-    dragRef.current.active = false;
   };
   const onDoubleClick = () => {
     if (!fpp) return;
     lookRef.current.yaw = 0;
     lookRef.current.pitch = 0;
   };
+
+  // Track drag globally on window so fast mouse/touch swipes never drop out of bounds or lose pointer capture.
+  useEffect(() => {
+    if (!fpp) return;
+    const move = (e: PointerEvent) => {
+      if (!dragRef.current.active) return;
+      const dx = e.clientX - dragRef.current.x;
+      const dy = e.clientY - dragRef.current.y;
+      const sens = e.pointerType === 'touch' ? 0.0062 : 0.0048;
+      // Panorama-style drag: pull right to look left, pull left to look right — full 360° free look.
+      lookRef.current.yaw = dragRef.current.yaw + dx * sens;
+      lookRef.current.pitch = Math.max(-1.15, Math.min(1.15, dragRef.current.pitch + dy * (sens * 0.85)));
+    };
+    const end = () => {
+      dragRef.current.active = false;
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (e.key === 'ArrowLeft') lookRef.current.yaw += 0.18;
+      else if (e.key === 'ArrowRight') lookRef.current.yaw -= 0.18;
+      else if (e.key === 'ArrowUp') lookRef.current.pitch = Math.min(1.15, lookRef.current.pitch + 0.14);
+      else if (e.key === 'ArrowDown') lookRef.current.pitch = Math.max(-1.15, lookRef.current.pitch - 0.14);
+      else if (e.key.toLowerCase() === 'r') {
+        lookRef.current.yaw = 0;
+        lookRef.current.pitch = 0;
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('blur', end);
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('blur', end);
+      window.removeEventListener('keydown', key);
+    };
+  }, [fpp]);
 
   useEffect(() => {
     if (!usePhoto) return;
@@ -520,16 +550,13 @@ export default function Hall3D(props: HallProps) {
 
   const rigReady = !assets.rigUrl || rig !== undefined;
   const renderPhoto = usePhoto && rigReady;
-  const fallbackScene = <ProceduralScene {...props} still={reduced} lite={tier === 'low'} />;
+  const fallbackScene = <ProceduralScene {...props} still={reduced} lite={tier === 'low'} lookRef={lookRef} />;
   const fppInit = fpp ? fppSeatPose(props.userId) : null;
 
   return (
     <div
       className={`h-full w-full ${fpp ? 'cursor-grab active:cursor-grabbing touch-none overscroll-none select-none' : ''}`}
       onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
       onDoubleClick={onDoubleClick}
     >
       <Canvas

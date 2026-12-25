@@ -383,17 +383,39 @@ function Auctioneer({ strikeSeq, still }: { strikeSeq: number; still: boolean })
   );
 }
 
-function Rig({ urgent, strikeSeq, still, fpp, userId }: { urgent: boolean; strikeSeq: number; still: boolean; fpp?: boolean; userId?: string }) {
+function Rig({
+  urgent, strikeSeq, still, fpp, userId, lookRef,
+}: {
+  urgent: boolean;
+  strikeSeq: number;
+  still: boolean;
+  fpp?: boolean;
+  userId?: string;
+  lookRef?: { current: { yaw: number; pitch: number } };
+}) {
   const { camera, size } = useThree();
   const shake = useRef(0);
   const last = useRef(strikeSeq);
+  const lookState = useRef<{ yaw: number; pitch: number } | null>(null);
   const aspect = size.width / size.height;
   const seat = fpp ? SEATS.find((s) => s.f.id === userId) ?? SEATS[0] : null;
+  const eyeX = seat ? seat.x - Math.sin(seat.angle) * 0.25 : 0;
+  const eyeZ = seat ? seat.z - Math.cos(seat.angle) * 0.25 : 0;
+  const eyeY = 1.32;
+  const baseYaw = useMemo(() => Math.atan2(-eyeX, STAGE_Z - 4 - eyeZ), [eyeX, eyeZ]);
+  const basePitch = useMemo(() => {
+    const horiz = Math.hypot(-eyeX, STAGE_Z - 4 - eyeZ);
+    return Math.atan2(2.3 - eyeY, Math.max(0.01, horiz));
+  }, [eyeX, eyeZ]);
+
+  useEffect(() => {
+    if (seat) lookState.current = { yaw: baseYaw, pitch: basePitch };
+  }, [seat, baseYaw, basePitch]);
 
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     // Narrow screens need a wider lens to keep the whole arc of tables in shot.
-    camera.fov = fpp ? (aspect < 1 ? 72 : aspect < 1.5 ? 62 : 56) : (aspect < 1 ? 66 : aspect < 1.5 ? 52 : 42);
+    camera.fov = fpp ? (aspect < 1 ? 76 : aspect < 1.5 ? 64 : 56) : (aspect < 1 ? 66 : aspect < 1.5 ? 52 : 42);
     camera.near = 0.1;
     camera.far = 80;
     camera.updateProjectionMatrix();
@@ -401,16 +423,21 @@ function Rig({ urgent, strikeSeq, still, fpp, userId }: { urgent: boolean; strik
 
   useFrame(({ clock }, delta) => {
     if (seat) {
-      if (last.current !== strikeSeq) {
-        last.current = strikeSeq;
-        shake.current = 0.6;
-      }
-      shake.current = Math.max(0, shake.current - delta * 2.8);
-      const t = clock.elapsedTime;
-      const sx = seat.x - Math.sin(seat.angle) * 0.25;
-      const sz = seat.z - Math.cos(seat.angle) * 0.25;
-      camera.position.set(sx, 1.32 + (still ? 0 : shake.current * 0.03 * Math.sin(t * 70)), sz);
-      camera.lookAt(0, 2.3, STAGE_Z - 4);
+      const dt = Math.min(delta, 0.1);
+      if (!lookState.current) lookState.current = { yaw: baseYaw, pitch: basePitch };
+      const targetYaw = baseYaw + (lookRef?.current.yaw ?? 0);
+      const targetPitch = Math.max(-1.25, Math.min(1.25, basePitch + (lookRef?.current.pitch ?? 0)));
+      const k = still ? 1 : 1 - Math.exp(-dt * 14);
+      lookState.current.yaw += (targetYaw - lookState.current.yaw) * k;
+      lookState.current.pitch += (targetPitch - lookState.current.pitch) * k;
+      const { yaw, pitch } = lookState.current;
+      // Strictly manual free 360° look in FPP fallback hall as well.
+      camera.position.set(eyeX, eyeY, eyeZ);
+      camera.lookAt(
+        eyeX + Math.sin(yaw) * Math.cos(pitch) * 10,
+        eyeY + Math.sin(pitch) * 10,
+        eyeZ + Math.cos(yaw) * Math.cos(pitch) * 10,
+      );
       return;
     }
     if (still) {
@@ -541,10 +568,12 @@ export interface ProceduralSceneProps extends HallProps {
   still?: boolean;
   /** Leave out the screen-space passes (weak devices). */
   lite?: boolean;
+  /** Shared manual FPP look angles (radians) so free 360° look works even on the low/fallback hall. */
+  lookRef?: { current: { yaw: number; pitch: number } };
 }
 
 /** Scene content only: mount it inside a Canvas (it is the Suspense fallback of the photographic hall). */
-export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, still = false, lite = false, fpp = false }: ProceduralSceneProps) {
+export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, still = false, lite = false, fpp = false, lookRef }: ProceduralSceneProps) {
   const labels = useTableLabels();
   const color = FRANCHISES.find((f) => f.id === holderId)?.primaryColor ?? NEUTRAL;
   return (
@@ -556,7 +585,7 @@ export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, st
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[-10, 4, 6]} rotation={[0, Math.PI / 2, 0]} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[10, 4, 6]} rotation={[0, -Math.PI / 2, 0]} scale={[10, 4, 1]} />
       </Environment>
-      <Rig urgent={urgent} strikeSeq={strikeSeq} still={still} fpp={fpp} userId={userId} />
+      <Rig urgent={urgent} strikeSeq={strikeSeq} still={still} fpp={fpp} userId={userId} lookRef={lookRef} />
       <Room board={board} color={color} urgent={urgent} still={still} />
       <Auctioneer strikeSeq={strikeSeq} still={still} />
       <HolderSpot holderId={holderId} color={color} />

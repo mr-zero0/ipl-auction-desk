@@ -927,7 +927,7 @@ const CategorySchedule = memo(function CategorySchedule({
   );
 });
 
-const WING_CARD = 'rounded-2xl border border-white/10 bg-[#060c19]/58 p-2.5 shadow-[0_18px_40px_-20px_rgba(0,0,0,.92)] backdrop-blur-md';
+const WING_CARD = 'pointer-events-auto rounded-2xl border border-white/10 bg-[#060c19]/58 p-2.5 shadow-[0_18px_40px_-20px_rgba(0,0,0,.92)] backdrop-blur-md';
 
 /** Left peripheral display over the full-bleed FPP hall: all 10 purses + active category radar. */
 const LeftWing = memo(function LeftWing({
@@ -960,7 +960,7 @@ const LeftWing = memo(function LeftWing({
       exit={{ opacity: 0, x: -24 }}
       transition={{ type: 'spring', stiffness: 320, damping: 30 }}
       aria-label="Live franchise and category display"
-      className="scroll-thin pointer-events-auto fixed bottom-[128px] left-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pr-0.5 lg:flex xl:w-[258px]"
+      className="scroll-thin pointer-events-none fixed bottom-[128px] left-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pr-0.5 lg:flex xl:w-[258px]"
     >
       <section className={WING_CARD}>
         <div className="mb-1.5 flex items-center justify-between">
@@ -1090,7 +1090,7 @@ const RightWing = memo(function RightWing({
       exit={{ opacity: 0, x: 24 }}
       transition={{ type: 'spring', stiffness: 320, damping: 30 }}
       aria-label="War-room purse, live bids, and top sales display"
-      className="scroll-thin pointer-events-auto fixed bottom-[128px] right-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pl-0.5 lg:flex xl:w-[258px]"
+      className="scroll-thin pointer-events-none fixed bottom-[128px] right-2.5 top-[58px] z-10 hidden w-[228px] flex-col gap-2 overflow-y-auto pl-0.5 lg:flex xl:w-[258px]"
     >
       <section className={WING_CARD}>
         <div className="mb-1.5 flex items-center justify-between gap-1">
@@ -1415,7 +1415,7 @@ function AuctionView() {
               <span aria-hidden className="text-[10px] text-muted">▾</span>
             </button>
             <span className="hidden rounded-lg border border-white/10 bg-[#070d1b]/55 px-2 py-1 text-[10px] text-muted backdrop-blur-sm xl:inline">
-              Manual look · Drag to pan · Dbl-click reset
+              360° free look · Drag / arrows · R or dbl-click reset
             </span>
           </div>
 
