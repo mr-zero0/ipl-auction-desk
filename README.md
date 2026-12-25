@@ -1,4 +1,8 @@
-# HammerXI — 3D Franchise Auction & Season Simulator
+# IPL Auction Desk — Unofficial 3D Fan Simulation
+
+> **Disclaimer:** *IPL Auction Desk* is an **unofficial, fun-to-play fan simulation built for entertainment only**. It is **not affiliated with, endorsed by, sponsored by, or connected to** the official Indian Premier League (IPL), the Board of Control for Cricket in India (BCCI), or any franchise. All bids, purses, squads, and simulated match results are purely fictional.
+
+Live URL: https://ipl-auction-desk.vercel.app
 
 Run one franchise through a full-bleed, first-person 3D mega auction against nine logical AI rivals across authentic IPL category lots (`Marquee`, `Capped`, `Uncapped`, `Accelerated`), then take your squad through a calibrated 74-match T20 season — either **match by match** or **simulated in one go**.
 

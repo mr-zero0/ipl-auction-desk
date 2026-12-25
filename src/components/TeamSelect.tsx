@@ -61,9 +61,9 @@ export default function TeamSelect() {
             <img src="/app-icon.svg" alt="" width={44} height={44} className="h-11 w-11 rounded-xl border border-gold/40 shadow-[0_0_24px_-6px_rgba(232,184,75,.55)]" />
             <div>
               <p className="display text-2xl font-bold leading-none tracking-wider text-text sm:text-3xl">
-                HAMMER<span className="text-gold">XI</span>
+                IPL AUCTION <span className="text-gold">DESK</span>
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-muted">Franchise Auction Arena</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted">Unofficial 3D Fan Simulation</p>
             </div>
           </div>
 
@@ -104,6 +104,17 @@ export default function TeamSelect() {
             </div>
           ))}
         </dl>
+
+        <div
+          role="note"
+          className="mt-4 flex max-w-2xl items-start gap-2.5 rounded-xl border border-warn/35 bg-warn/10 px-3.5 py-2.5 text-xs leading-relaxed text-text/90"
+        >
+          <span aria-hidden className="mt-0.5 shrink-0 rounded bg-warn px-1.5 py-0.5 display text-[10px] font-bold uppercase tracking-wider text-ink">Notice</span>
+          <p>
+            <strong>For fun only — unofficial fan simulation.</strong> This app is not affiliated with, endorsed by, sponsored by,
+            or linked to the official IPL, BCCI, or any franchise. All prices, bids, squads, and match results are simulated for entertainment.
+          </p>
+        </div>
       </header>
 
       {saved && (
@@ -196,7 +207,7 @@ export default function TeamSelect() {
 
       <footer className="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl">
-          <strong>HammerXI</strong> is an unofficial fan simulation, not affiliated with or endorsed by the BCCI, the IPL or any franchise.
+          <strong>IPL Auction Desk</strong> is an unofficial, fun-to-play fan simulation — not affiliated with, endorsed by, or connected to the official IPL, BCCI, or any franchise.
           Crests are original drawings unless licensed files are supplied; portraits &amp; grounds use verified free licences.
         </p>
         <button

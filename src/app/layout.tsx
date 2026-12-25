@@ -8,15 +8,15 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'HammerXI — 3D Franchise Auction & Season Simulator',
+  title: 'IPL Auction Desk — Unofficial 3D Fan Simulation',
   description:
-    'HammerXI: run a franchise through a 3D first-person IPL mega auction against nine strategic AI rivals with authentic category lots, then play or simulate the full 74-match season. '
-    + 'An unofficial fan simulation, not affiliated with or endorsed by the BCCI, the IPL or any franchise.',
-  applicationName: 'HammerXI',
+    'IPL Auction Desk is an unofficial, fun-to-play 3D fan simulation not affiliated with, endorsed by, or connected to the official IPL, BCCI, or any franchise. '
+    + 'Run a franchise through a first-person 3D mega auction against nine AI rivals with category lots, then play or simulate the 74-match season.',
+  applicationName: 'IPL Auction Desk',
   manifest: '/manifest.webmanifest',
   openGraph: {
-    title: 'HammerXI — 3D Franchise Auction & Season Simulator',
-    description: 'Ten tables. ₹120 crore each. First-person 3D mega auction hall, authentic category lots, and a calibrated 74-match season simulator.',
+    title: 'IPL Auction Desk — Unofficial 3D Fan Simulation',
+    description: 'Unofficial, for-fun 3D mega auction hall and 74-match cricket season simulator. Not affiliated with BCCI, IPL, or any franchise.',
     type: 'website',
   },
 };

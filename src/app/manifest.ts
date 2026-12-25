@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'HammerXI — 3D Franchise Auction & Season Simulator',
-    short_name: 'HammerXI',
-    description: 'First-person 3D cricket mega auction hall and calibrated 74-match season simulator',
+    name: 'IPL Auction Desk (Unofficial Fan Simulation)',
+    short_name: 'IPL Auction Desk',
+    description: 'Unofficial, fun-to-play 3D cricket mega auction and season simulator. Not affiliated with BCCI, IPL, or any franchise.',
     start_url: '/',
     display: 'standalone',
     orientation: 'any',
