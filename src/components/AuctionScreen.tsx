@@ -625,6 +625,13 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
   const block1 = useGame((s) => (s.auction ? userBidBlock(s.auction, 1) : 'CLOSED'));
   const block2 = useGame((s) => (s.auction ? userBidBlock(s.auction, 2) : 'CLOSED'));
   const block4 = useGame((s) => (s.auction ? userBidBlock(s.auction, 4) : 'CLOSED'));
+  const isLastInLot = useGame((s) => {
+    const a = s.auction;
+    if (!a) return false;
+    const cur = a.pool[a.lotIndex];
+    const next = a.pool[a.lotIndex + 1];
+    return !next || next.setCode !== cur?.setCode || next.set !== cur?.set;
+  });
   const bid = useGame((s) => s.bid);
   const pass = useGame((s) => s.pass);
   const skipLot = useGame((s) => s.skipLot);
@@ -654,18 +661,18 @@ function BidDock({ player, compact = false }: { player: Player; compact?: boolea
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-        className={compact ? 'liquid-glass flex w-full shrink-0 flex-col justify-center rounded-[18px] border-gold/45 p-1.5 md:w-[292px] lg:w-[330px]' : 'glass rounded-2xl p-2'}
+        className={compact ? 'liquid-glass flex w-full shrink-0 flex-col justify-center rounded-[18px] border-gold/45 !bg-[#070d1b]/75 p-1.5 md:w-[292px] lg:w-[330px]' : 'glass rounded-2xl p-2'}
         style={compact ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
-        aria-label="Lot settled"
+        aria-label={isLastInLot ? 'Lot complete' : 'Player settled'}
       >
-        <p className="mb-1.5 truncate text-center text-[11px] text-muted" aria-live="polite">{hint}</p>
+        <p className="mb-1.5 truncate text-center text-[11px] font-medium text-text/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]" aria-live="polite">{hint}</p>
         <ClickSpark color="#e8b84b" sparkCount={10}>
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={nextLot}
             className="cta-shimmer display flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold uppercase tracking-wider text-ink transition hover:brightness-110 sm:text-xl"
           >
-            Next lot <span aria-hidden>→</span>
+            {isLastInLot ? 'Next lot' : 'Next player'} <span aria-hidden>→</span>
             <kbd className="kbd ml-1 hidden !border-ink/30 !bg-ink/15 !text-ink lg:inline-flex">N</kbd>
           </motion.button>
         </ClickSpark>
