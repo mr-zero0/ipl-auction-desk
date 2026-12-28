@@ -42,6 +42,13 @@ export function pickPlayingXI(squad: Player[]): Player[] {
   addBest(bowlers.filter((p) => p.bowlingType === 'PACE'), 1);
   addBest(bowlers, 2);
   addBest(squad.filter((p) => p.role === 'AR').sort(by(overall)), 2);
+  // Guarantee at least 5 genuine bowling options before filling extra batters or backup keepers.
+  const bowlingOptions = squad.filter((p) => p.bowl >= 35).sort(by((p) => p.bowl));
+  while (xi.filter((p) => p.bowl >= 35).length < 5) {
+    const next = bowlingOptions.find((p) => !taken.has(p.id) && (!p.isOverseas || overseas < MAX_OVERSEAS_XI));
+    if (!next) break;
+    add(next);
+  }
   addBest(squad.filter((p) => p.role !== 'BOWL').sort(by((p) => p.bat)), 11);
   addBest(squad.slice().sort(by(overall)), 11);
 

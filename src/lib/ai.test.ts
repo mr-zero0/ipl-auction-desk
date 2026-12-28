@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FRANCHISES } from '@/data/franchises';
 import { buildAuctionPool, lotCategoryId, OPENING_CATEGORY_IDS, overall } from '@/data/players';
 import {
   advanceLot, CATEGORY_COOLDOWN, createAuction, currentPlayer, lotCategories, simulateRemaining, skipCurrentLot,
@@ -165,6 +166,20 @@ describe('logical AI bidding & instant lot skip', () => {
       expect(isSquadValid(f)).toBe(true);
       const spent = f.squad.reduce((sum, p) => sum + (p.soldPrice ?? 0), 0);
       expect(spent + f.purseRemaining).toBe(STARTING_PURSE);
+    }
+  });
+
+  it('has zero hardcoded team, rivalry, country, or player-type bias across all 10 franchises', () => {
+    const sample = createAuction('csk', 7).pool;
+    const base = FRANCHISES[0];
+    for (const f of FRANCHISES) {
+      expect(f.wRole).toBe(base.wRole);
+      expect(f.wSkill).toBe(base.wSkill);
+      expect(f.wStar).toBe(base.wStar);
+      expect(f.aggression).toBe(1);
+      expect(f.rivals).toHaveLength(0);
+      expect(f.lateSurge).toBeFalsy();
+      for (const p of sample) expect(f.affinity(p)).toBe(0);
     }
   });
 

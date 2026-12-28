@@ -349,7 +349,7 @@ function advance(s: AuctionState, rng: () => number) {
     openLot(s);
     return;
   }
-  finalize(s);
+  finalize(s, rng);
 }
 
 function missingRole(squad: Player[]): ((p: Player) => boolean) | null {
@@ -363,22 +363,26 @@ function missingRole(squad: Player[]): ((p: Player) => boolean) | null {
   return null;
 }
 
-/** After the last lot, any squad still short is topped up from the unsold pool at the 30L floor. */
-function finalize(s: AuctionState) {
+/** After the last lot, short squads receive unsold players round-robin in shuffled team order (zero array-order bias). */
+function finalize(s: AuctionState, rng: () => number) {
   const available = s.unsold.slice().sort((a, b) => overall(b) - overall(a));
-  for (const team of s.franchises) {
-    for (;;) {
+  const order = shuffle(s.franchises, rng);
+  let assigned = true;
+  while (assigned) {
+    assigned = false;
+    for (const team of order) {
       const roleFilter = missingRole(team.squad);
-      if (!roleFilter && team.squad.length >= MIN_SQUAD) break;
+      if (!roleFilter && team.squad.length >= MIN_SQUAD) continue;
       const fits = (p: Player) => !p.isOverseas || team.overseasCount < MAX_OVERSEAS;
       const idx = available.findIndex((p) => fits(p) && (!roleFilter || roleFilter(p)));
-      if (idx === -1) break;
+      if (idx === -1) continue;
       const [p] = available.splice(idx, 1);
       const price = Math.min(RESERVE_PER_SLOT, team.purseRemaining);
       team.purseRemaining -= price;
       team.squad.push({ ...p, soldPrice: price, soldTo: team.id });
       if (p.isOverseas) team.overseasCount++;
       s.allocated.push({ playerId: p.id, name: p.name, team: team.id, price });
+      assigned = true;
     }
   }
   s.unsold = available;

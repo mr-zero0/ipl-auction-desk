@@ -36,23 +36,17 @@ export function roleNeed(team: Franchise, player: Player): number {
   return have < ROLE_MIN[key] ? Math.min(1.6, need * 1.65) : need;
 }
 
-/** Neutral IPL rupee valuation (in lakhs) scaled by skill, capped status, domestic scarcity and IPL volume. */
+/** Neutral rupee valuation (in lakhs) scaled strictly by overall skill — no team, country, or experience bias. */
 export function marketValue(player: Player): number {
   const ovr = overall(player);
-  const expFactor = player.isCapped
-    ? 0.92 + Math.min(0.16, player.stats.matches / 500)
-    : 0.72 + Math.min(0.12, player.stats.matches / 120);
-  // Capped Indian starters do not consume an overseas XI slot, so they carry a natural real-world premium.
-  const domesticPremium = !player.isOverseas && player.isCapped && ovr >= 74 ? 1.1 : 1;
-  const raw = 36 * Math.exp((ovr - 52) / 11.4) * expFactor * domesticPremium;
+  const raw = 36 * Math.exp((ovr - 52) / 11.4);
   // Soft taper above ₹18 Cr keeps marquee superstars realistic (₹19–27.5 Cr instead of flat cap pileups).
   const tapered = raw <= 1800 ? raw : 1800 + 1050 * Math.tanh((raw - 1800) / 1500);
   return Math.max(player.basePrice, tapered);
 }
 
 function starPower(player: Player): number {
-  const raw = Math.min(1, Math.max(0, (overall(player) - 72) / 25));
-  return player.stats.matches >= 50 ? raw : raw * 0.75;
+  return Math.min(1, Math.max(0, (overall(player) - 72) / 25));
 }
 
 function attraction(profile: FranchiseProfile, team: Franchise, player: Player): number {
@@ -125,16 +119,14 @@ export function valuationCeiling(profile: FranchiseProfile, team: Franchise, pla
 
   if (roleMult === 0 && !improvesRoleDeficit) return 0;
 
-  // Keep all 10 teams competitive: gently compress raw aggression while preserving distinct franchise affinities.
-  const balancedAggression = 0.94 + (profile.aggression - 0.86) * (0.12 / 0.32);
-  // Parity boost for unfilled roles & early-wave dampening once a team secures a top starter, so every table builds a balanced XI.
+  // Purely neutral parity boost for unfilled roles (zero Indian/overseas, franchise, or country bias).
   const counts = roleCounts(team.squad);
   const key = needKey(player);
   const haveInRole = counts[key];
   const bestInRole = team.squad
     .filter((p) => needKey(p) === key)
     .reduce((max, p) => Math.max(max, overall(p)), 0);
-  const parityBoost = haveInRole === 0 && !player.isOverseas ? 1.18 : haveInRole === 0 ? 1.1 : 1;
+  const parityBoost = haveInRole === 0 ? 1.15 : 1;
   const earlyStarterDamp = ctx.progress < 0.45 && haveInRole >= 1 && bestInRole >= 78 && key !== 'BAT' && key !== 'PACE'
     ? 0.56
     : ctx.progress < 0.45 && haveInRole >= 2 && key === 'BAT'
@@ -142,20 +134,17 @@ export function valuationCeiling(profile: FranchiseProfile, team: Franchise, pla
       : 1;
 
   const seedKey = ctx.seed ?? 0;
+  // Symmetrical per-seed noise so every franchise and player faces the exact same fair distribution.
   const noise = 0.84 + 0.32 * (hashString(`${seedKey}:${profile.id}:${player.id}`) / 4294967296);
-  // Subtle per-auction franchise temperament so the same team isn't identically passive/aggressive every run.
   const mood = 0.94 + 0.12 * (hashString(`${seedKey}:${profile.id}:mood`) / 4294967296);
   let ceiling =
     marketValue(player) *
-    (0.56 + attraction(profile, team, player) * 0.95 + profile.affinity(player) * 0.8) *
-    balancedAggression *
+    (0.56 + attraction(profile, team, player) * 0.95) *
     parityBoost *
     earlyStarterDamp *
     mood *
     noise *
     (improvesRoleDeficit ? Math.max(0.95, roleMult) : roleMult);
-
-  if (profile.lateSurge) ceiling *= ctx.progress < 0.35 ? 0.82 : ctx.progress > 0.6 ? 1.22 : 1;
 
   // Overseas slot scarcity (max 8 in squad, only 4 play in the XI).
   if (player.isOverseas) {
@@ -189,16 +178,15 @@ export function utility(
   team: Franchise,
   player: Player,
   price: number,
-  holderId: string | null,
+  _holderId: string | null,
   ctx: AuctionContext,
 ): number {
   const profile = FRANCHISE_BY_ID[team.id];
   const ceiling = valuationCeiling(profile, team, player, ctx);
   if (ceiling <= 0 || price > ceiling) return -1;
   const base = attraction(profile, team, player);
-  const rivalry = holderId && profile.rivals.includes(holderId) ? 1.08 : 1;
   const pricePenalty = base * (price / ceiling) ** 2;
-  return base * budgetFactor(team) * rivalry - pricePenalty;
+  return base * budgetFactor(team) - pricePenalty;
 }
 
 export interface AiBid {
