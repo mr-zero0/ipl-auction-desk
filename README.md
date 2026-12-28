@@ -8,10 +8,10 @@ Run one franchise through a full-bleed, first-person 3D mega auction against nin
 
 ## Highlights
 
-- **First-person 3D auction hall**: Manual drag/swipe look (double-click / double-tap reset), HDRI lighting, PBR materials, animated delegations, crest-printed paddles, and a live 3D LED stage wall displaying player portraits, career stats, and `BAT`/`BOWL` ratings.
-- **Glass war-room wings**: Translucent left/right displays show all 10 franchise purses, active category progress, upcoming sets, your role targets, live bids, and top buys (`H` toggles pure FPP view; mobile uses slide-over drawers).
-- **Authentic IPL category lots**: Rotating marquee sets, capped and uncapped Batters, All-Rounders, Wicketkeepers, Fast Bowlers, and Spinners, plus Accelerated recall rounds.
-- **Random every run, logical bidding**: Seeded valuation noise, per-auction team moods, capped Indian-core premium, keeper/all-rounder caps, 30L-per-slot reserve enforcement, and duel momentum bidding wars.
+- **First-person 3D auction hall**: Manual drag/swipe look (double-click / double-tap reset), HDRI lighting, PBR materials, 17 Rocketbox avatars with mocap, logo/crest-printed 3D paddles, and a live 3D LED stage wall displaying player portraits, career stats, and `BAT`/`BOWL` ratings.
+- **Glass war-room wings**: Translucent left/right displays show all 10 franchise purses, active category progress, your role targets, live bids, and top buys (`H` toggles pure FPP view; mobile uses slide-over drawers).
+- **Random 5-player category lots & spin wheel**: Crypto-seeded random draws across capped and uncapped Batters, All-Rounders, Wicketkeepers, Fast Bowlers, and Spinners, with upcoming players kept hidden until called, an interactive category spin wheel between lots honoring a 4-lot cooldown, and Accelerated recall rounds.
+- **Fair, bias-free AI bidding**: Neutral rupee valuation scaled strictly by overall skill, symmetrical per-seed noise and mood, unfilled-role parity boost, overseas slot scarcity, and 30L-per-slot reserve enforcement — zero hardcoded team, rivalry, country, or experience biases.
 - **74-match season engine**: Ball-by-ball simulation calibrated against 2022–2026 IPL records, 3D stadium ball tracker, wagon wheel, scorecards, playoffs, and awards.
 
 ## Run it
@@ -32,6 +32,7 @@ npm run data:fetch -- --force   # Ball-by-ball IPL data (Cricsheet, 2008–2026)
 npm run data                    # Player pool, career figures & phase profiles
 npm run assets                  # Fetch/build env, textures, props, people, audio, photos, logos
 npm run assets:manifest         # Merge indexes into public/assets/manifest.json & CREDITS.md
+node scripts/assets/fetch-photos.mjs --dropin-only && npm run assets:manifest  # Add owner drop-in portraits without overwriting curated crops
 ```
 
 To re-fit the match engine calibration against the real 2022–2026 IPL benchmarks:
@@ -60,5 +61,5 @@ MATCH_FIT=1 npx vitest run src/lib/match/fit.test.ts
 
 - Money is stored in lakhs (`100 lakh = 1 crore`).
 - Player career figures and phase profiles come from Cricsheet IPL ball-by-ball records (2008–2026).
-- Unofficial fan simulation; team crests are original drawings unless licensed logos are placed in `assets-dropin/logos/`.
-- See [BLOCKERS.md](BLOCKERS.md) for licence/account/platform limits and drop-in paths.
+- Unofficial fan simulation; built-in team crests (`src/lib/crest.ts`) are original drawings used as the fallback. This private copy currently includes 11 owner-supplied FootyLogos SVGs under `public/assets/logos/` (trademarked, not redistributable — remove them and rebuild the manifest before any public redistribution).
+- Player portraits cover `139` verified free-licensed Wikimedia Commons photos (`110/182` active auction-pool real players; `121/354` generated season dataset). See [BLOCKERS.md](BLOCKERS.md) for licence/account/platform limits and drop-in paths.
