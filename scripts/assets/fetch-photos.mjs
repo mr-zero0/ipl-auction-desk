@@ -7,6 +7,12 @@
 //                      assets-dropin/photos/venues/<slug>.(jpg|png|webp)
 //   2. English Wikipedia pageimages + Wikimedia Commons API imageinfo (verifying free licence!)
 //
+// Flags:
+//   --dropin-only    process only owner drop-ins (works for any player key, even if absent from
+//                    player-links.json) and preserve all existing portraits in index.json.
+//   --missing-only   preserve existing portraits (including curated crops and non-links entries),
+//                    apply any owner drop-ins, and probe free sources only for missing players.
+//
 // Never uses ESPNcricinfo / IPL / BCCI images or Wikipedia fair-use files.
 
 import fsp from 'node:fs/promises';
@@ -39,6 +45,26 @@ const BAD_TITLE_RE = /(flag|logo|icon|map|coat[_ ]of[_ ]arms|signature|autograph
 const OPENVERSE_FREE = new Set(['cc0', 'pdm', 'by', 'by-sa']);
 const OPENVERSE_BAD_RE = /\b(logo|flag|icon|stadium|ground|pitch|crowd|cartoon|drawing|illustration|vector|meme|shirt|jersey|signature|autograph|wallpaper|trophy|poster|infographic|ticket|collage|vs\.?|match\s+scorecard|stamp|coin|car|bus|building|hotel|book|cover|newspaper)\b/i;
 const ONLY_MISSING = process.argv.includes('--missing-only');
+const DROPIN_ONLY = process.argv.includes('--dropin-only');
+const PRESERVE_EXISTING = ONLY_MISSING || DROPIN_ONLY;
+
+const keySlug = (v) => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+async function listDropIns(dir) {
+  const out = new Map();
+  const files = await fsp.readdir(dir).catch(() => []);
+  for (const file of files.sort()) {
+    const ext = path.extname(file).toLowerCase();
+    if (!['.webp', '.jpg', '.jpeg', '.png'].includes(ext)) continue;
+    const key = path.basename(file, ext);
+    if (!out.has(key)) out.set(key, path.join(dir, file));
+  }
+  return out;
+}
+
+function titleFromKey(key) {
+  return key.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
 
 const normTitle = (s) => String(s ?? '').replace(/_/g, ' ').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -351,26 +377,42 @@ async function main() {
   const venuesOut = await ensureDir(path.join(outRoot, 'venues'));
 
   const links = JSON.parse(await fsp.readFile(path.join(ROOT, 'src', 'data', 'player-links.json'), 'utf8'));
-  const existingIndex = ONLY_MISSING
+  const existingIndex = PRESERVE_EXISTING
     ? await fsp.readFile(path.join(outRoot, 'index.json'), 'utf8').then((t) => JSON.parse(t), () => null)
     : null;
   const existingById = new Map((existingIndex?.items || []).map((item) => [item.id, item]));
+  const dropInPlayers = await listDropIns(DROPIN_PLAYERS);
+  const dropInVenues = await listDropIns(DROPIN_VENUES);
   const items = [];
   const blocked = [];
   const missingPlayers = [];
   const missingVenues = [];
 
   // ------------------------------------------------------------------ venues
-  if (ONLY_MISSING) {
+  if (PRESERVE_EXISTING) {
     for (const v of VENUES) {
+      const dest = path.join(venuesOut, `${v.slug}.webp`);
+      const drop = dropInVenues.get(v.slug);
+      if (drop) {
+        await saveLandscape(drop, dest);
+        items.push({
+          id: `venue/${v.slug}`,
+          kind: 'venue',
+          files: { img: `${CLS}/venues/${v.slug}.webp` },
+          source: { name: 'Supplied by the owner', url: `assets-dropin/photos/venues/${path.basename(drop)}`, licence: 'Supplied by the owner' },
+          meta: { name: v.wiki },
+        });
+        console.log(`  venue ${v.slug.padEnd(36)} OK (owner drop-in)`);
+        continue;
+      }
       const prev = existingById.get(`venue/${v.slug}`);
-      if (prev && (await exists(path.join(venuesOut, `${v.slug}.webp`)))) {
+      if (prev && (await exists(dest))) {
         items.push(prev);
       } else {
         missingVenues.push(v.slug);
       }
     }
-    console.log(`Venues: reusing ${items.length}/${VENUES.length} already-shipped photos (--missing-only).`);
+    console.log(`Venues: ${items.length}/${VENUES.length} ready (${DROPIN_ONLY ? '--dropin-only' : '--missing-only'}).`);
   } else {
   console.log('Fetching 10 IPL home ground photos...');
   const venuePageFiles = await wikipediaPageImages(VENUES.map((v) => v.wiki)).catch((err) => {
@@ -427,35 +469,70 @@ async function main() {
   }
 
   // ------------------------------------------------------------------ players
-  const entries = Object.entries(links);
-  const needEntries = ONLY_MISSING
-    ? entries.filter(([key]) => !(existingById.has(`player/${key}`) && existingById.get(`player/${key}`)?.files?.img))
-    : entries;
-  if (ONLY_MISSING) {
-    for (const [key] of entries) {
+  // Include player-links.json plus any preserved existing players or owner drop-ins (covers players absent from player-links.json).
+  const entriesByKey = new Map(Object.entries(links));
+  if (PRESERVE_EXISTING) {
+    for (const item of existingById.values()) {
+      if (item.kind !== 'player') continue;
+      const key = item.id.replace(/^player\//, '');
+      if (!entriesByKey.has(key)) entriesByKey.set(key, { name: item.meta?.name || titleFromKey(key) });
+    }
+  }
+  for (const key of dropInPlayers.keys()) {
+    if (!entriesByKey.has(key)) entriesByKey.set(key, { name: titleFromKey(key) });
+  }
+  const entries = [...entriesByKey.entries()];
+  const handledKeys = new Set();
+
+  if (PRESERVE_EXISTING) {
+    for (const [key, entry] of entries) {
+      const dest = path.join(playersOut, `${key}.webp`);
+      const drop = dropInPlayers.get(key);
+      if (drop) {
+        await savePortrait(drop, dest);
+        items.push({
+          id: `player/${key}`,
+          kind: 'player',
+          files: { img: `${CLS}/players/${key}.webp` },
+          source: { name: 'Supplied by the owner', url: `assets-dropin/photos/players/${path.basename(drop)}`, licence: 'Supplied by the owner' },
+          meta: { name: entry.name },
+        });
+        handledKeys.add(key);
+        console.log(`  player ${key.padEnd(28)} OK (owner drop-in)`);
+        continue;
+      }
       const prev = existingById.get(`player/${key}`);
-      if (prev && (await exists(path.join(playersOut, `${key}.webp`)))) {
+      if (prev && prev.files?.img && (await exists(dest))) {
         items.push(prev);
+        handledKeys.add(key);
       }
     }
-    console.log(`Players: reusing ${items.filter((i) => i.kind === 'player').length}/${entries.length} existing portraits; checking ${needEntries.length} missing via Wikidata P18 + Wikipedia images + Openverse...`);
+  }
+
+  const needEntries = DROPIN_ONLY ? [] : entries.filter(([key]) => !handledKeys.has(key));
+  if (DROPIN_ONLY) {
+    console.log(`Players: ${handledKeys.size} ready (${dropInPlayers.size} drop-in(s) processed, --dropin-only).`);
+  } else if (ONLY_MISSING) {
+    console.log(`Players: reusing ${handledKeys.size} existing/drop-in portraits; checking ${needEntries.length} missing via Wikidata P18 + Wikipedia images + Openverse...`);
   } else {
-    console.log(`Fetching portraits for ${entries.length} real IPL players (Wikipedia + Wikidata + Openverse)...`);
+    console.log(`Fetching portraits for ${entries.length} players (Wikipedia + Wikidata + Openverse + drop-ins)...`);
   }
 
   const withWiki = needEntries.filter(([, v]) => v.wikipedia).map(([, v]) => v.wikipedia);
-  const pageFileMap = await wikipediaPageImages(withWiki).catch((err) => {
-    if (err instanceof BlockedError) blocked.push({ what: 'Wikipedia player lookup', url: err.url, evidence: err.evidence, impact: 'Players show silhouettes.', fix: 'Re-run npm run assets -- photos on an open network.' });
-    return {};
-  });
+  const pageFileMap = withWiki.length
+    ? await wikipediaPageImages(withWiki).catch((err) => {
+      if (err instanceof BlockedError) blocked.push({ what: 'Wikipedia player lookup', url: err.url, evidence: err.evidence, impact: 'Players show silhouettes.', fix: 'Re-run npm run assets -- photos on an open network.' });
+      return {};
+    })
+    : {};
   const missingAfterPage = needEntries.filter(([, v]) => v.wikipedia && !pageFileMap[v.wikipedia]);
-  const wdMap = await wikidataP18Files(missingAfterPage.map(([, v]) => v.wikipedia)).catch(() => ({}));
+  const wdMap = missingAfterPage.length ? await wikidataP18Files(missingAfterPage.map(([, v]) => v.wikipedia)).catch(() => ({})) : {};
   const missingAfterWd = missingAfterPage.filter(([, v]) => !wdMap[v.wikipedia]);
-  const articleImgMap = await wikipediaArticleImages(missingAfterWd).catch(() => ({}));
+  const articleImgMap = missingAfterWd.length ? await wikipediaArticleImages(missingAfterWd).catch(() => ({})) : {};
   const combinedFileMap = { ...articleImgMap, ...wdMap, ...pageFileMap };
 
   const allFileTitles = [...new Set(Object.values(combinedFileMap))];
-  console.log(`  found ${Object.keys(pageFileMap).length} pageimages, ${Object.keys(wdMap).length} Wikidata P18, ${Object.keys(articleImgMap).length} in-article images; verifying free licences...`);
+  if (!DROPIN_ONLY) console.log(`  found ${Object.keys(pageFileMap).length} pageimages, ${Object.keys(wdMap).length} Wikidata P18, ${Object.keys(articleImgMap).length} in-article images; verifying free licences...`);
   const fileInfoMap = {};
   for (let i = 0; i < allFileTitles.length; i += 40) {
     const batch = allFileTitles.slice(i, i + 40);
@@ -465,7 +542,7 @@ async function main() {
     }));
     await sleep(450);
   }
-  console.log(`  verified ${Object.keys(fileInfoMap).length} free-licensed Commons portraits.`);
+  if (!DROPIN_ONLY) console.log(`  verified ${Object.keys(fileInfoMap).length} free-licensed Commons portraits.`);
 
   let okCount = items.filter((i) => i.kind === 'player').length;
   let newCount = 0;
@@ -545,18 +622,32 @@ async function main() {
   }
   await Promise.all([0].map(() => worker()));
 
+  // Keep venues first, then players sorted stably by id, and compute exact pool coverage notes.
+  const sortedItems = [
+    ...items.filter((i) => i.kind === 'venue'),
+    ...items.filter((i) => i.kind === 'player').sort((a, b) => a.id.localeCompare(b.id)),
+  ];
+  const shippedPlayerKeys = new Set(sortedItems.filter((i) => i.kind === 'player').map((i) => i.id.replace(/^player\//, '')));
+  const playersTs = await fsp.readFile(path.join(ROOT, 'src', 'data', 'players.ts'), 'utf8');
+  const rawBlock = playersTs.match(/const RAW = `([\s\S]*?)`;/)?.[1] || '';
+  const rawNames = rawBlock.trim().split('\n').map((l) => l.trim().split('|')[0]).filter(Boolean);
+  const rawHave = rawNames.filter((n) => shippedPlayerKeys.has(keySlug(n))).length;
+  const pgRows = JSON.parse(await fsp.readFile(path.join(ROOT, 'src', 'data', 'players.generated.json'), 'utf8')).players || [];
+  const pgHave = pgRows.filter((r) => shippedPlayerKeys.has(keySlug(r[0]))).length;
+
   await writeIndex(CLS, {
     generatedBy: 'scripts/assets/fetch-photos.mjs',
-    items,
+    items: sortedItems,
     blocked,
     notes: [
       `Venues: ${VENUES.length - missingVenues.length}/${VENUES.length} shipped${missingVenues.length ? ` (missing: ${missingVenues.join(', ')})` : ''}.`,
-      `Players: ${okCount}/${entries.length} shipped with verified free licences (CC0, PD, CC BY, CC BY-SA).`,
-      `Players without a free-licensed photo (${missingPlayers.length}): ${missingPlayers.slice(0, 60).join(', ')}${missingPlayers.length > 60 ? ', ...' : ''}`,
+      `Players: ${shippedPlayerKeys.size} verified portraits (CC0, PD, CC BY, CC BY-SA, GODL-India, or owner drop-in).`,
+      `Auction pool real players covered: ${rawHave}/${rawNames.length} (${rawNames.length - rawHave} missing).`,
+      `Generated season dataset covered: ${pgHave}/${pgRows.length}.`,
     ],
   });
-  console.log(`photos: ${VENUES.length - missingVenues.length}/${VENUES.length} venues, ${okCount}/${entries.length} players shipped`);
-  if (items.length === 0) process.exitCode = 1;
+  console.log(`photos: ${VENUES.length - missingVenues.length}/${VENUES.length} venues, ${shippedPlayerKeys.size} players shipped (${rawHave}/${rawNames.length} auction pool, ${pgHave}/${pgRows.length} generated dataset)`);
+  if (sortedItems.length === 0) process.exitCode = 1;
 }
 
 main().catch((err) => {

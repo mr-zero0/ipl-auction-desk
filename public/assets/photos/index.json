@@ -315,6 +315,29 @@
       }
     },
     {
+      "id": "player/adil-rashid",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/adil-rashid.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:1_13_Adil_Rashid_(cropped).jpg",
+        "author": "Dave Morton",
+        "licence": "Public domain",
+        "attribution": "Dave Morton, Public domain, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Adil Rashid"
+      },
+      "bytes": {
+        "img": 29098
+      },
+      "sha256": {
+        "img": "bbd4e5796fe190b79f410e070f630203082f6c1882e6a3b841d7eccfce344a36"
+      }
+    },
+    {
       "id": "player/aiden-markram",
       "kind": "player",
       "files": {
@@ -339,6 +362,30 @@
       }
     },
     {
+      "id": "player/ajinkya-rahane",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/ajinkya-rahane.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ajinkya_Rahane_2016_(cropped).jpg",
+        "author": "Bollywood Hungama",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "attribution": "Bollywood Hungama, CC BY 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Ajinkya Rahane"
+      },
+      "bytes": {
+        "img": 19306
+      },
+      "sha256": {
+        "img": "4ed949d21a2c567b259b27f8158b4fd4862c02cef9a5f55c21485229ee720daa"
+      }
+    },
+    {
       "id": "player/akash-deep",
       "kind": "player",
       "files": {
@@ -360,6 +407,54 @@
       },
       "sha256": {
         "img": "c8ebcbb1340e0e285348bcad041d02ab1df18eb9940852e79545ea6418de4351"
+      }
+    },
+    {
+      "id": "player/amit-mishra",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/amit-mishra.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Amit_Mishra.jpg",
+        "author": "Harrias",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attribution": "Harrias, CC BY-SA 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Amit Mishra"
+      },
+      "bytes": {
+        "img": 17244
+      },
+      "sha256": {
+        "img": "365364edfb2fe2a4f29e864d52c29c7318990fa263df9ca6b00a3192f0416b28"
+      }
+    },
+    {
+      "id": "player/andre-russell",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/andre-russell.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Andre_Russell_(1).jpg",
+        "author": "Kolkata Knight Riders - Official",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "attribution": "Kolkata Knight Riders - Official, CC BY 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Andre Russell"
+      },
+      "bytes": {
+        "img": 22300
+      },
+      "sha256": {
+        "img": "5aea906bb3690d48bcc7687040312ebe3cff011447a5b9a8b65a6308d283cf8f"
       }
     },
     {
@@ -716,6 +811,30 @@
       },
       "sha256": {
         "img": "063e16bd07479c9d2c7f11662f3fd317532433de2b0261a37269317cbaf4a6dc"
+      }
+    },
+    {
+      "id": "player/david-warner",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/david-warner.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:DAVID_WARNER_(11704782453).jpg",
+        "author": "NAPARAZZI",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "David Warner"
+      },
+      "bytes": {
+        "img": 37096
+      },
+      "sha256": {
+        "img": "9c69e0d37f36d64e9c1ab0ff5b57706ee1626af31e013a609b1ba886e6b81abc"
       }
     },
     {
@@ -1337,6 +1456,30 @@
       }
     },
     {
+      "id": "player/kane-williamson",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/kane-williamson.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Kane_Williamson_in_2019.jpg",
+        "author": "Mark Lockett",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attribution": "Mark Lockett, CC BY-SA 2.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Kane Williamson"
+      },
+      "bytes": {
+        "img": 26424
+      },
+      "sha256": {
+        "img": "0f072089010e83d4799a75962a6ad8dc30e131bd183f5611805e16a2f107aa31"
+      }
+    },
+    {
       "id": "player/karn-sharma",
       "kind": "player",
       "files": {
@@ -1503,6 +1646,30 @@
       }
     },
     {
+      "id": "player/kusal-mendis",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/kusal-mendis.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Matthew_Wade_attempts_to_run_out_Kusal_Mendis.jpg",
+        "author": "Neb",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Neb, CC BY-SA 4.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Kusal Mendis"
+      },
+      "bytes": {
+        "img": 23428
+      },
+      "sha256": {
+        "img": "e4da36d43ae6cfd45f6634c45d9e7bae5b00807605eb2c3fe5762ccd7277ea19"
+      }
+    },
+    {
       "id": "player/kyle-jamieson",
       "kind": "player",
       "files": {
@@ -1622,6 +1789,30 @@
       }
     },
     {
+      "id": "player/marco-jansen",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/marco-jansen.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg",
+        "author": "EGilham",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "EGilham, CC BY-SA 4.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Marco Jansen"
+      },
+      "bytes": {
+        "img": 43248
+      },
+      "sha256": {
+        "img": "7e59e160dcb397ac859fd1628c490f4bfd64a940c9b44317961c9dcce1712dd5"
+      }
+    },
+    {
       "id": "player/marcus-stoinis",
       "kind": "player",
       "files": {
@@ -1643,6 +1834,30 @@
       },
       "sha256": {
         "img": "72cf81047ace5d6b63e1328d4b64c239746d793376442d248a753e5c11657083"
+      }
+    },
+    {
+      "id": "player/mark-wood",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/mark-wood.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Mark_wood_bowling_boxing_day_test.jpg",
+        "author": "Neb",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Neb, CC BY-SA 4.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Mark Wood"
+      },
+      "bytes": {
+        "img": 67918
+      },
+      "sha256": {
+        "img": "ae0703e99dfca3ced791bb1718af906e20173b92ec5637a39b4edab3c9e2816b"
       }
     },
     {
@@ -1690,6 +1905,30 @@
       },
       "sha256": {
         "img": "75ae1961870b17b4077434db7d63be1e6267b203a5de7bb8544b96721266850c"
+      }
+    },
+    {
+      "id": "player/mitchell-marsh",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/mitchell-marsh.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Mitchell_Marsh.jpg",
+        "author": "www.davidmolloyphotography.com",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "attribution": "www.davidmolloyphotography.com, CC BY 2.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Mitchell Marsh"
+      },
+      "bytes": {
+        "img": 17006
+      },
+      "sha256": {
+        "img": "4c429acbb6883d56db953c707029272697de489a949fefa12841c7e859233f90"
       }
     },
     {
@@ -1741,6 +1980,30 @@
       }
     },
     {
+      "id": "player/mohammad-nabi",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/mohammad-nabi.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Mohammad_Nabi-Australia.jpg",
+        "author": "K Popal",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attribution": "K Popal, CC BY-SA 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Mohammad Nabi"
+      },
+      "bytes": {
+        "img": 15766
+      },
+      "sha256": {
+        "img": "bea40c2a6de2c834ef6e70bce066f9875676ef997989c67b61614e8a7c50bda1"
+      }
+    },
+    {
       "id": "player/mohammed-shami",
       "kind": "player",
       "files": {
@@ -1786,6 +2049,30 @@
       },
       "sha256": {
         "img": "083f85f6223fa8eb2bb85b56f30410dc5ef8f4b647b0c76fba71e257692cab8c"
+      }
+    },
+    {
+      "id": "player/ms-dhoni",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/ms-dhoni.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:MS_Dhoni_(Prabhav_%2723_-_RiGI_2023).jpg",
+        "author": "RIGI",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "attribution": "RIGI, CC BY 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "MS Dhoni"
+      },
+      "bytes": {
+        "img": 29210
+      },
+      "sha256": {
+        "img": "2e8c6b519e111ba150313e11ec08c5cbe366c2d9d2d9e7b5f361d5800cee91e6"
       }
     },
     {
@@ -1955,6 +2242,30 @@
       }
     },
     {
+      "id": "player/piyush-chawla",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/piyush-chawla.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Piyush_Chawla_2019.jpg",
+        "author": "Dee03",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Dee03, CC BY-SA 4.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Piyush Chawla"
+      },
+      "bytes": {
+        "img": 21406
+      },
+      "sha256": {
+        "img": "209ad6e2373edc08086e7c661ed44182dda37f5c9a267c57194e8f078b947c59"
+      }
+    },
+    {
       "id": "player/prithvi-shaw",
       "kind": "player",
       "files": {
@@ -2075,6 +2386,30 @@
       }
     },
     {
+      "id": "player/ravichandran-ashwin",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/ravichandran-ashwin.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Ravi_Ashwin.jpg",
+        "author": "Dee03",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attribution": "Dee03, CC BY-SA 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Ravichandran Ashwin"
+      },
+      "bytes": {
+        "img": 12974
+      },
+      "sha256": {
+        "img": "cc5d08b3f139377ea79618b75f0bb8c4d6c2afd163d1fba34cacb3dff50b9cd8"
+      }
+    },
+    {
       "id": "player/ravindra-jadeja",
       "kind": "player",
       "files": {
@@ -2167,6 +2502,30 @@
       },
       "sha256": {
         "img": "5f0ab91ed733adb088c5db52018a90bc7501bdc9bcbff71669fdcde466fe1cd5"
+      }
+    },
+    {
+      "id": "player/rilee-rossouw",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/rilee-rossouw.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:RILEE_ROSSOUW_(15706681502).jpg",
+        "author": "NAPARAZZI",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Rilee Rossouw"
+      },
+      "bytes": {
+        "img": 33474
+      },
+      "sha256": {
+        "img": "e57931ce5230c18894a7794e7528752545ef2ef5e9bb159ddee401faff2deb2c"
       }
     },
     {
@@ -2360,6 +2719,30 @@
       }
     },
     {
+      "id": "player/sameer-rizvi",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/sameer-rizvi.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sameer_rizvi_With_Rashid_Zirak.jpg",
+        "author": "Akshayparmar.gu",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Akshayparmar.gu, CC BY-SA 4.0, via Wikimedia Commons (cropped to solo portrait)"
+      },
+      "meta": {
+        "name": "Sameer Rizvi"
+      },
+      "bytes": {
+        "img": 35558
+      },
+      "sha256": {
+        "img": "c24a3c8867c167358ed874fdb13d1ffa3908ca7b40677eb8d603da5b2dc6c45c"
+      }
+    },
+    {
       "id": "player/sanju-samson",
       "kind": "player",
       "files": {
@@ -2429,6 +2812,30 @@
       },
       "sha256": {
         "img": "20fe730d70785f695f58eb8a4b685b59a8ab58791070c55b7536a65b5c873a0b"
+      }
+    },
+    {
+      "id": "player/shakib-al-hasan",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/shakib-al-hasan.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Shakib_Al_Hasan_(4)_(cropped).jpg",
+        "author": "Nurunnaby Chowdhury (Hasive)",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": "Nurunnaby Chowdhury (Hasive), CC BY-SA 4.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Shakib Al Hasan"
+      },
+      "bytes": {
+        "img": 29334
+      },
+      "sha256": {
+        "img": "a64443ac6fd8f1f068d953a83c393031c1bd21fdf8b16046065ad9d649c8d255"
       }
     },
     {
@@ -2575,6 +2982,30 @@
       }
     },
     {
+      "id": "player/steve-smith",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/steve-smith.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:STEVE_SMITH_(11705303043).jpg",
+        "author": "NAPARAZZI",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Steve Smith"
+      },
+      "bytes": {
+        "img": 25088
+      },
+      "sha256": {
+        "img": "f341ba745e186eb61ed98ab70980e041ad60486f3c5cf4b5a475f7633030c8b1"
+      }
+    },
+    {
       "id": "player/sunil-narine",
       "kind": "player",
       "files": {
@@ -2695,6 +3126,30 @@
       }
     },
     {
+      "id": "player/tabraiz-shamsi",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/tabraiz-shamsi.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Shamsi_to_Starc_2016.jpg",
+        "author": "www.davidmolloyphotography.com",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "attribution": "www.davidmolloyphotography.com, CC BY 2.0, via Wikimedia Commons (cropped from Adelaide Test action shot)"
+      },
+      "meta": {
+        "name": "Tabraiz Shamsi"
+      },
+      "bytes": {
+        "img": 21328
+      },
+      "sha256": {
+        "img": "4d1c4c6be2d883813570514f5efdf2cd5c5e81559c100019b6436d2f0bbe5ef2"
+      }
+    },
+    {
       "id": "player/tilak-varma",
       "kind": "player",
       "files": {
@@ -2788,6 +3243,30 @@
       },
       "sha256": {
         "img": "2358506eb701f77e5cef48b517845eb7e6fc3697e4d92f4072dcf4123d3738cc"
+      }
+    },
+    {
+      "id": "player/umesh-yadav",
+      "kind": "player",
+      "files": {
+        "img": "photos/players/umesh-yadav.webp"
+      },
+      "source": {
+        "name": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Umesh_Yadav.jpg",
+        "author": "Dee03",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attribution": "Dee03, CC BY-SA 3.0, via Wikimedia Commons"
+      },
+      "meta": {
+        "name": "Umesh Yadav"
+      },
+      "bytes": {
+        "img": 15440
+      },
+      "sha256": {
+        "img": "548215b5042a5b095fba40011fd29ea1e302ee778186ac82909e706abbdfe449"
       }
     },
     {
@@ -3075,443 +3554,13 @@
       "sha256": {
         "img": "a1fca9ea76db5a0aaa474779645d526d98b693a360566c327f1558fb12529243"
       }
-    },
-    {
-      "id": "player/kusal-mendis",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/kusal-mendis.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Matthew_Wade_attempts_to_run_out_Kusal_Mendis.jpg",
-        "author": "Neb",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Neb, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Kusal Mendis"
-      },
-      "bytes": {
-        "img": 23428
-      },
-      "sha256": {
-        "img": "e4da36d43ae6cfd45f6634c45d9e7bae5b00807605eb2c3fe5762ccd7277ea19"
-      }
-    },
-    {
-      "id": "player/ajinkya-rahane",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/ajinkya-rahane.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Ajinkya_Rahane_2016_(cropped).jpg",
-        "author": "Bollywood Hungama",
-        "licence": "CC BY 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-        "attribution": "Bollywood Hungama, CC BY 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Ajinkya Rahane"
-      },
-      "bytes": {
-        "img": 19306
-      },
-      "sha256": {
-        "img": "4ed949d21a2c567b259b27f8158b4fd4862c02cef9a5f55c21485229ee720daa"
-      }
-    },
-    {
-      "id": "player/david-warner",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/david-warner.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:DAVID_WARNER_(11704782453).jpg",
-        "author": "NAPARAZZI",
-        "licence": "CC BY-SA 2.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "David Warner"
-      },
-      "bytes": {
-        "img": 37096
-      },
-      "sha256": {
-        "img": "9c69e0d37f36d64e9c1ab0ff5b57706ee1626af31e013a609b1ba886e6b81abc"
-      }
-    },
-    {
-      "id": "player/kane-williamson",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/kane-williamson.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Kane_Williamson_in_2019.jpg",
-        "author": "Mark Lockett",
-        "licence": "CC BY-SA 2.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-        "attribution": "Mark Lockett, CC BY-SA 2.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Kane Williamson"
-      },
-      "bytes": {
-        "img": 26424
-      },
-      "sha256": {
-        "img": "0f072089010e83d4799a75962a6ad8dc30e131bd183f5611805e16a2f107aa31"
-      }
-    },
-    {
-      "id": "player/rilee-rossouw",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/rilee-rossouw.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:RILEE_ROSSOUW_(15706681502).jpg",
-        "author": "NAPARAZZI",
-        "licence": "CC BY-SA 2.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Rilee Rossouw"
-      },
-      "bytes": {
-        "img": 33474
-      },
-      "sha256": {
-        "img": "e57931ce5230c18894a7794e7528752545ef2ef5e9bb159ddee401faff2deb2c"
-      }
-    },
-    {
-      "id": "player/steve-smith",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/steve-smith.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:STEVE_SMITH_(11705303043).jpg",
-        "author": "NAPARAZZI",
-        "licence": "CC BY-SA 2.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-        "attribution": "NAPARAZZI, CC BY-SA 2.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Steve Smith"
-      },
-      "bytes": {
-        "img": 25088
-      },
-      "sha256": {
-        "img": "f341ba745e186eb61ed98ab70980e041ad60486f3c5cf4b5a475f7633030c8b1"
-      }
-    },
-    {
-      "id": "player/ms-dhoni",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/ms-dhoni.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:MS_Dhoni_(Prabhav_%2723_-_RiGI_2023).jpg",
-        "author": "RIGI",
-        "licence": "CC BY 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-        "attribution": "RIGI, CC BY 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "MS Dhoni"
-      },
-      "bytes": {
-        "img": 29210
-      },
-      "sha256": {
-        "img": "2e8c6b519e111ba150313e11ec08c5cbe366c2d9d2d9e7b5f361d5800cee91e6"
-      }
-    },
-    {
-      "id": "player/andre-russell",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/andre-russell.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Andre_Russell_(1).jpg",
-        "author": "Kolkata Knight Riders - Official",
-        "licence": "CC BY 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-        "attribution": "Kolkata Knight Riders - Official, CC BY 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Andre Russell"
-      },
-      "bytes": {
-        "img": 22300
-      },
-      "sha256": {
-        "img": "5aea906bb3690d48bcc7687040312ebe3cff011447a5b9a8b65a6308d283cf8f"
-      }
-    },
-    {
-      "id": "player/mitchell-marsh",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/mitchell-marsh.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Mitchell_Marsh.jpg",
-        "author": "www.davidmolloyphotography.com",
-        "licence": "CC BY 2.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-        "attribution": "www.davidmolloyphotography.com, CC BY 2.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Mitchell Marsh"
-      },
-      "bytes": {
-        "img": 17006
-      },
-      "sha256": {
-        "img": "4c429acbb6883d56db953c707029272697de489a949fefa12841c7e859233f90"
-      }
-    },
-    {
-      "id": "player/marco-jansen",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/marco-jansen.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg",
-        "author": "EGilham",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "EGilham, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Marco Jansen"
-      },
-      "bytes": {
-        "img": 43248
-      },
-      "sha256": {
-        "img": "7e59e160dcb397ac859fd1628c490f4bfd64a940c9b44317961c9dcce1712dd5"
-      }
-    },
-    {
-      "id": "player/mohammad-nabi",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/mohammad-nabi.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Mohammad_Nabi-Australia.jpg",
-        "author": "K Popal",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "attribution": "K Popal, CC BY-SA 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Mohammad Nabi"
-      },
-      "bytes": {
-        "img": 15766
-      },
-      "sha256": {
-        "img": "bea40c2a6de2c834ef6e70bce066f9875676ef997989c67b61614e8a7c50bda1"
-      }
-    },
-    {
-      "id": "player/shakib-al-hasan",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/shakib-al-hasan.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Shakib_Al_Hasan_(4)_(cropped).jpg",
-        "author": "Nurunnaby Chowdhury (Hasive)",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Nurunnaby Chowdhury (Hasive), CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Shakib Al Hasan"
-      },
-      "bytes": {
-        "img": 29334
-      },
-      "sha256": {
-        "img": "a64443ac6fd8f1f068d953a83c393031c1bd21fdf8b16046065ad9d649c8d255"
-      }
-    },
-    {
-      "id": "player/umesh-yadav",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/umesh-yadav.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Umesh_Yadav.jpg",
-        "author": "Dee03",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "attribution": "Dee03, CC BY-SA 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Umesh Yadav"
-      },
-      "bytes": {
-        "img": 15440
-      },
-      "sha256": {
-        "img": "548215b5042a5b095fba40011fd29ea1e302ee778186ac82909e706abbdfe449"
-      }
-    },
-    {
-      "id": "player/mark-wood",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/mark-wood.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Mark_wood_bowling_boxing_day_test.jpg",
-        "author": "Neb",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Neb, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Mark Wood"
-      },
-      "bytes": {
-        "img": 67918
-      },
-      "sha256": {
-        "img": "ae0703e99dfca3ced791bb1718af906e20173b92ec5637a39b4edab3c9e2816b"
-      }
-    },
-    {
-      "id": "player/ravichandran-ashwin",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/ravichandran-ashwin.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Ravi_Ashwin.jpg",
-        "author": "Dee03",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "attribution": "Dee03, CC BY-SA 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Ravichandran Ashwin"
-      },
-      "bytes": {
-        "img": 12974
-      },
-      "sha256": {
-        "img": "cc5d08b3f139377ea79618b75f0bb8c4d6c2afd163d1fba34cacb3dff50b9cd8"
-      }
-    },
-    {
-      "id": "player/piyush-chawla",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/piyush-chawla.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Piyush_Chawla_2019.jpg",
-        "author": "Dee03",
-        "licence": "CC BY-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-        "attribution": "Dee03, CC BY-SA 4.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Piyush Chawla"
-      },
-      "bytes": {
-        "img": 21406
-      },
-      "sha256": {
-        "img": "209ad6e2373edc08086e7c661ed44182dda37f5c9a267c57194e8f078b947c59"
-      }
-    },
-    {
-      "id": "player/amit-mishra",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/amit-mishra.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:Amit_Mishra.jpg",
-        "author": "Harrias",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-        "attribution": "Harrias, CC BY-SA 3.0, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Amit Mishra"
-      },
-      "bytes": {
-        "img": 17244
-      },
-      "sha256": {
-        "img": "365364edfb2fe2a4f29e864d52c29c7318990fa263df9ca6b00a3192f0416b28"
-      }
-    },
-    {
-      "id": "player/adil-rashid",
-      "kind": "player",
-      "files": {
-        "img": "photos/players/adil-rashid.webp"
-      },
-      "source": {
-        "name": "Wikimedia Commons",
-        "url": "https://commons.wikimedia.org/wiki/File:1_13_Adil_Rashid_(cropped).jpg",
-        "author": "Dave Morton",
-        "licence": "Public domain",
-        "attribution": "Dave Morton, Public domain, via Wikimedia Commons"
-      },
-      "meta": {
-        "name": "Adil Rashid"
-      },
-      "bytes": {
-        "img": 29098
-      },
-      "sha256": {
-        "img": "bbd4e5796fe190b79f410e070f630203082f6c1882e6a3b841d7eccfce344a36"
-      }
     }
   ],
   "blocked": [],
   "notes": [
     "Venues: 10/10 shipped.",
-    "Players: 140 total verified free-licensed portraits (CC0, PD, CC BY, CC BY-SA, GODL-India).",
-    "Auction pool real players covered: 111/182 (3 false-positive Wikimedia matches removed after visual audit)."
+    "Players: 139 verified portraits (CC0, PD, CC BY, CC BY-SA, GODL-India, or owner drop-in).",
+    "Auction pool real players covered: 110/182 (72 missing).",
+    "Generated season dataset covered: 121/354."
   ]
 }
