@@ -28,8 +28,8 @@ const neutralAffinity = (): number => 0;
 
 /** All 10 franchises share identical neutral bidding weights, aggression, and zero player/country/rivalry bias. */
 const NEUTRAL_AI = {
-  archetype: 'Equal-Rules AI',
-  target: 'Pure squad need & value · zero bias',
+  archetype: '',
+  target: '',
   rivals: [] as string[],
   wRole: 0.4,
   wSkill: 0.4,

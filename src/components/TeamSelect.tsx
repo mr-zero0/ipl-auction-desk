@@ -180,13 +180,8 @@ function FranchiseCard({
           </motion.span>
           <span className="min-w-0 flex-1">
             <span className="display block truncate text-xl font-bold leading-tight tracking-wide">{f.name}</span>
-            <span className="block truncate text-xs font-semibold text-gold">{f.archetype}</span>
-            <span className="block truncate text-[11px] text-muted">{f.city} · {f.venueName}</span>
+            <span className="mt-0.5 block truncate text-[11px] text-muted">{f.city} · {f.venueName}</span>
           </span>
-        </span>
-
-        <span className="relative mt-3 flex items-center justify-between gap-2 pl-2 text-xs text-text/85">
-          <span className="truncate">{f.target}</span>
           {active && (
             <motion.span
               layoutId="picked-badge"
