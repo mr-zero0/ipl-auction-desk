@@ -114,6 +114,21 @@ describe('random 5-player category lots & spin-wheel cooldown', () => {
     }
     expect(diff).toBeGreaterThan(80);
 
+    // Random subset selection inside the same category lot across independent RNGs.
+    const subsets = new Set<string>();
+    for (let k = 0; k < 8; k++) {
+      const test = createAuction('csk', 42);
+      for (let i = 0; i < test.pool.length; i++) {
+        skipCurrentLot(test, makeRng(900 + i));
+        advanceLot(test, makeRng(950 + i));
+      }
+      const targetCat = wheelCategories(test).find((o) => !o.disabled)!.id;
+      const startLen = test.pool.length;
+      spinNextLot(test, makeRng(1000 + k * 37), targetCat);
+      subsets.add(test.pool.slice(startLen).map((p) => p.id).join(','));
+    }
+    expect(subsets.size).toBeGreaterThan(1);
+
     // Every franchise finishes with a competitive, balanced Playing XI.
     const xiStrengths = a1.franchises.map((f) => {
       const xi = pickPlayingXI(f.squad);

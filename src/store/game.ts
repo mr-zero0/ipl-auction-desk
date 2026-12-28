@@ -70,6 +70,16 @@ function freshSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }
 
+/** Cryptographically backed uniform RNG in [0, 1) so every wheel spin, lot draw, and player order is truly random. */
+function cryptoRng(): number {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] / 4294967296;
+  }
+  return Math.random();
+}
+
 export const useGame = create<GameState>()(
   immer((set, get) => ({
     screen: 'select',
@@ -111,7 +121,7 @@ export const useGame = create<GameState>()(
       const lotKey = `${before.round}:${before.lotIndex}`;
       set((s) => {
         if (!s.auction) return;
-        tick(s.auction, seconds * s.speed * (s.auction.userPassed ? PASSED_FAST_FORWARD : 1));
+        tick(s.auction, seconds * s.speed * (s.auction.userPassed ? PASSED_FAST_FORWARD : 1), cryptoRng);
       });
       const after = get().auction;
       if (after && (after.done || `${after.round}:${after.lotIndex}` !== lotKey)) save(after);
@@ -120,7 +130,7 @@ export const useGame = create<GameState>()(
     bid: (steps) => {
       let placed = false;
       set((s) => {
-        if (s.auction) placed = userBid(s.auction, steps);
+        if (s.auction) placed = userBid(s.auction, steps, cryptoRng);
       });
       return placed;
     },
@@ -132,28 +142,28 @@ export const useGame = create<GameState>()(
 
     skipLot: () => {
       set((s) => {
-        if (s.auction && !s.auction.done) skipCurrentLot(s.auction);
+        if (s.auction && !s.auction.done) skipCurrentLot(s.auction, cryptoRng);
       });
       save(get().auction);
     },
 
     nextLot: () => {
       set((s) => {
-        if (s.auction && !s.auction.done) advanceLot(s.auction);
+        if (s.auction && !s.auction.done) advanceLot(s.auction, cryptoRng);
       });
       save(get().auction);
     },
 
     spinCategory: (categoryId) => {
       set((s) => {
-        if (s.auction && !s.auction.done) spinNextLot(s.auction, Math.random, categoryId);
+        if (s.auction && !s.auction.done) spinNextLot(s.auction, cryptoRng, categoryId);
       });
       save(get().auction);
     },
 
     simulateRest: () => {
       set((s) => {
-        if (s.auction) simulateRemaining(s.auction);
+        if (s.auction) simulateRemaining(s.auction, cryptoRng);
       });
       save(get().auction);
     },

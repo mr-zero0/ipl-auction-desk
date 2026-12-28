@@ -4,7 +4,6 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Component, memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FRANCHISE_BY_ID } from '@/data/franchises';
-import { assetUrl, findAsset, prefetchImage, useManifest } from '@/lib/assets';
 import { audio, isBigJump } from '@/lib/audio';
 import {
   BID_CLOCK_SECONDS, currentPlayer, lotCategories, userBidBlock, wheelCategories, type AuctionState,
@@ -114,21 +113,6 @@ function useAuctionSound(fxSeq: number, fxKind: AuctionState['fx']['kind'], done
   useEffect(() => {
     if (heartbeatStep >= 0) audio.heartbeat();
   }, [heartbeatStep]);
-}
-
-/** Preload the next 3 upcoming player portraits so switching lots is instant with zero pop-in. */
-function usePrefetchNextLots(lotIndex: number) {
-  const manifest = useManifest();
-  useEffect(() => {
-    const auction = useGame.getState().auction;
-    if (!auction || !manifest) return;
-    for (let i = 1; i <= 3; i += 1) {
-      const next = auction.pool[lotIndex + i];
-      if (!next) continue;
-      const rel = findAsset(manifest, 'photos', `player/${playerKey(next)}`)?.files.img;
-      if (rel) prefetchImage(assetUrl(rel));
-    }
-  }, [lotIndex, manifest]);
 }
 
 /** Desktop keyboard controls: Space bid, P pass, S skip, N next lot, M mute, 1/2/4 speed, H wings, L/T/B/Q drawers. */
@@ -858,53 +842,90 @@ const CategorySchedule = memo(function CategorySchedule({
 
   return (
     <div className="space-y-4">
-      {activeCat && (
-        <section aria-label="Current category lot">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="display flex items-center gap-1.5 text-sm font-bold uppercase tracking-widest text-gold">
-              {activeCat.setCode && <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[10px]">{activeCat.setCode}</span>}
-              {activeCat.set}
-            </h3>
-            <span className="num text-[11px] text-muted">{activeCat.count} players</span>
-          </div>
-          <ul className="space-y-1">
-            {pool.slice(activeCat.startIndex, activeCat.startIndex + activeCat.count).map((p, idx) => {
-              const absIdx = activeCat.startIndex + idx;
-              const isCurrent = absIdx === lotIndex;
-              const sale = saleMap.get(p.id);
-              const isUnsold = !sale && unsoldIds.has(p.id);
-              const team = sale ? FRANCHISE_BY_ID[sale.team] : null;
-              return (
+      {activeCat && (() => {
+        const lotPlayers = pool.slice(activeCat.startIndex, activeCat.startIndex + activeCat.count);
+        const revealed = lotPlayers
+          .map((p, idx) => ({ p, idx, absIdx: activeCat.startIndex + idx }))
+          .filter(({ absIdx }) => absIdx <= lotIndex);
+        const hidden = lotPlayers
+          .map((_, idx) => ({ idx, absIdx: activeCat.startIndex + idx }))
+          .filter(({ absIdx }) => absIdx > lotIndex);
+
+        return (
+          <section aria-label="Current category lot">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <h3 className="display flex items-center gap-1.5 text-sm font-bold uppercase tracking-widest text-gold">
+                {activeCat.setCode && <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[10px]">{activeCat.setCode}</span>}
+                {activeCat.set}
+              </h3>
+              <span className="num text-[11px] text-muted">{activeCat.count} players</span>
+            </div>
+            <p className="mb-2 text-[10px] text-muted">Random draw · uncalled players stay hidden until on the floor.</p>
+            <ul className="space-y-1">
+              {revealed.map(({ p, absIdx }) => {
+                const isCurrent = absIdx === lotIndex;
+                const sale = saleMap.get(p.id);
+                const isUnsold = !sale && unsoldIds.has(p.id);
+                const team = sale ? FRANCHISE_BY_ID[sale.team] : null;
+                return (
+                  <li
+                    key={p.id}
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-xs ${
+                      isCurrent ? 'border-gold/70 bg-gold/12' : 'border-white/5 bg-white/[0.03]'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate font-semibold ${isCurrent ? 'text-gold' : ''}`}>
+                        {isCurrent ? '▸ ' : ''}{p.name}
+                      </p>
+                      <p className="truncate text-[10px] text-muted">{roleText(p)} · {p.country} · Base {formatMoney(p.basePrice)}</p>
+                    </div>
+                    {sale && team ? (
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <TeamChip id={team.id} size="sm" decorative />
+                        <span className="num text-[11px] font-bold text-go">{formatMoney(sale.price)}</span>
+                      </span>
+                    ) : isUnsold ? (
+                      <span className="rounded bg-stop/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-stop">Unsold</span>
+                    ) : (
+                      <span className="rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink">Live</span>
+                    )}
+                  </li>
+                );
+              })}
+
+              {hidden.length > 0 && hidden.length <= 6 && hidden.map(({ idx, absIdx }) => (
                 <li
-                  key={p.id}
-                  className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-xs ${
-                    isCurrent ? 'border-gold/70 bg-gold/12' : 'border-white/5 bg-white/[0.03]'
-                  }`}
+                  key={`hidden-${absIdx}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/12 bg-white/[0.025] px-2 py-1.5 text-xs"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className={`truncate font-semibold ${isCurrent ? 'text-gold' : ''}`}>
-                      {isCurrent ? '▸ ' : ''}{p.name}
-                    </p>
-                    <p className="truncate text-[10px] text-muted">{roleText(p)} · {p.country} · Base {formatMoney(p.basePrice)}</p>
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span aria-hidden className="display flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/[0.05] text-xs font-bold text-muted">?</span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-text/75">Mystery player #{idx + 1}</p>
+                      <p className="truncate text-[10px] text-muted">Hidden until called to the floor</p>
+                    </div>
                   </div>
-                  {sale && team ? (
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      <TeamChip id={team.id} size="sm" decorative />
-                      <span className="num text-[11px] font-bold text-go">{formatMoney(sale.price)}</span>
-                    </span>
-                  ) : isUnsold ? (
-                    <span className="rounded bg-stop/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-stop">Unsold</span>
-                  ) : isCurrent ? (
-                    <span className="rounded bg-gold px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink">Live</span>
-                  ) : (
-                    <span className="text-[10px] uppercase text-muted">Upcoming</span>
-                  )}
+                  <span className="shrink-0 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted">Hidden</span>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+              ))}
+
+              {hidden.length > 6 && (
+                <li className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-white/12 bg-white/[0.025] px-2.5 py-2 text-xs">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span aria-hidden className="display flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/[0.05] text-xs font-bold text-muted">?</span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-text/80">{hidden.length} mystery players remaining</p>
+                      <p className="truncate text-[10px] text-muted">Names and order stay hidden until called</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted">Sealed</span>
+                </li>
+              )}
+            </ul>
+          </section>
+        );
+      })()}
 
       <section aria-label="Full auction schedule">
         <h3 className="display mb-2 text-xs font-semibold uppercase tracking-widest text-muted">All category lots · {categories.length}</h3>
@@ -1060,6 +1081,7 @@ const LeftWing = memo(function LeftWing({
             <span>{doneInCat}/{activeCat.count} done</span>
             <span><strong className="text-go">{catSold} sold</strong> · {catUnsold} unsold</span>
           </p>
+          <p className="mt-1 text-[9px] font-medium uppercase tracking-wider text-muted/85">Next players sealed · random order</p>
           {upcomingCats.length > 0 && (
             <div className="mt-2 space-y-1 border-t border-white/10 pt-1.5">
               <p className="text-[9px] font-semibold uppercase tracking-wider text-muted">Up next</p>
@@ -1361,7 +1383,6 @@ function AuctionView() {
 
   useAuctionClock(paused);
   useAuctionSound(fxSeq, fxKind, done);
-  usePrefetchNextLots(lotIndex);
   useAuctionShortcuts(paused, toggleDrawer, toggleWings);
 
   // Flash a sleek non-blocking banner whenever the auction enters a new IPL category lot.
