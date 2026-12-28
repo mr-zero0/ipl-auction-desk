@@ -372,13 +372,13 @@ body {
   .glass,
   .liquid-glass,
   .lower-third {
-    backdrop-filter: blur(18px) saturate(165%) brightness(1.05);
-    -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(1.05);
+    backdrop-filter: blur(10px) saturate(145%) brightness(1.04);
+    -webkit-backdrop-filter: blur(10px) saturate(145%) brightness(1.04);
   }
 
   .liquid-pill {
-    backdrop-filter: blur(14px) saturate(165%);
-    -webkit-backdrop-filter: blur(14px) saturate(165%);
+    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: blur(8px) saturate(145%);
   }
 }
 

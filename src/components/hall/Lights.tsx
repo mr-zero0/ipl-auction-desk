@@ -17,14 +17,14 @@ const KEY_FALLBACK = new Vector3(-0.32, 1, 0.38).normalize();
 const WARM = '#ffe3c2';
 const COOL = '#8fb0ff';
 
-function Key({ direction, tier }: { direction: Vector3; tier: Quality }) {
+function Key({ direction, tier, mobile = false }: { direction: Vector3; tier: Quality; mobile?: boolean }) {
   const light = useRef<DirectionalLight>(null);
   const target = useMemo(() => {
     const o = new Object3D();
     o.position.set(0, 0, 2.5);
     return o;
   }, []);
-  const size = tier === 'high' ? 2048 : 1024;
+  const size = mobile ? 512 : tier === 'high' ? 2048 : 1024;
   useEffect(() => {
     const l = light.current;
     if (!l) return;
@@ -51,7 +51,7 @@ function Key({ direction, tier }: { direction: Vector3; tier: Quality }) {
         shadow-mapSize={[size, size]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.035}
-        shadow-radius={tier === 'high' ? 5 : 3.2}
+        shadow-radius={mobile ? 2 : tier === 'high' ? 5 : 3.2}
         shadow-intensity={0.9}
       />
     </>
@@ -210,9 +210,10 @@ interface LightsProps {
   beams: boolean;
   strikeSeq?: number;
   tableByTeam?: Record<string, TableSpot>;
+  mobile?: boolean;
 }
 
-export default function HallLights({ tier, lightDirection, holderId, color, beams, strikeSeq = 0, tableByTeam = TABLE_BY_TEAM }: LightsProps) {
+export default function HallLights({ tier, lightDirection, holderId, color, beams, strikeSeq = 0, tableByTeam = TABLE_BY_TEAM, mobile = false }: LightsProps) {
   const direction = useMemo(() => {
     if (!lightDirection) return KEY_FALLBACK;
     const v = new Vector3(...lightDirection).normalize();
@@ -225,7 +226,7 @@ export default function HallLights({ tier, lightDirection, holderId, color, beam
   }, [lightDirection]);
   return (
     <>
-      <Key direction={direction} tier={tier} />
+      <Key direction={direction} tier={tier} mobile={mobile} />
       <StageWash tier={tier} />
       <Rims tier={tier} color={color} />
       <WallGlow color={color} strikeSeq={strikeSeq} />

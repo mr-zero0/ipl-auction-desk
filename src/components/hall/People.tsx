@@ -35,6 +35,7 @@ interface PeopleProps {
   /** When set (FPP mode), hides only that franchise's lead seated avatar so the camera sits cleanly at eye height. */
   hideUserLead?: string | null;
   tables?: TableSpot[];
+  mobile?: boolean;
 }
 
 interface Seat {
@@ -94,20 +95,21 @@ const PADDLE_REST = TABLES.map((t) => {
   };
 });
 
-function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: TableSpot[]): Record<string, CanvasTexture> {
+function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: TableSpot[], mobile = false): Record<string, CanvasTexture> {
   const byTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
+  const size = mobile ? 128 : 256;
   const entries = useMemo(() => {
     const out: Record<string, { canvas: HTMLCanvasElement; texture: CanvasTexture }> = {};
     for (const t of tables) {
       const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
+      canvas.width = size;
+      canvas.height = size;
       const texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
       out[t.team.id] = { canvas, texture };
     }
     return out;
-  }, [tables]);
+  }, [tables, size]);
 
   useEffect(() => {
     let alive = true;
@@ -117,6 +119,9 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: T
       if (!item || !table) return;
       const ctx = item.canvas.getContext('2d');
       if (!ctx) return;
+      const s = item.canvas.width / 256;
+      ctx.save();
+      ctx.setTransform(s, 0, 0, s, 0, 0);
       ctx.fillStyle = table.team.primaryColor;
       ctx.fillRect(0, 0, 256, 256);
       ctx.beginPath();
@@ -125,6 +130,7 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: T
       ctx.lineWidth = 10;
       ctx.stroke();
       if (img) drawBadgeContain(ctx, img, 30, 30, 196, 196, teamId === 'rr' ? 'circle' : undefined);
+      ctx.restore();
       item.texture.needsUpdate = true;
     };
     for (const t of tables) paint(t.team.id, null);
@@ -143,8 +149,8 @@ function usePaddleTextures(manifest: AssetManifest | null | undefined, tables: T
   return useMemo(() => Object.fromEntries(Object.entries(entries).map(([id, e]) => [id, e.texture])), [entries]);
 }
 
-function Paddles({ store, manifest, tables }: { store: RefObject<Array<Group | null>>; manifest?: AssetManifest | null; tables: TableSpot[] }) {
-  const decals = usePaddleTextures(manifest, tables);
+function Paddles({ store, manifest, tables, mobile = false }: { store: RefObject<Array<Group | null>>; manifest?: AssetManifest | null; tables: TableSpot[]; mobile?: boolean }) {
+  const decals = usePaddleTextures(manifest, tables, mobile);
   return (
     <>
       {tables.map((t, i) => (
@@ -335,14 +341,14 @@ function seatedChoice(clips: Prepared[], seat: Seat): Prepared {
 
 const SUIT_VARIANTS = ['#d8dde6', '#c5d0e4', '#dbd2cc', '#c9d4d0', '#d6cad6', '#e4dfd9', '#b8c4d8', '#cfd2d8'];
 
-function makeActor(gltf: GLTF, x: number, y: number, z: number, yaw: number, seat: Seat | null, seed: number, variant = 0): Actor {
+function makeActor(gltf: GLTF, x: number, y: number, z: number, yaw: number, seat: Seat | null, seed: number, variant = 0, castShadows = true): Actor {
   const root = cloneSkinned(gltf.scene);
   root.position.set(x, y, z);
   root.rotation.set(0, yaw, 0);
   root.updateMatrixWorld(true);
   root.traverse((node) => {
     if (!(node instanceof SkinnedMesh)) return;
-    node.castShadow = true;
+    node.castShadow = castShadows;
     node.receiveShadow = true;
     // Clone body/suit material only for secondary repeats so every delegate reads distinctly without tinting faces.
     if (variant > 0 && /body|cloth|suit|outfit/i.test(node.name)) {
@@ -411,7 +417,7 @@ interface Cast {
   all: Actor[];
 }
 
-function buildCast(avatars: GLTF[], clips: Prepared[], seats: Seat[], rig: RigInfo | null): Cast {
+function buildCast(avatars: GLTF[], clips: Prepared[], seats: Seat[], rig: RigInfo | null, castShadows = true): Cast {
   const seatedClips = clips.filter((c) => isSeatedClip(c.ref));
   const standClips = clips.filter((c) => isStandClip(c.ref));
   const clapClips = clips.filter((c) => isClapClip(c.ref));
@@ -423,7 +429,7 @@ function buildCast(avatars: GLTF[], clips: Prepared[], seats: Seat[], rig: RigIn
   const seated = seats.map((seat, i) => {
     const avatarIdx = order[i % order.length];
     const variant = Math.floor(i / order.length);
-    const actor = makeActor(avatars[avatarIdx], seat.x, lift, seat.z, seat.yaw, seat, seat.seed, variant);
+    const actor = makeActor(avatars[avatarIdx], seat.x, lift, seat.z, seat.yaw, seat, seat.seed, variant, castShadows);
     const chosen = seatedChoice(seatedClips, seat);
     const rate = 0.9 + hash01(seat.seed * 5 + 2) * 0.2;
     startLoop(actor, chosen.lower, seat.seed * 11 + 7, rate);
@@ -434,7 +440,7 @@ function buildCast(avatars: GLTF[], clips: Prepared[], seats: Seat[], rig: RigIn
     return actor;
   });
 
-  const host = makeActor(avatars[order[seats.length % order.length]], AUCTIONEER.x, STAGE.height, AUCTIONEER.z, AUCTIONEER.yaw, null, 991);
+  const host = makeActor(avatars[order[seats.length % order.length]], AUCTIONEER.x, STAGE.height, AUCTIONEER.z, AUCTIONEER.yaw, null, 991, 0, castShadows);
   if (standClips.length > 0) {
     startLoop(host, standClips[0].full, 17, 1);
     host.hasBase = true;
@@ -555,15 +561,15 @@ function updateActor(actor: Actor, now: number, dt: number, camera: Camera, fram
   return true;
 }
 
-function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUserLead, tables = TABLES }: PeopleProps) {
-  const avatarList = useMemo(() => pickAvatars(assets, tier).map((a) => a.url), [assets, tier]);
-  const clipRefs = useMemo(() => pickClips(assets, tier), [assets, tier]);
+function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUserLead, tables = TABLES, mobile = false }: PeopleProps) {
+  const avatarList = useMemo(() => pickAvatars(assets, tier, mobile).map((a) => a.url), [assets, tier, mobile]);
+  const clipRefs = useMemo(() => pickClips(assets, tier, mobile), [assets, tier, mobile]);
   const clipList = useMemo(() => [...new Set(clipRefs.map((c) => c.url))], [clipRefs]);
   const avatars = useGLBs(avatarList);
   const clipFiles = useGLBs(clipList);
   const seats = useMemo(() => seatsFor(tables), [tables]);
   const tableByTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
-  const cast = useMemo(() => buildCast(avatars, prepare(clipRefs, clipList, clipFiles, rig), seats, rig), [avatars, clipRefs, clipList, clipFiles, rig, seats]);
+  const cast = useMemo(() => buildCast(avatars, prepare(clipRefs, clipList, clipFiles, rig), seats, rig, !mobile), [avatars, clipRefs, clipList, clipFiles, rig, seats, mobile]);
   const events = useEvents(holderId, strikeSeq);
   const seen = useRef({ holder: 0, strike: 0, strikeAt: -10, frame: 0 });
   const paddles = useRef<Array<Group | null>>([]);
@@ -602,7 +608,7 @@ function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUs
       onStrike(cast, ev.holder, now, ev.strikeStamp);
     }
     _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    const far = tier === 'high' ? 16 : 12;
+    const far = mobile ? 9 : tier === 'high' ? 16 : 12;
 
     for (const actor of cast.seated) {
       const seat = actor.seat;
@@ -660,7 +666,7 @@ function AvatarPeople({ assets, manifest, rig, tier, holderId, strikeSeq, hideUs
       {cast.all.map((actor) => (
         <primitive key={actor.root.uuid} object={actor.root} />
       ))}
-      <Paddles store={paddles} manifest={manifest} tables={tables} />
+      <Paddles store={paddles} manifest={manifest} tables={tables} mobile={mobile} />
       <Gavel store={gavel} />
     </group>
   );
@@ -738,7 +744,7 @@ function segmentMatrix(a: Vector3, b: Vector3, out: Matrix4): Matrix4 {
   return out.compose(_mid.addVectors(a, b).multiplyScalar(0.5), _sq.setFromUnitVectors(UP, _v), _one);
 }
 
-function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = TABLES }: PeopleProps) {
+function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = TABLES, mobile = false }: PeopleProps) {
   const seats = useMemo(() => seatsFor(tables), [tables]);
   const events = useEvents(holderId, strikeSeq);
   const paddles = useRef<Array<Group | null>>([]);
@@ -763,7 +769,7 @@ function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = T
         mesh.setMatrixAt(i, frames[i]);
         mesh.setColorAt(i, color.set(palette[Math.floor(hash01(seat.seed * 7 + salt) * palette.length)]));
       });
-      mesh.castShadow = true;
+      mesh.castShadow = !mobile;
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       return mesh;
@@ -775,7 +781,7 @@ function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = T
     const foreArm = make(new CapsuleGeometry(0.046, ARM.fore - 0.05, 4, 10), cloth, SUITS, 1);
     const hand = make(new SphereGeometry(0.046, 10, 8), flesh, SKINS, 2);
     return { frames, meshes: [body, head, top, upperArm, foreArm, hand], upperArm, foreArm, hand, materials: [cloth, flesh, locks] };
-  }, [seats, hideUserLead]);
+  }, [seats, hideUserLead, mobile]);
 
   useEffect(
     () => () => {
@@ -855,7 +861,7 @@ function StandInPeople({ holderId, strikeSeq, hideUserLead, manifest, tables = T
         <primitive key={mesh.uuid} object={mesh} />
       ))}
       <StandInAuctioneer arm={hostArm} />
-      <Paddles store={paddles} manifest={manifest} tables={tables} />
+      <Paddles store={paddles} manifest={manifest} tables={tables} mobile={mobile} />
       <Gavel store={gavel} />
     </group>
   );
@@ -930,10 +936,10 @@ function StandInAuctioneer({ arm }: { arm: RefObject<{ upper: Group | null; fore
 }
 
 /** True when the delivered people can be seated: avatars, and at least one seated clip to play on them. */
-export function hasCast(assets: HallAssets, tier: Quality): boolean {
-  return pickAvatars(assets, tier).length > 0 && pickClips(assets, tier).some(isSeatedClip);
+export function hasCast(assets: HallAssets, tier: Quality, mobile = false): boolean {
+  return pickAvatars(assets, tier, mobile).length > 0 && pickClips(assets, tier, mobile).some(isSeatedClip);
 }
 
 export default function People(props: PeopleProps) {
-  return hasCast(props.assets, props.tier) ? <AvatarPeople {...props} /> : <StandInPeople {...props} />;
+  return hasCast(props.assets, props.tier, !!props.mobile) ? <AvatarPeople {...props} /> : <StandInPeople {...props} />;
 }

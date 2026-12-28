@@ -53,6 +53,16 @@ function fppSeatPose(userId: string, tableByTeam: Record<string, TableSpot>) {
   return { table, eye, baseYaw, basePitch };
 }
 
+/** Distance-aware vertical FOV so the full 12.8 m LED wall (portrait + stats + bid) fits on portrait phones without clipping. */
+function computeFppFov(aspect: number, eye: Vector3): number {
+  if (aspect >= 1.5) return 56;
+  if (aspect >= 1) return 64;
+  const wallDist = Math.hypot(eye.x, eye.z - WALL.z);
+  const targetWidth = WALL.width * 1.06;
+  const needed = (2 * Math.atan(targetWidth / (2 * Math.max(6, wallDist) * Math.max(0.3, aspect))) * 180) / Math.PI;
+  return Math.max(70, Math.min(98, needed));
+}
+
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -83,7 +93,7 @@ class PhotoErrorBoundary extends Component<{ children: ReactNode; onFail: (messa
   }
 }
 
-function collectStandIns(assets: HallAssets, tier: Quality): string[] {
+function collectStandIns(assets: HallAssets, tier: Quality, mobile = false): string[] {
   const out: string[] = [];
   if (!assets.env?.light) out.push('env-light');
   if (!assets.env?.backdrop) out.push('env-backdrop');
@@ -93,7 +103,7 @@ function collectStandIns(assets: HallAssets, tier: Quality): string[] {
   for (const id of USED_PROPS) {
     if (!assets.props[id]) out.push(`prop:${id}`);
   }
-  if (!hasCast(assets, tier)) out.push('people');
+  if (!hasCast(assets, tier, mobile)) out.push('people');
   return out;
 }
 
@@ -372,16 +382,16 @@ function FppDirector({
     const dt = Math.min(delta, 0.1);
     const s = state.current;
     const aspect = size.width / Math.max(1, size.height);
-    // Widen vertical FOV on tall portrait phones so the LED wall stays framed without heavy horizontal cropping.
-    const baseFov = aspect < 0.62 ? 88 : aspect < 0.85 ? 80 : aspect < 1 ? 74 : aspect < 1.5 ? 64 : 56;
+    // Distance-aware portrait FOV keeps the entire LED wall visible on narrow phones without edge clipping.
+    const baseFov = computeFppFov(aspect, seat.eye);
     if (Math.abs(camera.fov - baseFov) > 0.05) {
       s.fov = baseFov;
       camera.fov = baseFov;
       camera.updateProjectionMatrix();
     }
 
-    // Lift default pitch slightly on portrait phones so the LED wall sits clearly above the bottom dock.
-    const portraitPitchLift = aspect < 0.72 ? -0.14 : 0;
+    // Tilt camera slightly down on portrait phones so the LED wall sits centered above the bottom dock.
+    const portraitPitchLift = aspect < 0.72 ? -0.1 : 0;
     // Strictly manual free 360° user-controlled camera: never auto-pans, zooms, shakes, or glances.
     const userLook = lookRef.current;
     const targetYaw = seat.baseYaw + userLook.yaw;
@@ -403,12 +413,13 @@ function FppDirector({
 }
 
 function PhotoHallScene({
-  assets, manifest, rig, tier, cam, holderId, userId, strikeSeq, urgent, board, still, fpp, lookRef, tables, tableByTeam,
+  assets, manifest, rig, tier, mobile, cam, holderId, userId, strikeSeq, urgent, board, still, fpp, lookRef, tables, tableByTeam,
 }: HallProps & {
   assets: HallAssets;
   manifest: AssetManifest | null;
   rig: RigInfo | null;
   tier: Quality;
+  mobile: boolean;
   cam: CamName;
   still: boolean;
   fpp: boolean;
@@ -420,20 +431,21 @@ function PhotoHallScene({
   const holderTeam = FRANCHISES.find((f) => f.id === holderId);
   const color = holderTeam?.primaryColor ?? NEUTRAL;
   const secondary = holderTeam?.secondaryColor ?? '#e8b84b';
-  const wallAnisotropy = Math.min(tier === 'high' ? 16 : 8, gl.capabilities.getMaxAnisotropy());
-  const wallTexture = useWallTexture(manifest, board, holderId, urgent, wallAnisotropy);
-  const anisotropy = wallAnisotropy;
-  const backdropUrl = tier === 'high' ? assets.env?.backdrop ?? assets.env?.backdropLow ?? null : assets.env?.backdropLow ?? assets.env?.backdrop ?? null;
-  const beams = tier === 'high' && !still;
+  const maxAniso = gl.capabilities.getMaxAnisotropy();
+  const wallAnisotropy = Math.min(mobile ? 8 : tier === 'high' ? 16 : 8, maxAniso);
+  const wallTexture = useWallTexture(manifest, board, holderId, urgent, wallAnisotropy, mobile);
+  const anisotropy = mobile ? Math.min(4, maxAniso) : wallAnisotropy;
+  const backdropUrl = mobile || tier !== 'high' ? assets.env?.backdropLow ?? assets.env?.backdrop ?? null : assets.env?.backdrop ?? assets.env?.backdropLow ?? null;
+  const beams = tier === 'high' && !still && !mobile;
   const house = urgent ? 0.24 : 0.34;
-  const standIns = useMemo(() => collectStandIns(assets, tier), [assets, tier]);
+  const standIns = useMemo(() => collectStandIns(assets, tier, mobile), [assets, tier, mobile]);
 
   return (
     <>
       <color attach="background" args={['#07080d']} />
       <fog attach="fog" args={['#07080d', 16, 42]} />
-      <Backdrop env={assets.env} backdropUrl={backdropUrl} house={house} anisotropy={anisotropy} />
-      <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} tableByTeam={tableByTeam} />
+      <Backdrop env={assets.env} backdropUrl={backdropUrl} house={house} anisotropy={anisotropy} mobile={mobile} />
+      <HallLights tier={tier} lightDirection={assets.env?.lightDirection ?? null} holderId={holderId} color={color} beams={beams} strikeSeq={strikeSeq} tableByTeam={tableByTeam} mobile={mobile} />
       <HallSet
         assets={assets}
         anisotropy={anisotropy}
@@ -443,23 +455,27 @@ function PhotoHallScene({
         beams={beams}
         holderColor={color}
         strikeSeq={strikeSeq}
-        dustCount={still ? 0 : tier === 'high' ? 160 : 72}
+        dustCount={still || mobile ? 0 : tier === 'high' ? 160 : 72}
         still={still}
+        mobile={mobile}
       />
-      <Tables assets={assets} manifest={manifest} userId={userId} holderId={holderId} tables={tables} />
-      <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} tables={tables} />
-      {!still && <HallConfetti strikeSeq={strikeSeq} color={color} secondary={secondary} />}
+      <Tables assets={assets} manifest={manifest} userId={userId} holderId={holderId} tables={tables} mobile={mobile} />
+      <People assets={assets} manifest={manifest} rig={rig} tier={tier} holderId={holderId} strikeSeq={strikeSeq} hideUserLead={fpp ? userId : null} tables={tables} mobile={mobile} />
+      {!still && !mobile && <HallConfetti strikeSeq={strikeSeq} color={color} secondary={secondary} />}
       {fpp ? (
         <FppDirector userId={userId} still={still} lookRef={lookRef} tableByTeam={tableByTeam} />
       ) : (
         <BroadcastDirector cam={cam} holderId={holderId} userId={userId} strikeSeq={strikeSeq} urgent={urgent} status={board.status} still={still} tableByTeam={tableByTeam} />
       )}
       <ReadySignal tier={tier} standIns={standIns} />
-      <EffectComposer multisampling={0}>
-        <Bloom mipmapBlur luminanceThreshold={1.18} intensity={tier === 'high' ? 0.26 : 0.2} luminanceSmoothing={0.14} />
-        <Vignette offset={0.28} darkness={0.56} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
+      {/* Skip multi-pass EffectComposer/Bloom on mobile so WebGLRenderer's native ACES tone mapping runs directly in one pass. */}
+      {!mobile && (
+        <EffectComposer multisampling={0}>
+          <Bloom mipmapBlur luminanceThreshold={1.18} intensity={tier === 'high' ? 0.26 : 0.2} luminanceSmoothing={0.14} />
+          <Vignette offset={0.28} darkness={0.56} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      )}
     </>
   );
 }
@@ -471,22 +487,28 @@ export default function Hall3D(props: HallProps) {
   const gpu = useMemo(() => probeGpu(), []);
   const assets = useMemo(() => resolveHallAssets(manifest), [manifest]);
   const rig = useRig(assets.rigUrl);
-  const [autoTier, setAutoTier] = useState<Quality>(() => rememberedQuality() ?? initialQuality(gpu));
+  const [autoTier, setAutoTier] = useState<Quality>(() => rememberedQuality(gpu.mobile) ?? initialQuality(gpu));
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
   const fpp = !!props.fpp;
   const tables = useMemo(() => tablesForSeed(props.layoutSeed), [props.layoutSeed]);
   const tableByTeam = useMemo(() => indexTablesByTeam(tables), [tables]);
   const lookRef = useRef<FppLook>({ yaw: 0, pitch: 0 });
-  const dragRef = useRef<{ active: boolean; x: number; y: number; yaw: number; pitch: number }>({ active: false, x: 0, y: 0, yaw: 0, pitch: 0 });
+  const dragRef = useRef<{ active: boolean; pointerId: number; x: number; y: number; yaw: number; pitch: number; moved: boolean }>({
+    active: false, pointerId: -1, x: 0, y: 0, yaw: 0, pitch: 0, moved: false,
+  });
   const lastTapRef = useRef(0);
+  const mobile = gpu.mobile;
 
-  const tier: Quality = control.quality !== 'auto' ? control.quality : autoTier;
+  const rawTier: Quality = control.quality !== 'auto' ? control.quality : autoTier;
+  const tier: Quality = mobile && control.quality === 'auto' && rawTier === 'high' ? 'medium' : rawTier;
   const photoAvailable = hasPhotoCore(assets) && !photoFailed && gpu.webgl;
   const usePhoto = photoAvailable && tier !== 'low';
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!fpp) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (dragRef.current.active) return;
     const now = performance.now();
     if (e.pointerType === 'touch' && now - lastTapRef.current < 280) {
       lookRef.current.yaw = 0;
@@ -494,8 +516,7 @@ export default function Hall3D(props: HallProps) {
       lastTapRef.current = 0;
       return;
     }
-    lastTapRef.current = now;
-    dragRef.current = { active: true, x: e.clientX, y: e.clientY, yaw: lookRef.current.yaw, pitch: lookRef.current.pitch };
+    dragRef.current = { active: true, pointerId: e.pointerId, x: e.clientX, y: e.clientY, yaw: lookRef.current.yaw, pitch: lookRef.current.pitch, moved: false };
   };
   const onDoubleClick = () => {
     if (!fpp) return;
@@ -503,20 +524,32 @@ export default function Hall3D(props: HallProps) {
     lookRef.current.pitch = 0;
   };
 
-  // Track drag globally on window so fast mouse/touch swipes never drop out of bounds or lose pointer capture.
+  // Track drag globally on window so fast mouse/touch swipes never drop out of bounds or jump on multi-touch.
   useEffect(() => {
     if (!fpp) return;
     const move = (e: PointerEvent) => {
-      if (!dragRef.current.active) return;
-      const dx = e.clientX - dragRef.current.x;
-      const dy = e.clientY - dragRef.current.y;
+      const d = dragRef.current;
+      if (!d.active || e.pointerId !== d.pointerId) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) > 10) d.moved = true;
       const sens = e.pointerType === 'touch' ? 0.0062 : 0.0048;
       // Panorama-style drag: pull right to look left, pull left to look right — full 360° free look.
-      lookRef.current.yaw = dragRef.current.yaw + dx * sens;
-      lookRef.current.pitch = Math.max(-1.15, Math.min(1.15, dragRef.current.pitch + dy * (sens * 0.85)));
+      lookRef.current.yaw = d.yaw + dx * sens;
+      lookRef.current.pitch = Math.max(-1.15, Math.min(1.15, d.pitch + dy * (sens * 0.85)));
     };
-    const end = () => {
+    const end = (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d.active || e.pointerId !== d.pointerId) return;
+      // Only treat short stationary touches as tap candidates so consecutive swipes never snap the camera back.
+      if (e.pointerType === 'touch' && !d.moved) lastTapRef.current = performance.now();
+      else if (e.pointerType === 'touch') lastTapRef.current = 0;
+      d.active = false;
+      d.pointerId = -1;
+    };
+    const blur = () => {
       dragRef.current.active = false;
+      dragRef.current.pointerId = -1;
     };
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -534,22 +567,22 @@ export default function Hall3D(props: HallProps) {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
-    window.addEventListener('blur', end);
+    window.addEventListener('blur', blur);
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
-      window.removeEventListener('blur', end);
+      window.removeEventListener('blur', blur);
       window.removeEventListener('keydown', key);
     };
   }, [fpp]);
 
   useEffect(() => {
     if (!usePhoto) return;
-    const backdrop = tier === 'high' ? assets.env?.backdrop ?? assets.env?.backdropLow ?? null : assets.env?.backdropLow ?? assets.env?.backdrop ?? null;
-    preloadHall(assets, backdrop, tier);
-  }, [usePhoto, assets, tier]);
+    const backdrop = mobile || tier !== 'high' ? assets.env?.backdropLow ?? assets.env?.backdrop ?? null : assets.env?.backdrop ?? assets.env?.backdropLow ?? null;
+    preloadHall(assets, backdrop, tier, mobile);
+  }, [usePhoto, assets, tier, mobile]);
 
   useEffect(() => {
     if (!gpu.webgl) {
@@ -580,31 +613,46 @@ export default function Hall3D(props: HallProps) {
 
   const rigReady = !assets.rigUrl || rig !== undefined;
   const renderPhoto = usePhoto && rigReady;
-  const fallbackScene = <ProceduralScene {...props} still={reduced} lite={tier === 'low'} lookRef={lookRef} />;
+  const fallbackScene = <ProceduralScene {...props} still={reduced} lite={mobile || tier === 'low'} lookRef={lookRef} />;
   const fppInit = fpp ? fppSeatPose(props.userId, tableByTeam) : null;
+  const initAspect = typeof window === 'undefined' ? 16 / 9 : window.innerWidth / Math.max(1, window.innerHeight);
+  const initFov = fppInit ? computeFppFov(initAspect, fppInit.eye) : 42;
 
   return (
     <div
-      className={`h-full w-full ${fpp ? 'cursor-grab active:cursor-grabbing touch-none overscroll-none select-none' : ''}`}
+      className={`relative h-full w-full ${fpp ? 'cursor-grab active:cursor-grabbing touch-none overscroll-none select-none' : ''}`}
       onPointerDown={onPointerDown}
       onDoubleClick={onDoubleClick}
     >
       <Canvas
         shadows={{ type: PCFShadowMap }}
-        dpr={tierDpr(tier)}
+        dpr={tierDpr(tier, mobile)}
         camera={renderPhoto
           ? fppInit
-            ? { position: [fppInit.eye.x, fppInit.eye.y, fppInit.eye.z], fov: 56, near: 0.1, far: 120 }
+            ? { position: [fppInit.eye.x, fppInit.eye.y, fppInit.eye.z], fov: initFov, near: 0.1, far: 120 }
             : { position: [0, 3.45, 14.3], fov: 42, near: 0.15, far: 120 }
           : PROCEDURAL_CAMERA}
         gl={{
           antialias: tier !== 'low',
-          powerPreference: 'high-performance',
+          powerPreference: mobile ? 'default' : 'high-performance',
           toneMapping: ACESFilmicToneMapping,
           toneMappingExposure: 1,
         }}
+        onCreated={({ gl }) => {
+          const canvas = gl.domElement;
+          const onLost = (e: Event) => {
+            e.preventDefault();
+            setContextLost(true);
+            setPhotoFailed(true);
+          };
+          const onRestored = () => {
+            setContextLost(false);
+          };
+          canvas.addEventListener('webglcontextlost', onLost, false);
+          canvas.addEventListener('webglcontextrestored', onRestored, false);
+        }}
       >
-        <FrameGovernor tier={tier} locked={control.quality !== 'auto'} onTooSlow={handleTooSlow} />
+        <FrameGovernor tier={tier} mobile={mobile} locked={control.quality !== 'auto'} onTooSlow={handleTooSlow} />
         {renderPhoto ? (
           <PhotoErrorBoundary onFail={() => setPhotoFailed(true)}>
             <Suspense fallback={fallbackScene}>
@@ -614,6 +662,7 @@ export default function Hall3D(props: HallProps) {
                 manifest={manifest}
                 rig={rig ?? null}
                 tier={tier}
+                mobile={mobile}
                 cam={control.cam}
                 still={reduced}
                 fpp={fpp}
@@ -627,6 +676,11 @@ export default function Hall3D(props: HallProps) {
           fallbackScene
         )}
       </Canvas>
+      {contextLost && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(80%_60%_at_50%_30%,#16213a,#060a13)] px-6 text-center text-xs text-muted">
+          Graphics context paused on this device — switching to lightweight hall…
+        </div>
+      )}
     </div>
   );
 }

@@ -80,9 +80,9 @@ function Cloths({ assets, tables }: { assets: HallAssets; tables: TableSpot[] })
   );
 }
 
-function Boards({ manifest, userId, tables }: { manifest: AssetManifest | null; userId: string; tables: TableSpot[] }) {
+function Boards({ manifest, userId, tables, mobile = false }: { manifest: AssetManifest | null; userId: string; tables: TableSpot[]; mobile?: boolean }) {
   const teams = useMemo(() => tables.map((t) => t.team), [tables]);
-  const textures = useTableBoards(manifest, teams, userId);
+  const textures = useTableBoards(manifest, teams, userId, mobile);
   const arc = 1.72;
   const thetaStart = Math.PI - arc / 2;
   const boardR = TABLE.radius + 0.068;
@@ -127,7 +127,7 @@ function proceduralChair(): { cushions: BufferGeometry; frame: BufferGeometry } 
   return { cushions: mergeGeometries([seat, back])!, frame: mergeGeometries([...legs, ...rails])! };
 }
 
-function Chairs({ assets }: { assets: HallAssets }) {
+function Chairs({ assets, castShadows = true }: { assets: HallAssets; castShadows?: boolean }) {
   const model = assets.props.chair;
   const fabric = usePbr(assets.textures['fabric-chair']);
   const stand = useMemo(() => {
@@ -136,12 +136,12 @@ function Chairs({ assets }: { assets: HallAssets }) {
     const tiled = tileMaps(fabric, assets.textures['fabric-chair']?.tileMeters ?? 0.4, 0.44, 0.44, 2);
     const cloth = new MeshStandardMaterial({ color: tiled.map ? '#8a8f9c' : '#23262d', map: tiled.map, normalMap: tiled.normalMap, roughnessMap: tiled.roughnessMap, roughness: 0.9 });
     const metal = new MeshStandardMaterial({ color: '#b08d4f', metalness: 1, roughness: 0.35 });
-    return [instanced(cushions, cloth, SEAT_PLACEMENTS), instanced(frame, metal, SEAT_PLACEMENTS)];
-  }, [model, fabric, assets.textures]);
+    return [instanced(cushions, cloth, SEAT_PLACEMENTS, castShadows), instanced(frame, metal, SEAT_PLACEMENTS, castShadows)];
+  }, [model, fabric, assets.textures, castShadows]);
   useEffect(() => () => stand?.forEach(disposeInstanced), [stand]);
   if (model) {
     // chair.glb (dining_chair_02) has its backrest at -Z and faces +Z; turn by PI so it faces -Z (the table & stage).
-    return <InstancedProp asset={model} fit={{ height: typeof model.meta.height === 'number' ? model.meta.height : 0.92, yaw: Math.PI }} placements={SEAT_PLACEMENTS} />;
+    return <InstancedProp asset={model} fit={{ height: typeof model.meta.height === 'number' ? model.meta.height : 0.92, yaw: Math.PI }} placements={SEAT_PLACEMENTS} castShadow={castShadows} />;
   }
   return (
     <>
@@ -195,7 +195,7 @@ function screenTexture(): CanvasTexture {
   return texture;
 }
 
-function Laptops({ assets }: { assets: HallAssets }) {
+function Laptops({ assets, castShadows = true }: { assets: HallAssets; castShadows?: boolean }) {
   const model = assets.props.laptop;
   const placements = useMemo(() => tabletop('laptop'), []);
   const stand = useMemo(() => {
@@ -205,8 +205,8 @@ function Laptops({ assets }: { assets: HallAssets }) {
     const shell = new MeshStandardMaterial({ color: '#9a9ea6', metalness: 0.9, roughness: 0.38 });
     const display = new PlaneGeometry(0.3, 0.185).translate(0, 0.1, 0.0046).rotateX(-0.32).translate(0, 0.012, -0.108);
     const screen = new MeshBasicMaterial({ map: screenTexture(), color: new Color(1.25, 1.25, 1.3) });
-    return [instanced(mergeGeometries([base, lid])!, shell, placements), instanced(display, screen, placements, false)];
-  }, [model, placements]);
+    return [instanced(mergeGeometries([base, lid])!, shell, placements, castShadows), instanced(display, screen, placements, false)];
+  }, [model, placements, castShadows]);
   useEffect(
     () => () => {
       stand?.forEach((mesh) => {
@@ -219,7 +219,7 @@ function Laptops({ assets }: { assets: HallAssets }) {
   );
   if (model) {
     // laptop.glb (classic_laptop) already has its screen facing +Z (toward the seated delegate); ignore any degree-valued meta.yaw.
-    return <InstancedProp asset={model} fit={{ width: 0.34, yaw: 0 }} placements={placements} />;
+    return <InstancedProp asset={model} fit={{ width: 0.34, yaw: 0 }} placements={placements} castShadow={castShadows} />;
   }
   return (
     <>
@@ -230,7 +230,7 @@ function Laptops({ assets }: { assets: HallAssets }) {
   );
 }
 
-function Bottles({ assets }: { assets: HallAssets }) {
+function Bottles({ assets, castShadows = true }: { assets: HallAssets; castShadows?: boolean }) {
   const model = assets.props['water-bottle'];
   const placements = useMemo(() => tabletop('bottle'), []);
   const stand = useMemo(() => {
@@ -241,12 +241,12 @@ function Bottles({ assets }: { assets: HallAssets }) {
     const label = new CylinderGeometry(0.0326, 0.0326, 0.06, 14, 1, true).translate(0, 0.095, 0);
     const water = new MeshStandardMaterial({ color: '#d4e6f2', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false });
     const print = new MeshStandardMaterial({ color: '#1d63c4', roughness: 0.5 });
-    return [instanced(mergeGeometries([cap, label])!, print, placements), instanced(mergeGeometries([body, neck])!, water, placements, false)];
-  }, [model, placements]);
+    return [instanced(mergeGeometries([cap, label])!, print, placements, castShadows), instanced(mergeGeometries([body, neck])!, water, placements, false)];
+  }, [model, placements, castShadows]);
   useEffect(() => () => stand?.forEach(disposeInstanced), [stand]);
   if (model) {
     const yaw = typeof model.meta.yaw === 'number' ? model.meta.yaw : 0;
-    return <InstancedProp asset={model} fit={{ height: 0.22, yaw }} placements={placements} />;
+    return <InstancedProp asset={model} fit={{ height: 0.22, yaw }} placements={placements} castShadow={castShadows} />;
   }
   return (
     <>
@@ -423,20 +423,21 @@ interface TablesProps {
   userId: string;
   holderId?: string | null;
   tables?: TableSpot[];
+  mobile?: boolean;
 }
 
-export default function Tables({ assets, manifest, userId, holderId = null, tables = TABLES }: TablesProps) {
+export default function Tables({ assets, manifest, userId, holderId = null, tables = TABLES, mobile = false }: TablesProps) {
   return (
     <group>
       <ContactAO />
       <SkirtBounceRings holderId={holderId} tables={tables} />
       <Cloths assets={assets} tables={tables} />
-      <Boards manifest={manifest} userId={userId} tables={tables} />
-      <Chairs assets={assets} />
+      <Boards manifest={manifest} userId={userId} tables={tables} mobile={mobile} />
+      <Chairs assets={assets} castShadows={!mobile} />
       <TableLamps />
-      <Laptops assets={assets} />
+      <Laptops assets={assets} castShadows={!mobile} />
       <LaptopGlowPools />
-      <Bottles assets={assets} />
+      <Bottles assets={assets} castShadows={!mobile} />
       <Papers />
     </group>
   );

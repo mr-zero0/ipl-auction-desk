@@ -27,9 +27,9 @@ function HdrLighting({ url, intensity, yaw }: { url: string; intensity: number; 
 }
 
 /** Stand-in lighting when no HDR panorama is available: a ceiling of soft panels, like a ballroom. */
-function StandInLighting({ intensity }: { intensity: number }) {
+function StandInLighting({ intensity, resolution = 256 }: { intensity: number; resolution?: number }) {
   return (
-    <Environment resolution={256} frames={1} environmentIntensity={intensity}>
+    <Environment resolution={resolution} frames={1} environmentIntensity={intensity}>
       <color attach="background" args={['#0b0d12']} />
       {[-9, -3, 3, 9].map((x) =>
         [-8, 0, 8].map((z) => (
@@ -48,16 +48,16 @@ function StandInLighting({ intensity }: { intensity: number }) {
  * lower half is flattened into a floor (ground projection), so the photographed floor lies in
  * the plane of the 3D floor.
  */
-function PhotoDome({ url, height, radius, yaw, dim, anisotropy }: { url: string; height: number; radius: number; yaw: number; dim: number; anisotropy: number }) {
+function PhotoDome({ url, height, radius, yaw, dim, anisotropy, mobile = false }: { url: string; height: number; radius: number; yaw: number; dim: number; anisotropy: number; mobile?: boolean }) {
   const texture = useImageTexture(url);
   const dome = useMemo(() => {
     texture.colorSpace = SRGBColorSpace;
     texture.wrapS = RepeatWrapping;
     texture.minFilter = LinearMipmapLinearFilter;
     texture.magFilter = LinearFilter;
-    texture.anisotropy = anisotropy;
+    texture.anisotropy = mobile ? Math.min(4, anisotropy) : anisotropy;
     texture.needsUpdate = true;
-    const sky = new GroundedSkybox(texture, height, radius, 96);
+    const sky = new GroundedSkybox(texture, height, radius, mobile ? 48 : 96);
     sky.position.y = height;
     sky.rotation.y = yaw;
     sky.material.fog = false;
@@ -65,7 +65,7 @@ function PhotoDome({ url, height, radius, yaw, dim, anisotropy }: { url: string;
     sky.frustumCulled = false;
     sky.renderOrder = -10;
     return sky;
-  }, [texture, height, radius, yaw, dim, anisotropy]);
+  }, [texture, height, radius, yaw, dim, anisotropy, mobile]);
   useEffect(
     () => () => {
       dome.geometry.dispose();
@@ -102,15 +102,20 @@ interface BackdropProps {
   /** 0..1: how much of the house lighting is left on. */
   house: number;
   anisotropy: number;
+  mobile?: boolean;
 }
 
-export default function Backdrop({ env, backdropUrl, house, anisotropy }: BackdropProps) {
+export default function Backdrop({ env, backdropUrl, house, anisotropy, mobile = false }: BackdropProps) {
   const exposure = env?.exposure ?? 1;
   return (
     <>
-      {env?.light ? <HdrLighting url={env.light} intensity={exposure * house} yaw={env.yaw} /> : <StandInLighting intensity={0.55 * house} />}
+      {!mobile && env?.light ? (
+        <HdrLighting url={env.light} intensity={exposure * house} yaw={env.yaw} />
+      ) : (
+        <StandInLighting intensity={0.62 * house} resolution={mobile ? 128 : 256} />
+      )}
       {env && backdropUrl ? (
-        <PhotoDome url={backdropUrl} height={env.groundHeight} radius={env.groundRadius} yaw={env.yaw} dim={exposure * house * 0.58} anisotropy={anisotropy} />
+        <PhotoDome url={backdropUrl} height={env.groundHeight} radius={env.groundRadius} yaw={env.yaw} dim={exposure * house * 0.58} anisotropy={anisotropy} mobile={mobile} />
       ) : (
         <StandInRoom />
       )}

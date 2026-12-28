@@ -178,7 +178,7 @@ export const FIXTURES: Array<{ x: number; aim: [number, number, number]; color: 
   { x: 7.4, aim: [6, 0.5, -4.4], color: '#fff1dc', beam: 0.55 },
 ];
 
-function Truss({ beams }: { beams: boolean }) {
+function Truss({ beams, castShadows = true }: { beams: boolean; castShadows?: boolean }) {
   const struts = useMemo(() => {
     const out: Matrix4[] = [];
     const y = TRUSS.y;
@@ -193,10 +193,10 @@ function Truss({ beams }: { beams: boolean }) {
     const inst = new InstancedMesh(geometry, material, struts.length);
     struts.forEach((m, i) => inst.setMatrixAt(i, m));
     inst.instanceMatrix.needsUpdate = true;
-    inst.castShadow = true;
+    inst.castShadow = castShadows;
     inst.computeBoundingSphere();
     return inst;
-  }, [struts]);
+  }, [struts, castShadows]);
   useEffect(
     () => () => {
       mesh.geometry.dispose();
@@ -526,23 +526,25 @@ interface SetProps {
   strikeSeq?: number;
   dustCount?: number;
   still?: boolean;
+  mobile?: boolean;
 }
 
 export default function HallSet({
   assets, anisotropy, wallTexture, wallGain, fadeFloor, beams,
-  holderColor = '#6f83b5', strikeSeq = 0, dustCount = 0, still = false,
+  holderColor = '#6f83b5', strikeSeq = 0, dustCount = 0, still = false, mobile = false,
 }: SetProps) {
   const camera = assets.props['tv-camera'];
   const trophy = assets.props.trophy;
+  const surfaceAnisotropy = mobile ? Math.min(4, anisotropy) : anisotropy;
   return (
     <group>
-      <Carpet assets={assets} anisotropy={anisotropy} fade={fadeFloor} />
-      <StageRiser assets={assets} anisotropy={anisotropy} wallTexture={wallTexture} />
+      <Carpet assets={assets} anisotropy={surfaceAnisotropy} fade={fadeFloor} />
+      <StageRiser assets={assets} anisotropy={surfaceAnisotropy} wallTexture={wallTexture} />
       <StagePropsAO />
       <Drapes assets={assets} />
       <LedWall texture={wallTexture} gain={wallGain} />
       <LedAccents color={holderColor} still={still} />
-      <Truss beams={beams} />
+      <Truss beams={beams} castShadows={!mobile} />
       {!still && <SpotlightDust count={dustCount} />}
       <GavelSparks strikeSeq={strikeSeq} />
       <BallroomDepth />

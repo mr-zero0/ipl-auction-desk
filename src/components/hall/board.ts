@@ -403,18 +403,23 @@ function makeTexture(width: number, height: number, mipmaps: boolean, anisotropy
   return { canvas, texture };
 }
 
+let fontsPromise: Promise<unknown> | null = null;
 /** Ask the browser for the display face before painting: canvas text does not trigger a font load by itself. */
 function fontsReady(): Promise<unknown> {
   if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
-  return Promise.all([document.fonts.load(`700 80px 'Barlow Condensed'`), document.fonts.load(`600 40px 'Barlow Condensed'`)]).catch(() => undefined);
+  if (!fontsPromise) {
+    fontsPromise = Promise.all([document.fonts.load(`700 80px 'Barlow Condensed'`), document.fonts.load(`600 40px 'Barlow Condensed'`)]).catch(() => undefined);
+  }
+  return fontsPromise;
 }
 
 /** The live texture of the LED wall. Repaints when the lot, the bid or the holder changes. */
-export function useWallTexture(manifest: AssetManifest | null, board: HallBoard, holderId: string | null, urgent: boolean, anisotropy = 8): CanvasTexture {
+export function useWallTexture(manifest: AssetManifest | null, board: HallBoard, holderId: string | null, urgent: boolean, anisotropy = 8, mobile = false): CanvasTexture {
+  const scale = mobile ? 1 : WALL_TEX_SCALE;
   const { canvas, texture } = useMemo(
-    () => makeTexture(Math.round(WALL_PX.width * WALL_TEX_SCALE), Math.round(WALL_PX.height * WALL_TEX_SCALE), true, anisotropy),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- allocate once and update anisotropy dynamically below
-    [],
+    () => makeTexture(Math.round(WALL_PX.width * scale), Math.round(WALL_PX.height * scale), true, anisotropy),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- allocate once per device class and update anisotropy dynamically below
+    [scale],
   );
   useEffect(() => {
     texture.anisotropy = anisotropy;
@@ -504,12 +509,14 @@ function paintTableBoard(canvas: HTMLCanvasElement, team: FranchiseProfile, badg
 }
 
 /** One printed board texture per team; repainted when badges or fonts arrive. */
-export function useTableBoards(manifest: AssetManifest | null, teams: FranchiseProfile[], userId: string): Record<string, CanvasTexture> {
+export function useTableBoards(manifest: AssetManifest | null, teams: FranchiseProfile[], userId: string, mobile = false): Record<string, CanvasTexture> {
   const boards = useMemo(() => {
+    const w = mobile ? 512 : 1024;
+    const h = mobile ? 160 : 320;
     const out: Record<string, { canvas: HTMLCanvasElement; texture: CanvasTexture }> = {};
-    for (const team of teams) out[team.id] = makeTexture(1024, 320, true);
+    for (const team of teams) out[team.id] = makeTexture(w, h, true, mobile ? 4 : 8);
     return out;
-  }, [teams]);
+  }, [teams, mobile]);
 
   useEffect(() => {
     let alive = true;

@@ -131,8 +131,8 @@ function drawBoard(canvas: HTMLCanvasElement, board: HallBoard, color: string) {
   ctx.restore();
 }
 
-function useBoardTexture(board: HallBoard, color: string) {
-  const { canvas, texture } = useMemo(() => makeCanvas(2048, 640), []);
+function useBoardTexture(board: HallBoard, color: string, lite = false) {
+  const { canvas, texture } = useMemo(() => makeCanvas(lite ? 1536 : 2048, lite ? 480 : 640), [lite]);
   const { set, name, amount, holder, status } = board;
   useEffect(() => {
     const paint = () => {
@@ -147,15 +147,20 @@ function useBoardTexture(board: HallBoard, color: string) {
   return texture;
 }
 
-function useTableLabels() {
+function useTableLabels(lite = false) {
   const labels = useMemo(() => {
+    const w = lite ? 256 : 512;
+    const h = lite ? 64 : 128;
     const out: Record<string, CanvasTexture> = {};
     for (const f of FRANCHISES) {
-      const { canvas, texture } = makeCanvas(512, 128);
+      const { canvas, texture } = makeCanvas(w, h);
       out[f.id] = texture;
       const paint = () => {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
+        const s = w / 512;
+        ctx.save();
+        ctx.setTransform(s, 0, 0, s, 0, 0);
         const g = ctx.createLinearGradient(0, 0, 512, 128);
         g.addColorStop(0, f.primaryColor);
         g.addColorStop(1, f.secondaryColor);
@@ -166,13 +171,14 @@ function useTableLabels() {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(f.code, 256, 70);
+        ctx.restore();
         texture.needsUpdate = true;
       };
       paint();
       void document.fonts.ready.then(paint);
     }
     return out;
-  }, []);
+  }, [lite]);
   useEffect(() => () => Object.values(labels).forEach((t) => t.dispose()), [labels]);
   return labels;
 }
@@ -432,20 +438,22 @@ function Rig({
 
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    // Narrow portrait screens need a wider vertical lens so the main LED wall stays framed.
+    // Narrow portrait screens fit the full 13 m LED wall cleanly without clipping player photo or bid.
+    const wallDist = seat ? Math.hypot(eyeX, eyeZ - (STAGE_Z - 4.83)) : 19.4;
+    const portraitFov = Math.max(70, Math.min(98, (2 * Math.atan(13.6 / (2 * Math.max(6, wallDist) * Math.max(0.3, aspect))) * 180) / Math.PI));
     camera.fov = fpp
-      ? (aspect < 0.62 ? 88 : aspect < 0.85 ? 80 : aspect < 1 ? 74 : aspect < 1.5 ? 64 : 56)
-      : (aspect < 1 ? 66 : aspect < 1.5 ? 52 : 42);
+      ? (aspect < 1 ? portraitFov : aspect < 1.5 ? 64 : 56)
+      : (aspect < 1 ? Math.max(66, Math.min(92, portraitFov)) : aspect < 1.5 ? 52 : 42);
     camera.near = 0.1;
     camera.far = 80;
     camera.updateProjectionMatrix();
-  }, [camera, aspect, fpp]);
+  }, [camera, aspect, fpp, seat, eyeX, eyeZ]);
 
   useFrame(({ clock }, delta) => {
     if (seat) {
       const dt = Math.min(delta, 0.1);
       if (!lookState.current) lookState.current = { yaw: baseYaw, pitch: basePitch };
-      const portraitPitchLift = aspect < 0.72 ? -0.14 : 0;
+      const portraitPitchLift = aspect < 0.72 ? -0.1 : 0;
       const targetYaw = baseYaw + (lookRef?.current.yaw ?? 0);
       const targetPitch = Math.max(-1.25, Math.min(1.25, basePitch + portraitPitchLift + (lookRef?.current.pitch ?? 0)));
       const k = still ? 1 : 1 - Math.exp(-dt * 14);
@@ -482,7 +490,7 @@ function Rig({
   return null;
 }
 
-function HolderSpot({ holderId, color, seats }: { holderId: string | null; color: string; seats: ProceduralSeat[] }) {
+function HolderSpot({ holderId, color, seats, castShadows = true }: { holderId: string | null; color: string; seats: ProceduralSeat[]; castShadows?: boolean }) {
   const light = useRef<SpotLight>(null);
   const target = useMemo(() => new Object3D(), []);
   const seat = seats.find((s) => s.f.id === holderId);
@@ -503,13 +511,13 @@ function HolderSpot({ holderId, color, seats }: { holderId: string | null; color
   return (
     <>
       <primitive object={target} position={[0, 0.8, 4]} />
-      <spotLight ref={light} position={[0, 9, 3]} angle={0.2} penumbra={0.6} intensity={0} color={color} distance={22} castShadow shadow-mapSize={[1024, 1024]} />
+      <spotLight ref={light} position={[0, 9, 3]} angle={0.2} penumbra={0.6} intensity={0} color={color} distance={22} castShadow={castShadows} shadow-mapSize={[512, 512]} />
     </>
   );
 }
 
-function Room({ board, color, urgent, still }: { board: HallBoard; color: string; urgent: boolean; still: boolean }) {
-  const texture = useBoardTexture(board, color);
+function Room({ board, color, urgent, still, lite = false }: { board: HallBoard; color: string; urgent: boolean; still: boolean; lite?: boolean }) {
+  const texture = useBoardTexture(board, color, lite);
   const key = useRef<SpotLight>(null);
   useFrame(({ clock }) => {
     // The key light pulses when the clock runs down; held steady for reduced motion.
@@ -518,12 +526,17 @@ function Room({ board, color, urgent, still }: { board: HallBoard; color: string
 
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow={!lite}>
         <planeGeometry args={[60, 60]} />
-        <MeshReflectorMaterial
-          resolution={512} mirror={0.6} mixBlur={8} mixStrength={14} blur={[320, 90]}
-          roughness={0.85} metalness={0.5} depthScale={1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#0a0e18"
-        />
+        {lite ? (
+          /* Single-pass dark glossy floor for mobile/fallback: avoids MeshReflectorMaterial rendering the entire scene twice. */
+          <meshStandardMaterial color="#0b101d" roughness={0.38} metalness={0.55} />
+        ) : (
+          <MeshReflectorMaterial
+            resolution={512} mirror={0.6} mixBlur={8} mixStrength={14} blur={[320, 90]}
+            roughness={0.85} metalness={0.5} depthScale={1} minDepthThreshold={0.4} maxDepthThreshold={1.3} color="#0a0e18"
+          />
+        )}
       </mesh>
 
       <mesh position={[0, 0.15, STAGE_Z]} castShadow receiveShadow>
@@ -576,7 +589,7 @@ function Room({ board, color, urgent, still }: { board: HallBoard; color: string
       <Beam x={6} color={color} phase={3.9} still={still} />
 
       <hemisphereLight args={['#8fa6d8', '#0a0d14', 0.5]} />
-      <spotLight ref={key} position={[0, 9, 3.5]} angle={0.34} penumbra={0.75} intensity={320} color="#fff0d2" distance={24} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      <spotLight ref={key} position={[0, 9, 3.5]} angle={0.34} penumbra={0.75} intensity={320} color="#fff0d2" distance={24} castShadow={!lite} shadow-mapSize={[lite ? 512 : 1024, lite ? 512 : 1024]} shadow-bias={-0.0004} />
       <directionalLight position={[0, 9, 16]} intensity={0.9} color="#b9c8ee" />
       <pointLight position={[-9, 4, -4]} intensity={120} color={color} distance={18} />
       <pointLight position={[9, 4, -4]} intensity={120} color={color} distance={18} />
@@ -595,22 +608,22 @@ export interface ProceduralSceneProps extends HallProps {
 
 /** Scene content only: mount it inside a Canvas (it is the Suspense fallback of the photographic hall). */
 export function ProceduralScene({ holderId, userId, strikeSeq, urgent, board, still = false, lite = false, fpp = false, lookRef, layoutSeed }: ProceduralSceneProps) {
-  const labels = useTableLabels();
+  const labels = useTableLabels(lite);
   const seats = useMemo(() => seatsForSeed(layoutSeed), [layoutSeed]);
   const color = FRANCHISES.find((f) => f.id === holderId)?.primaryColor ?? NEUTRAL;
   return (
     <>
       <color attach="background" args={['#04070e']} />
       <fog attach="fog" args={['#04070e', 14, 34]} />
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={lite ? 64 : 128} frames={1}>
         <Lightformer form="rect" intensity={2.2} color="#fff0d8" position={[0, 9, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 5, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[-10, 4, 6]} rotation={[0, Math.PI / 2, 0]} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#7d9be0" position={[10, 4, 6]} rotation={[0, -Math.PI / 2, 0]} scale={[10, 4, 1]} />
       </Environment>
       <Rig urgent={urgent} strikeSeq={strikeSeq} still={still} fpp={fpp} userId={userId} lookRef={lookRef} seats={seats} />
-      <Room board={board} color={color} urgent={urgent} still={still} />
+      <Room board={board} color={color} urgent={urgent} still={still} lite={lite} />
       <Auctioneer strikeSeq={strikeSeq} still={still} />
-      <HolderSpot holderId={holderId} color={color} seats={seats} />
+      <HolderSpot holderId={holderId} color={color} seats={seats} castShadows={!lite} />
       {seats.map((s, i) => (
         <Delegation key={s.f.id} f={s.f} angle={s.angle} x={s.x} z={s.z} index={i} label={labels[s.f.id]} raised={s.f.id === holderId} isUser={s.f.id === userId} />
       ))}

@@ -218,9 +218,9 @@ export function useHdr(url: string): DataTexture {
   return texture;
 }
 
-/** Load all distinct formal avatars available for the tier so tables have zero repetitive faces. */
-export function pickAvatars(assets: HallAssets, tier: Quality): AvatarAsset[] {
-  const limit = tier === 'high' ? 17 : 12;
+/** Load distinct formal avatars for the tier (capped tighter on mobile to stay well within WebGL VRAM budgets). */
+export function pickAvatars(assets: HallAssets, tier: Quality, mobile = false): AvatarAsset[] {
+  const limit = mobile ? 6 : tier === 'high' ? 17 : 12;
   const all = assets.avatars;
   if (all.length <= limit) return all;
   return Array.from({ length: limit }, (_, i) => all[Math.floor((i * all.length) / limit)]);
@@ -234,8 +234,8 @@ export const isClapClip = (clip: ClipRef): boolean => clip.tags.some((t) => t.st
 export const isCheerClip = (clip: ClipRef): boolean => clip.tags.some((t) => t.startsWith('cheer'));
 
 /** The clips a tier plays: a varied handful of seated ones, the auctioneer's, and the applause. */
-export function pickClips(assets: HallAssets, tier: Quality): ClipRef[] {
-  const seatedLimit = tier === 'high' ? 8 : 5;
+export function pickClips(assets: HallAssets, tier: Quality, mobile = false): ClipRef[] {
+  const seatedLimit = mobile ? 3 : tier === 'high' ? 8 : 5;
   const seatedAll = assets.clips.filter(isSeatedClip);
   const seated: ClipRef[] = [];
   // One of each kind first, then more of each, so that a short list is still a varied one.
@@ -255,17 +255,18 @@ export function pickClips(assets: HallAssets, tier: Quality): ClipRef[] {
   return [...seated, ...standing, ...clap, ...cheer];
 }
 
-export const avatarUrls = (assets: HallAssets, tier: Quality): string[] => pickAvatars(assets, tier).map((a) => a.url);
-export const clipUrls = (assets: HallAssets, tier: Quality): string[] => [...new Set(pickClips(assets, tier).map((c) => c.url))];
+export const avatarUrls = (assets: HallAssets, tier: Quality, mobile = false): string[] => pickAvatars(assets, tier, mobile).map((a) => a.url);
+export const clipUrls = (assets: HallAssets, tier: Quality, mobile = false): string[] => [...new Set(pickClips(assets, tier, mobile).map((c) => c.url))];
 
 /** The scanned surfaces and the models the set is built from (anything else in the manifest is not downloaded). */
 export const USED_TEXTURES = ['carpet', 'stage-floor', 'curtain', 'wood', 'tablecloth', 'fabric-chair'];
 export const USED_PROPS = ['chair', 'laptop', 'water-bottle', 'microphone', 'lectern', 'tv-camera', 'trophy'];
 
 /** Start every download of the photographic hall at once, so that the scene does not load in a waterfall. */
-export function preloadHall(assets: HallAssets, backdropUrl: string | null, tier: Quality): void {
+export function preloadHall(assets: HallAssets, backdropUrl: string | null, tier: Quality, mobile = false): void {
   try {
-    if (assets.env?.light) useLoader.preload(isExr(assets.env.light) ? EXRLoader : HDRLoader, assets.env.light);
+    // Skip the 6.3 MB HDR panorama on mobile; Backdrop falls back to lightweight procedural softbox IBL.
+    if (!mobile && assets.env?.light) useLoader.preload(isExr(assets.env.light) ? EXRLoader : HDRLoader, assets.env.light);
     if (backdropUrl) useLoader.preload(TextureLoader, backdropUrl);
     for (const id of USED_TEXTURES) {
       const set = assets.textures[id];
@@ -276,8 +277,8 @@ export function preloadHall(assets: HallAssets, backdropUrl: string | null, tier
       const prop = assets.props[id];
       if (prop) useLoader.preload(GLTFLoader, prop.url, extendGltf);
     }
-    preloadGLBs(avatarUrls(assets, tier));
-    preloadGLBs(clipUrls(assets, tier));
+    preloadGLBs(avatarUrls(assets, tier, mobile));
+    preloadGLBs(clipUrls(assets, tier, mobile));
   } catch {
     // Preloading is an optimisation; the scene reports real load failures itself.
   }
